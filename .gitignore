@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+apps/web/dist/
+apps/control-plane/dist/
+
+# Test artifacts
+coverage/
+playwright-report/
+test-results/
+*.lcov
+
+# Runtime state (never commit runtime data or secrets; the port manifest
+# and committed configuration under var/config are tracked explicitly)
+var/data/
+var/logs/
+var/run/
+var/*.log
+var/**/*.db
+var/**/*.db-wal
+var/**/*.db-shm
+var/data/**
+var/logs/**
+var/run/**
+.env
+.env.*
+!.env.example
+
+# Editor/OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# pnpm
+.pnpm-store/

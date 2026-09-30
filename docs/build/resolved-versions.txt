@@ -1,0 +1,48 @@
+# CASES resolved toolchain
+
+node                           v24.21.0
+pnpm                           12.8.1
+typescript                       5.9.3 (latest registry line is 7.0.2; ADR-0007 pins 5.x for typescript-eslint compatibility)
+tsx                              4.23.15
+eslint                           10.11.0
+prettier                         3.9.9
+vitest                           5.0.3
+@playwright/test                 1.63.0
+dependency-cruiser               18.5.0
+ajv                              8.20.0
+ajv-formats                      3.0.1
+fastify                          5.12.5
+better-sqlite3                   13.0.3
+pino                             10.3.1
+yaml                             2.9.1
+react                            19.3.0
+react-dom                        19.3.0
+@tanstack/react-query            5.104.0
+vite                             8.3.1
+@vitejs/plugin-react             6.1.1
+@opentelemetry/api               1.9.1
+@opentelemetry/sdk-node          0.222.0
+@opentelemetry/resources         2.11.0
+@opentelemetry/semantic-conventions 1.43.0
+@opentelemetry/exporter-trace-otlp-http 0.222.0
+@opentelemetry/exporter-metrics-otlp-http 0.222.0
+@ag-ui/core                      1.0.1
+uuidv7                           1.2.1
+@readme/openapi-parser           9.0.0
+@types/node                      24.19.0
+lucide-react                     1.49.0
+ajv (openapi 3.1 via @readme/openapi-parser) 9.0.0
+typescript-eslint                8.71.0
+eslint-config-prettier           10.1.8
+@types/react                     19.3.0
+@types/react-dom                 19.3.0
+@vitest/coverage-v8              5.0.3
+@types/better-sqlite3            9.6.0
+@fastify/static                  10.1.5
+@fastify/swagger                 9.9.1
+@fastify/swagger-ui              6.1.1
+@fastify/rate-limit              11.2.0
+@fastify/helmet                  13.1.1
+
+llama.cpp (host service): v0.1.2 — spec named 0.1.62; ADR-0008 documents the substitution.
+Node: v24.21.0 — newest 24.x LTS (spec baseline 24.20.0). pnpm 12.8.1 — newest 12.x stable.

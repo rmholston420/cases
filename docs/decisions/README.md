@@ -1,0 +1,14 @@
+# ADR Index
+
+| ADR                                                                | Title                                      | Status   |
+| ------------------------------------------------------------------ | ------------------------------------------ | -------- |
+| [ADR-0001](./ADR-0001-modular-monolith.md)                         | Modular monolith                           | Accepted |
+| [ADR-0002](./ADR-0002-vsm-authority-model.md)                      | VSM authority model                        | Accepted |
+| [ADR-0003](./ADR-0003-hexagonal-slice-boundaries.md)               | Hexagonal slice boundaries                 | Accepted |
+| [ADR-0004](./ADR-0004-event-journal-and-sqlite.md)                 | Event journal and SQLite                   | Accepted |
+| [ADR-0005](./ADR-0005-agui-sse-browser-transport.md)               | AG-UI SSE browser transport                | Accepted |
+| [ADR-0006](./ADR-0006-openai-compatible-llamacpp-adapter.md)       | OpenAI-compatible llama.cpp adapter        | Accepted |
+| [ADR-0007](./ADR-0007-typescript-5-x-pin.md)                       | TypeScript 5.x pin                         | Accepted |
+| [ADR-0008](./ADR-0008-llamacpp-0-1-2-as-documented-alternative.md) | llama.cpp 0.1.2 as documented alternative  | Accepted |
+| [ADR-0009](./ADR-0009-ports-manifest-permissions.md)               | Port manifest and runtime file permissions | Accepted |
+| [ADR-0010](./ADR-0010-pnpm-12-minimum-release-age-exclusions.md)   | pnpm 12 minimumReleaseAge exclusions       | Accepted |

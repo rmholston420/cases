@@ -1,0 +1,18 @@
+{
+  "$schema": "./ports.schema.json",
+  "version": 1,
+  "reserved": {
+    "webui": 8080,
+    "llamaCpp": 8090
+  },
+  "cases": {
+    "controlPlane": 8420,
+    "webDevelopment": 8421,
+    "integrationTest": 8422,
+    "prometheus": 8423,
+    "otlpGrpc": 8431,
+    "otlpHttp": 8432
+  },
+  "allocatedAt": "2026-09-30T20:25:33.213Z",
+  "host": "127.0.0.1"
+}

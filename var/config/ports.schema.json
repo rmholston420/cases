@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cases.dev/schemas/ports.schema.json",
+  "title": "CASES ports manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "version", "reserved", "cases", "allocatedAt", "host"],
+  "properties": {
+    "$schema": { "const": "./ports.schema.json" },
+    "version": { "const": 1 },
+    "reserved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["webui", "llamaCpp"],
+      "properties": {
+        "webui": { "const": 8080 },
+        "llamaCpp": { "const": 8090 }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["controlPlane", "webDevelopment", "integrationTest"],
+      "properties": {
+        "controlPlane": { "type": "integer", "minimum": 8420, "maximum": 8459 },
+        "webDevelopment": { "type": "integer", "minimum": 8420, "maximum": 8459 },
+        "integrationTest": { "type": "integer", "minimum": 8420, "maximum": 8459 },
+        "prometheus": { "type": "integer", "minimum": 8420, "maximum": 8459 },
+        "otlpGrpc": { "type": "integer", "minimum": 8420, "maximum": 8459 },
+        "otlpHttp": { "type": "integer", "minimum": 8420, "maximum": 8459 }
+      },
+      "allOf": [
+        {
+          "properties": {
+            "controlPlane": { "not": { "enum": [8080, 8090] } },
+            "webDevelopment": { "not": { "enum": [8080, 8090] } },
+            "integrationTest": { "not": { "enum": [8080, 8090] } }
+          }
+        }
+      ]
+    },
+    "allocatedAt": { "type": "string", "format": "date-time" },
+    "host": { "const": "127.0.0.1" }
+  }
+}

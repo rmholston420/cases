@@ -1,0 +1,39 @@
+# CASES default configuration (environment variables override these values).
+# Validated by the configuration adapter at startup; unknown keys are rejected.
+
+host: 127.0.0.1
+port: 8420 # overridden by var/config/ports.json manifest
+webDevPort: 8421
+dataDir: ./var/data
+logDir: ./var/logs
+logLevel: info
+umask: "077"
+
+llm:
+  baseUrl: http://127.0.0.1:8090
+  model: qwen3.8-27b-code
+  connectTimeoutMs: 5000
+  idleTimeoutMs: 60000
+  maxConcurrentRuns: 2
+  discoveryIntervalMs: 60000
+
+runs:
+  defaultMaxOutputTokens: 4096
+  hardMaxOutputTokens: 8192
+  defaultRunTimeoutMs: 600000
+  maxQueueLength: 8
+  cancellationGraceMs: 5000
+  defaultDisconnectPolicy: cancel
+
+reasoningPolicy: discard # discard | indicator (diagnostic-local disabled in Slice 1)
+
+observability:
+  otelEnabled: false
+  otlpEndpoint: ""
+  metricsEnabled: true
+  metricsPath: /metrics
+
+journal:
+  deltaBatchMs: 40 # batch window for message content deltas (spec: 25–50 ms)
+  deltaBatchBytes: 3072 # batch flush size (spec: 2–4 KiB)
+  heartbeatSeconds: 15 # SSE replay heartbeat (spec)
