@@ -1,0 +1,439 @@
+/**
+ * Run use cases (S3 admission + S2 execution lane, spec §Backend sequence).
+ *
+ * HTTP request → schema validation → S5 policy → S3 admission → S2 lease →
+ * durable run.requested → durable run.admitted → durable run.started →
+ * inference → durable message events → terminal event → lease release.
+ *
+ * Application layer: orchestrates domain + ports only. No framework, no
+ * timers, no clock reads — time comes from the ClockPort, IDs from the
+ * IdGeneratorPort (deterministic in tests).
+ */
+import type {
+  DomainEventInput,
+  EventJournalPort,
+  StoredEvent
+} from "@cases/event-journal";
+import type { ClockPort, IdGeneratorPort } from "../../../slices/foundation/ports/supporting.js";
+import type { PolicyPort } from "../../../slices/foundation/ports/governance.js";
+import {
+  admitRun,
+  createRun,
+  markCancelled,
+  markCompleted,
+  markFailed,
+  requestCancellation,
+  requestedEvent,
+  startRun,
+  type Run,
+  type RunEventDraft
+} from "../domain/run.js";
+import {
+  QueueFullError,
+  RunDomainError,
+  RunNotFoundError
+} from "../domain/errors.js";
+import type { InferencePort, InferenceFrame, RunLeasePort } from "../ports/inference.js";
+
+/** The run record as exposed to read models and the API (safe fields only). */
+export interface RunRecord {
+  readonly id: string;
+  readonly threadId: string | null;
+  readonly status: Run["status"];
+  readonly model: string;
+  readonly policyVersion: string;
+  readonly requestedAt: string;
+  readonly terminalReason: Run["terminalReason"];
+  /** 1-based position in the in-memory admission queue; null when not queued (ADR-0011). */
+  readonly queuePosition: number | null;
+}
+
+export interface CreateRunCommand {
+  readonly threadId: string | null;
+  readonly userPrompt: string;
+  readonly model: string;
+  readonly temperature: number;
+  readonly maxOutputTokens: number;
+}
+
+export type CreateRunResult =
+  | { readonly status: "accepted"; readonly run: Run; readonly queued: boolean }
+  | { readonly status: "denied"; readonly reason: string };
+
+interface RunDependencies {
+  readonly journal: EventJournalPort;
+  readonly policy: PolicyPort;
+  readonly leases: RunLeasePort;
+  readonly inference: InferencePort;
+  readonly clock: ClockPort;
+  readonly ids: IdGeneratorPort;
+}
+
+/** Materialize a draft into a journalable envelope (ids/times via ports). */
+function materialize(
+  draft: RunEventDraft,
+  runId: string,
+  deps: Pick<RunDependencies, "clock" | "ids">
+): DomainEventInput {
+  return {
+    ...draft,
+    id: deps.ids.newId("event"),
+    time: deps.clock.now(),
+    runId
+  };
+}
+
+export class RunOrchestrator {
+  /** Runs by id held for the process lifetime (Slice 1: single node). */
+  private readonly runs = new Map<string, Run>();
+  private readonly aborters = new Map<string, AbortController>();
+  /** Bounded admission queue (spec: default length 8). */
+  private readonly queue: string[] = [];
+
+  constructor(
+    private readonly deps: RunDependencies,
+    private readonly queueLength = 8
+  ) {}
+
+  get runCount(): number {
+    return this.runs.size;
+  }
+
+  get queuedIds(): readonly string[] {
+    return this.queue;
+  }
+
+  /**
+   * POST /api/v1/runs. Validates, evaluates S5 policy, journals
+   * run.requested (or run.rejected on policy denial), admits, leases and
+   * starts the run. Returns "denied" (API 403/422) without a run row when
+   * policy fails; throws QueueFullError (429) when the queue is full.
+   */
+  async createRun(cmd: CreateRunCommand): Promise<CreateRunResult> {
+    const policyDecision = await this.deps.policy.evaluate({
+      capability: "model.chat",
+      action: `chat model=${cmd.model} tokens=${cmd.maxOutputTokens}`
+    });
+    const runId = this.deps.ids.newId("run");
+
+    if (policyDecision.status === "deny") {
+      const rejected = await this.deps.journal.append({
+        id: this.deps.ids.newId("event"),
+        time: this.deps.clock.now(),
+        type: "cases.run.rejected.v1",
+        subject: runId,
+        dataschema: "https://cases.dev/schemas/event-payloads.schema.json#runRejected",
+        correlationId: runId,
+        runId,
+        policyVersion: this.deps.policy.policyVersion(),
+        data: {
+          reason: policyDecision.reason,
+          policyDecision: {
+            status: "deny" as const,
+            capability: policyDecision.capability,
+            reason: policyDecision.reason
+          }
+        }
+      });
+      void rejected;
+      return { status: "denied", reason: policyDecision.reason };
+    }
+
+    // S3 admission + S2 lease (spec §Limits): a lease-holding run is
+    // admitted immediately; otherwise it enters the bounded in-memory
+    // queue and stays requested until a lease frees (promotion).
+    const hasLease = await this.deps.leases.acquire(runId);
+    if (!hasLease && this.queue.length >= this.queueLength) {
+      throw new QueueFullError();
+    }
+    if (!hasLease) {
+      this.queue.push(runId);
+    }
+
+    const run = createRun({
+      id: runId,
+      threadId: cmd.threadId,
+      userPrompt: cmd.userPrompt,
+      model: cmd.model,
+      temperature: cmd.temperature,
+      maxOutputTokens: cmd.maxOutputTokens,
+      policyVersion: this.deps.policy.policyVersion(),
+      requestedAt: this.deps.clock.now()
+    });
+    this.runs.set(runId, run);
+
+    const requested = requestedEvent(run);
+    if (requested.event !== null) {
+      const stored = await this.deps.journal.appendExpected(
+        materialize(requested.event, runId, this.deps),
+        run.lastSequence
+      );
+      run.lastSequence = stored.sequence;
+    }
+
+    if (hasLease) {
+      const admitted = admitRun(run);
+      if (admitted.event !== null) {
+        const stored = await this.deps.journal.appendExpected(
+          materialize(admitted.event, runId, this.deps),
+          run.lastSequence
+        );
+        run.lastSequence = stored.sequence;
+      }
+      return { status: "accepted", run, queued: false };
+    }
+    return { status: "accepted", run, queued: true };
+  }
+
+  /**
+   * Begin streaming an admitted run (status admitted, lease held).
+   * Journals run.started, then the inference event stream. The returned
+   * promise resolves with the terminal status and the freed lease
+   * promotes the next queued run (if any).
+   */
+  async executeRun(runId: string): Promise<Run["status"]> {
+    const run = this.requireRun(runId);
+    const leaseId = this.deps.ids.newId("event");
+
+    const started = startRun(run, leaseId, run.model);
+    await this.journalTransition(run, started.event);
+
+    const controller = new AbortController();
+    this.aborters.set(runId, controller);
+    let sequence = run.lastSequence;
+    try {
+      const messageId = this.deps.ids.newId("message");
+      await this.journalEvent(run, sequence, "cases.message.started.v1", {
+        messageId,
+        role: "assistant"
+      });
+      sequence = run.lastSequence;
+
+      let tokens = 0;
+      const result = await this.deps.inference.stream(
+        {
+          model: run.model,
+          userPrompt: run.userPrompt,
+          temperature: run.temperature,
+          maxOutputTokens: run.budget.maxOutputTokens,
+          connectTimeoutMs: 5000,
+          streamIdleTimeoutMs: 60000
+        },
+        (frame: InferenceFrame) => {
+          if (frame.kind === "content") {
+            void this.journalEvent(run, sequence, "cases.message.content-appended.v1", {
+              messageId,
+              text: frame.text
+            });
+          } else if (frame.kind === "usage") {
+            tokens = frame.tokens;
+          }
+          // "done" frames are handled after stream() resolves.
+        },
+        controller.signal
+      );
+
+      await this.journalEvent(run, sequence, "cases.message.completed.v1", {
+        messageId,
+        finishReason: result.finishReason === "error" ? "error" : result.finishReason
+      });
+      if (result.finishReason === "error") {
+        return await this.failRun(run, "inference-error", "inference stream ended with error");
+      }
+      await this.journalEvent(run, sequence, "cases.inference.usage-recorded.v1", {
+        usage: { inputTokens: 0, outputTokens: tokens }
+      });
+
+      const completed = markCompleted(run);
+      await this.journalTransition(run, completed.event);
+      return run.status;
+    } catch (error) {
+      // A cancellation in flight wins over any adapter error: the run
+      // terminates as cancelled (spec §Cancellation), not failed.
+      if (run.cancellationRequested) {
+        const cancelled = markCancelled(run);
+        await this.journalTransition(run, cancelled.event);
+        return run.status;
+      }
+      const errorCode =
+        error instanceof RunDomainError ? error.name : "inference-unexpected";
+      return await this.failRun(run, errorCode, safeSummary(error));
+    } finally {
+      await this.deps.leases.release(runId);
+      this.aborters.delete(runId);
+      this.promoteNext();
+    }
+  }
+
+  private readonly pending = new Set<Promise<Run["status"]>>();
+
+  /**
+   * Promote the oldest queued run into an admitted, executing run after a
+   * lease frees. The promotion promise is tracked (no fire-and-forget);
+   * drain() awaits all of them for deterministic shutdown and tests.
+   */
+  private promoteNext(): void {
+    const next = this.queue.shift();
+    if (next === undefined) {
+      return;
+    }
+    const promotion = this.promote(next);
+    this.pending.add(promotion);
+    void promotion.finally(() => this.pending.delete(promotion));
+  }
+
+  private async promote(runId: string): Promise<Run["status"]> {
+    const run = this.requireRun(runId);
+    const acquired = await this.deps.leases.acquire(runId);
+    if (!acquired) {
+      // Still no capacity: put it back (cannot happen after a release, but
+      // keep the invariant explicit rather than losing the run).
+      this.queue.unshift(runId);
+      return run.status;
+    }
+    const admitted = admitRun(run);
+    if (admitted.event !== null) {
+      const stored = await this.deps.journal.appendExpected(
+        materialize(admitted.event, runId, this.deps),
+        run.lastSequence
+      );
+      run.lastSequence = stored.sequence;
+    }
+    return this.executeRun(runId);
+  }
+
+  /** Awaits all in-flight promoted runs (shutdown + tests). */
+  async drain(): Promise<void> {
+    for (;;) {
+      if (this.pending.size === 0) {
+        return;
+      }
+      await Promise.all([...this.pending]);
+    }
+  }
+
+  /** POST /api/v1/runs/{runId}/cancel. Idempotent. */
+  async cancelRun(runId: string): Promise<void> {
+    const run = this.requireRun(runId);
+    const transition = requestCancellation(run);
+    if (transition.event !== null) {
+      await this.journalTransition(run, transition.event);
+    }
+    // Signal the adapter; honouring it is the adapter's duty within the
+    // committed grace period (spec §Cancellation).
+    this.aborters.get(runId)?.abort();
+  }
+
+  /** Read model for GET /api/v1/runs/{runId}. */
+  getRunRecord(runId: string): RunRecord {
+    const run = this.requireRun(runId);
+    const queueIndex = this.queue.indexOf(runId);
+    return {
+      id: run.id,
+      threadId: run.threadId,
+      status: run.status,
+      model: run.model,
+      policyVersion: run.policyVersion,
+      requestedAt: run.requestedAt,
+      terminalReason: run.terminalReason,
+      queuePosition: queueIndex === -1 ? null : queueIndex + 1
+    };
+  }
+
+  /** Durable event replay (GET /api/v1/runs/{runId}/events?after=). */
+  async readEvents(runId: string, afterSequence = 0): Promise<StoredEvent[]> {
+    const run = this.requireRun(runId);
+    const events = await this.deps.journal.read(run.id, afterSequence);
+    if (events.length === 0 && afterSequence === 0) {
+      throw new RunNotFoundError(runId);
+    }
+    return events;
+  }
+
+  private requireRun(runId: string): Run {
+    const run = this.runs.get(runId);
+    if (run === undefined) {
+      throw new RunNotFoundError(runId);
+    }
+    return run;
+  }
+
+  private async journalTransition(
+    run: Run,
+    event: RunEventDraft | null
+  ): Promise<void> {
+    if (event === null) {
+      return;
+    }
+    const stored = await this.deps.journal.appendExpected(
+      materialize(event, run.id, this.deps),
+      run.lastSequence
+    );
+    run.lastSequence = stored.sequence;
+  }
+
+  private async journalEvent(
+    run: Run,
+    _sequenceBefore: number,
+    type: DomainEventInput["type"],
+    data: unknown
+  ): Promise<void> {
+    const stored = await this.deps.journal.appendExpected(
+      {
+        id: this.deps.ids.newId("event"),
+        time: this.deps.clock.now(),
+        type,
+        subject: run.id,
+        dataschema: `https://cases.dev/schemas/event-payloads.schema.json#${shapeFor(type)}`,
+        correlationId: run.id,
+        runId: run.id,
+        policyVersion: run.policyVersion,
+        data
+      },
+      run.lastSequence
+    );
+    run.lastSequence = stored.sequence;
+  }
+
+  private async failRun(run: Run, errorCode: string, summary?: string): Promise<Run["status"]> {
+    const failed = markFailed(run, errorCode, summary);
+    await this.journalTransition(run, failed.event);
+    return run.status;
+  }
+}
+
+const SHAPES: Record<string, string> = {
+  "cases.run.requested.v1": "runRequested",
+  "cases.run.admitted.v1": "runAdmitted",
+  "cases.run.rejected.v1": "runRejected",
+  "cases.run.started.v1": "runStarted",
+  "cases.inference.connected.v1": "inferenceConnected",
+  "cases.message.started.v1": "messageStarted",
+  "cases.message.content-appended.v1": "messageContentAppended",
+  "cases.message.completed.v1": "messageCompleted",
+  "cases.inference.usage-recorded.v1": "usageRecorded",
+  "cases.inference.timing-recorded.v1": "timingRecorded",
+  "cases.run.cancellation-requested.v1": "cancellationRequested",
+  "cases.run.cancelled.v1": "runCancelled",
+  "cases.run.completed.v1": "runCompleted",
+  "cases.run.failed.v1": "runFailed"
+};
+
+function shapeFor(type: string): string {
+  const shape = SHAPES[type];
+  if (shape === undefined) {
+    throw new RunDomainError(`no payload shape for event type ${type}`);
+  }
+  return shape;
+}
+
+/**
+ * A human-safe one-line summary. Raw model reasoning MUST NOT be persisted
+ * or displayed (coding rule) — only adapter error classes and messages.
+ */
+function safeSummary(error: unknown): string | undefined {
+  if (error instanceof Error) {
+    return error.message.slice(0, 500);
+  }
+  return undefined;
+}

@@ -40,13 +40,12 @@ export class SystemStatusUseCase {
   constructor(private readonly deps: SystemStatusUseCaseDeps) {}
 
   async status(): Promise<SystemStatus> {
-    const [identity, inference, migrations, constitution, capabilities, components] =
+    const [identity, inference, migrations, constitution, components] =
       await Promise.all([
         this.deps.identity.identity(),
         this.deps.inference.status(),
         this.deps.migrations.state(),
         this.deps.constitution.facts(),
-        this.deps.constitution.capabilities(),
         this.deps.readiness.components()
       ]);
     const now = this.deps.clock.now();

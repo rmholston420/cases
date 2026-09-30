@@ -4,9 +4,9 @@
  *
  * State machine (terminal states are absorbing):
  *
- *   requested → admitted → started → completed
+ *   requested → admitted → running → completed
  *                        ↘ cancelling → cancelled
- *   requested → failed          started → failed
+ *   requested → failed          running → failed
  *
  * Cancellation: cancellation-requested is recorded before the abort is
  * signalled; the run may only be marked cancelled after the committed
@@ -25,22 +25,20 @@ import {
 } from "@cases/contracts";
 import { RunDomainError } from "./errors.js";
 
-/** Bounded generation controls (spec §Slice 1 → Limits). */
+/** Bounded generation controls (spec §Slice 1 → RunBudget). */
 export interface RunBudget {
+  readonly maxWallTimeMs: number;
+  readonly maxInputTokens: number;
   /** Hard output maximum: 8192 tokens. Default: 4096. */
   readonly maxOutputTokens: number;
-  /** Run wall-clock timeout, ms. Default: 10 minutes. */
-  readonly maxWallTimeMs: number;
-  /** Stream idle timeout, ms. Default: 60000. */
-  readonly streamIdleTimeoutMs: number;
   /** Automatic retries after model failure: zero in Slice 1. */
   readonly maxRetries: 0;
 }
 
 export const DEFAULT_BUDGET: RunBudget = {
-  maxOutputTokens: 4096,
   maxWallTimeMs: 10 * 60 * 1000,
-  streamIdleTimeoutMs: 60 * 1000,
+  maxInputTokens: 32768,
+  maxOutputTokens: 4096,
   maxRetries: 0
 };
 
@@ -54,6 +52,7 @@ export const RUN_LIMITS = {
   cancellationGraceMs: 5000,
   discoveryIntervalMs: 60 * 1000,
   llmConnectTimeoutMs: 5000,
+  streamIdleTimeoutMs: 60 * 1000,
   replayHeartbeatMs: 15 * 1000
 } as const;
 
@@ -217,7 +216,7 @@ export function requestedEvent(run: Run): RunTransition {
           model: run.model,
           budget: run.budget,
           policyVersion: run.policyVersion,
-          requestedCapabilities: ["inference.chat"],
+          requestedCapabilities: ["model.chat"],
           temperature: run.temperature
         }
       }
@@ -245,10 +244,10 @@ export function admitRun(run: Run): RunTransition {
   };
 }
 
-/** admitted → started (first inference frame in flight). */
+/** admitted → running (first inference frame in flight). */
 export function startRun(run: Run, leaseId: string, model: string): RunTransition {
   requireStatus(run, ["admitted"], "start");
-  run.status = "started";
+  run.status = "running";
   return {
     status: run.status,
     event: event(run, "cases.run.started.v1", { leaseId, model })
@@ -256,14 +255,14 @@ export function startRun(run: Run, leaseId: string, model: string): RunTransitio
 }
 
 /**
- * started (or admitted) → cancelling-requested. Idempotent: repeating
+ * running (or admitted) → cancelling-requested. Idempotent: repeating
  * cancellation while already requested is a no-op with event=null.
  */
 export function requestCancellation(run: Run): RunTransition {
   if (run.cancellationRequested) {
     return { status: run.status, event: null };
   }
-  requireStatus(run, ["admitted", "started"], "cancel");
+  requireStatus(run, ["admitted", "running"], "cancel");
   run.cancellationRequested = true;
   return {
     status: run.status,
@@ -273,9 +272,9 @@ export function requestCancellation(run: Run): RunTransition {
   };
 }
 
-/** started/cancelling → cancelled (after committed terminal event). */
+/** running/cancelling → cancelled (after committed terminal event). */
 export function markCancelled(run: Run): RunTransition {
-  requireStatus(run, ["started"], "mark cancelled");
+  requireStatus(run, ["running"], "mark cancelled");
   if (!run.cancellationRequested) {
     throw new RunDomainError("cannot mark cancelled before cancellation-requested");
   }
@@ -289,9 +288,9 @@ export function markCancelled(run: Run): RunTransition {
   };
 }
 
-/** started → completed. */
+/** running → completed. */
 export function markCompleted(run: Run): RunTransition {
-  requireStatus(run, ["started"], "mark completed");
+  requireStatus(run, ["running"], "mark completed");
   run.status = "completed";
   run.terminalReason = "completed";
   return {
@@ -304,7 +303,7 @@ export function markCompleted(run: Run): RunTransition {
 
 /** Any non-terminal → failed. */
 export function markFailed(run: Run, errorCode: string, safeSummary?: string): RunTransition {
-  requireStatus(run, ["requested", "admitted", "started"], "mark failed");
+  requireStatus(run, ["requested", "admitted", "running"], "mark failed");
   run.status = "failed";
   run.terminalReason = "failed";
   const data: Record<string, unknown> = { terminalReason: "failed" as const, errorCode };

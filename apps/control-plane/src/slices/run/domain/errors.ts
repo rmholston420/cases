@@ -36,6 +36,9 @@ export class AdmissionDeniedError extends RunDomainError {
 /** Queue full: 429 with Problem Details. */
 export class QueueFullError extends RunDomainError {
   override readonly name = "QueueFullError";
+  constructor(message: string = "run queue is full") {
+    super(message);
+  }
 }
 
 /** Inference endpoint unreachable or failed mid-stream. */

@@ -17,6 +17,20 @@ export {
   validateRunRequest
 } from "./domain/run.js";
 export type {
+  CreateRunCommand,
+  CreateRunResult,
+  RunRecord
+} from "./application/run-orchestrator.js";
+export { RunOrchestrator } from "./application/run-orchestrator.js";
+export type {
+  InferenceErrorCode,
+  InferenceFrame,
+  InferencePort,
+  InferenceRequest,
+  InferenceResult,
+  RunLeasePort
+} from "./ports/inference.js";
+export type {
   DisconnectPolicy,
   Run,
   RunBudget,

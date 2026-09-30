@@ -44,9 +44,9 @@ describe("run aggregate — creation and budgets", () => {
     expect(run.terminalReason).toBeNull();
     expect(run.lastSequence).toBe(0);
     expect(run.budget).toEqual({
-      maxOutputTokens: 4096,
       maxWallTimeMs: 10 * 60 * 1000,
-      streamIdleTimeoutMs: 60 * 1000,
+      maxInputTokens: 32768,
+      maxOutputTokens: 4096,
       maxRetries: 0
     });
   });
@@ -85,7 +85,7 @@ describe("run aggregate — creation and budgets", () => {
 });
 
 describe("run aggregate — happy path", () => {
-  it("requested → admitted → started → completed with journaled drafts", () => {
+  it("requested → admitted → running → completed with journaled drafts", () => {
     const run = makeRun();
     const req = requestedEvent(run);
     expect(req.event?.type).toBe("cases.run.requested.v1");
@@ -100,7 +100,7 @@ describe("run aggregate — happy path", () => {
     ).toBe("admitted");
 
     const started = startRun(run, "lease-1", "qwen3.8-27b-code");
-    expect(started.status).toBe("started");
+    expect(started.status).toBe("running");
     expect(started.event?.type).toBe("cases.run.started.v1");
 
     const completed = markCompleted(run);
@@ -123,7 +123,7 @@ describe("run aggregate — illegal transitions are rejected", () => {
     expect(() => startRun(run, "lease", "m")).toThrow(RunDomainError);
   });
 
-  it("cannot cancel a requested run (only admitted/started)", () => {
+  it("cannot cancel a requested run (only admitted/running)", () => {
     const run = makeRun();
     expect(() => requestCancellation(run)).toThrow(RunDomainError);
   });
@@ -157,7 +157,7 @@ describe("run aggregate — illegal transitions are rejected", () => {
 });
 
 describe("run aggregate — cancellation state machine", () => {
-  it("admitted → cancel-requested → started → cancelled", () => {
+  it("admitted → cancel-requested → running → cancelled", () => {
     const run = makeRun();
     admitRun(run);
     const req = requestCancellation(run);
@@ -165,7 +165,7 @@ describe("run aggregate — cancellation state machine", () => {
     expect(run.cancellationRequested).toBe(true);
 
     const started = startRun(run, "lease", "m");
-    expect(started.status).toBe("started");
+    expect(started.status).toBe("running");
 
     const cancelled = markCancelled(run);
     expect(cancelled.status).toBe("cancelled");
@@ -182,7 +182,7 @@ describe("run aggregate — cancellation state machine", () => {
     expect(again.status).toBe("admitted");
   });
 
-  it("cancel-requested from a started run is allowed", () => {
+  it("cancel-requested from a running run is allowed", () => {
     const run = makeRun();
     admitRun(run);
     startRun(run, "lease", "m");
@@ -217,6 +217,6 @@ describe("run aggregate — event draft invariants", () => {
       }
     ).mandate;
     expect(mandate.budget.maxOutputTokens).toBe(1024);
-    expect(mandate.requestedCapabilities).toEqual(["inference.chat"]);
+    expect(mandate.requestedCapabilities).toEqual(["model.chat"]);
   });
 });

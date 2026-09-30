@@ -24,6 +24,10 @@ export default tseslint.config(
         "error",
         { prefer: "type-imports", fixStyle: "inline-type-imports" }
       ],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }
+      ],
       "no-console": ["error", { allow: ["warn", "error"] }],
       eqeqeq: ["error", "always"],
       "no-restricted-syntax": [
@@ -34,6 +38,19 @@ export default tseslint.config(
             "Use typed identifiers and validated buffers; avoid raw Buffer construction at trust boundaries."
         }
       ]
+    }
+  },
+  {
+    // CommonJS config files (dependency-cruiser rules) use module.exports.
+    files: ["**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: {
+        module: "readonly",
+        exports: "readonly",
+        require: "readonly",
+        process: "readonly"
+      }
     }
   },
   {

@@ -67,7 +67,7 @@ export type TerminalReason = (typeof TERMINAL_REASONS)[number];
 export const RUN_STATUSES = [
   "requested",
   "admitted",
-  "started",
+  "running",
   "completed",
   "cancelled",
   "failed",
