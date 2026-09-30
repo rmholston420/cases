@@ -9,7 +9,9 @@
  *   message.content-appended* → message.completed → usage-recorded →
  *   run.completed
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { createServer, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
 import { InMemoryJournal } from "@cases/event-journal";
 import {
   FixedClock,
@@ -30,6 +32,8 @@ import {
   type InferenceResult,
   type RunLeasePort
 } from "../../src/slices/run/index.js";
+import { InMemoryRunLeaseTable } from "../../src/slices/run/adapters/run-lease-table.js";
+import { LlamaCppInferenceAdapter } from "../../src/slices/run/adapters/llamacpp-inference.js";
 
 class FakePolicy implements PolicyPort {
   private readonly decision: PolicyDecision;
@@ -114,11 +118,13 @@ class FakeInference implements InferencePort {
   }
 }
 
-function deps(overrides: {
-  policy?: PolicyPort;
-  leases?: RunLeasePort;
-  inference?: InferencePort;
-} = {}) {
+function deps(
+  overrides: {
+    policy?: PolicyPort;
+    leases?: RunLeasePort;
+    inference?: InferencePort;
+  } = {}
+) {
   const clock: ClockPort = new FixedClock();
   const ids: IdGeneratorPort = new SequentialIdGenerator();
   return {
@@ -186,7 +192,11 @@ describe("RunOrchestrator — backend sequence", () => {
   });
 
   it("cancels an in-flight run (cancellation wins over adapter error)", async () => {
-    const inference = new FakeInference({ chunks: ["a", "b", "c", "d"], throwOnSignal: true, delayMs: 15 });
+    const inference = new FakeInference({
+      chunks: ["a", "b", "c", "d"],
+      throwOnSignal: true,
+      delayMs: 15
+    });
     const d = deps({ inference });
     const orch = new RunOrchestrator(d);
     const created = await orch.createRun(CMD);
@@ -269,5 +279,115 @@ describe("RunOrchestrator — backend sequence", () => {
     const orch = new RunOrchestrator(d);
     expect(() => orch.getRunRecord("nope")).toThrow(RunNotFoundError);
     await expect(orch.readEvents("nope")).rejects.toThrow(RunNotFoundError);
+  });
+});
+
+/**
+ * End-to-end with the REAL adapters (no fakes except policy/journal):
+ * InMemoryRunLeaseTable + LlamaCppInferenceAdapter against a loopback
+ * OpenAI-compatible SSE server. Verifies the full backend sequence runs
+ * through the production adapters, including the 2-lease cap and queue
+ * promotion.
+ */
+describe("RunOrchestrator — real adapters (loopback)", () => {
+  const servers: Server[] = [];
+  afterEach(() => {
+    for (const s of servers.splice(0)) {
+      s.close();
+    }
+  });
+  function sseReply(res: ServerResponse, model: string): void {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    const blocks = [
+      `data: ${JSON.stringify({ choices: [{ delta: { content: "real " } }] })}`,
+      `data: ${JSON.stringify({
+        choices: [{ delta: { reasoning_content: "hidden", content: `from ${model}` } }]
+      })}`,
+      `data: ${JSON.stringify({
+        choices: [{ delta: {}, finish_reason: "stop" }],
+        usage: { completion_tokens: 3, prompt_tokens: 2, total_tokens: 5 }
+      })}`,
+      "data: [DONE]"
+    ];
+    for (const b of blocks) {
+      res.write(`${b}\n\n`);
+    }
+    res.end();
+  }
+  function mockLlamaCpp(): Promise<string> {
+    const server = createServer((req, res) => {
+      if (req.method === "GET" && req.url === "/v1/models") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ data: [{ id: "qwen3.8-27b-code" }] }));
+        return;
+      }
+      if (req.method === "POST" && req.url === "/v1/chat/completions") {
+        let body = "";
+        req.on("data", (c) => (body += c));
+        req.on("end", () => {
+          const model = (JSON.parse(body) as { model?: string }).model ?? "m";
+          sseReply(res, model);
+        });
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    servers.push(server);
+    return new Promise((resolve) => {
+      server.listen(0, "127.0.0.1", () => {
+        const addr = server.address() as AddressInfo;
+        resolve(`http://127.0.0.1:${addr.port}`);
+      });
+    });
+  }
+  it("runs two concurrent runs through the real lease table + adapter, promoting a queued third", async () => {
+    const base = await mockLlamaCpp();
+    const leases = new InMemoryRunLeaseTable(); // capacity 2
+    const inference = new LlamaCppInferenceAdapter(base);
+    const d = deps({ leases, inference });
+    const orch = new RunOrchestrator(d, 1); // queue length 1
+
+    const c1 = await orch.createRun(CMD);
+    const c2 = await orch.createRun(CMD);
+    const c3 = await orch.createRun(CMD);
+    const id = (c: typeof c1) => (c.status === "accepted" ? c.run.id : "");
+    expect(id(c1)).not.toBe("");
+    expect(c2.status === "accepted" && c2.queued).toBe(false);
+    expect(c3.status === "accepted" && c3.queued).toBe(true);
+    expect(orch.queuedIds).toEqual([id(c3)]);
+
+    // Start all three admitted/in-flight; the third stays queued.
+    const p1 = orch.executeRun(id(c1));
+    const p2 = orch.executeRun(id(c2));
+    const results = await Promise.all([p1, p2, orch.drain()]);
+    expect(results[0]).toBe("completed");
+    expect(results[1]).toBe("completed");
+    expect(orch.queuedIds).toEqual([]);
+
+    const promoted = orch.getRunRecord(id(c3));
+    expect(promoted.status).toBe("completed");
+    expect(promoted.queuePosition).toBeNull();
+
+    // Durable event sequence of the promoted run (through the real adapter).
+    const events = await d.journal.read(id(c3));
+    expect(events.map((e) => e.type)).toEqual([
+      "cases.run.requested.v1",
+      "cases.run.admitted.v1",
+      "cases.run.started.v1",
+      "cases.message.started.v1",
+      "cases.message.content-appended.v1",
+      "cases.message.content-appended.v1",
+      "cases.message.completed.v1",
+      "cases.inference.usage-recorded.v1",
+      "cases.run.completed.v1"
+    ]);
+    // The adapter stripped reasoning_content: only real content was journaled.
+    const contentEvents = events.filter((e) => e.type === "cases.message.content-appended.v1");
+    const text = contentEvents.map((e) => (e.data as { text: string }).text).join("");
+    expect(text).toBe("real from qwen3.8-27b-code");
+    expect(JSON.stringify(events)).not.toContain("hidden");
+    expect(JSON.stringify(events)).not.toContain("reasoning_content");
+    expect(await leases.heldCount()).toBe(0);
   });
 });

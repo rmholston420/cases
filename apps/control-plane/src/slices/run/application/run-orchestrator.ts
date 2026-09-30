@@ -9,11 +9,7 @@
  * timers, no clock reads — time comes from the ClockPort, IDs from the
  * IdGeneratorPort (deterministic in tests).
  */
-import type {
-  DomainEventInput,
-  EventJournalPort,
-  StoredEvent
-} from "@cases/event-journal";
+import type { DomainEventInput, EventJournalPort, StoredEvent } from "@cases/event-journal";
 import type { ClockPort, IdGeneratorPort } from "../../../slices/foundation/ports/supporting.js";
 import type { PolicyPort } from "../../../slices/foundation/ports/governance.js";
 import {
@@ -28,11 +24,7 @@ import {
   type Run,
   type RunEventDraft
 } from "../domain/run.js";
-import {
-  QueueFullError,
-  RunDomainError,
-  RunNotFoundError
-} from "../domain/errors.js";
+import { QueueFullError, RunDomainError, RunNotFoundError } from "../domain/errors.js";
 import type { InferencePort, InferenceFrame, RunLeasePort } from "../ports/inference.js";
 
 /** The run record as exposed to read models and the API (safe fields only). */
@@ -255,8 +247,7 @@ export class RunOrchestrator {
         await this.journalTransition(run, cancelled.event);
         return run.status;
       }
-      const errorCode =
-        error instanceof RunDomainError ? error.name : "inference-unexpected";
+      const errorCode = error instanceof RunDomainError ? error.name : "inference-unexpected";
       return await this.failRun(run, errorCode, safeSummary(error));
     } finally {
       await this.deps.leases.release(runId);
@@ -302,13 +293,22 @@ export class RunOrchestrator {
     return this.executeRun(runId);
   }
 
-  /** Awaits all in-flight promoted runs (shutdown + tests). */
+  /**
+   * Awaits in-flight promoted runs AND any still-queued runs until none
+   * remain. Yields between rounds: promotion happens in the releasing
+   * run's finally (a later microtask), so drain must not exit while the
+   * queue still holds ids whose promotion has not been scheduled yet.
+   */
   async drain(): Promise<void> {
     for (;;) {
-      if (this.pending.size === 0) {
+      if (this.pending.size === 0 && this.queue.length === 0) {
         return;
       }
-      await Promise.all([...this.pending]);
+      if (this.pending.size > 0) {
+        await Promise.all([...this.pending]);
+      }
+      // Let finally-blocks (lease release + promoteNext) run.
+      await new Promise((resolve) => setImmediate(resolve));
     }
   }
 
@@ -358,18 +358,42 @@ export class RunOrchestrator {
     return run;
   }
 
-  private async journalTransition(
-    run: Run,
-    event: RunEventDraft | null
-  ): Promise<void> {
+  /**
+   * Per-run append serialization: the journal enforces an expected
+   * previous-sequence per run, and content frames arrive from the adapter
+   * back-to-back, so appends for one run must be ordered. The tail chain
+   * is dropped once no successor is pending (bounds the map).
+   */
+  private readonly appendChains = new Map<string, Promise<void>>();
+
+  private async appendSerialized<T>(runId: string, fn: () => Promise<T>): Promise<T> {
+    const prev = this.appendChains.get(runId) ?? Promise.resolve();
+    const task = prev.then(fn, fn);
+    const tail = task.then(
+      () => undefined,
+      () => undefined
+    );
+    this.appendChains.set(runId, tail);
+    try {
+      return await task;
+    } finally {
+      if (this.appendChains.get(runId) === tail) {
+        this.appendChains.delete(runId);
+      }
+    }
+  }
+
+  private async journalTransition(run: Run, event: RunEventDraft | null): Promise<void> {
     if (event === null) {
       return;
     }
-    const stored = await this.deps.journal.appendExpected(
-      materialize(event, run.id, this.deps),
-      run.lastSequence
-    );
-    run.lastSequence = stored.sequence;
+    await this.appendSerialized(run.id, async () => {
+      const stored = await this.deps.journal.appendExpected(
+        materialize(event, run.id, this.deps),
+        run.lastSequence
+      );
+      run.lastSequence = stored.sequence;
+    });
   }
 
   private async journalEvent(
@@ -378,21 +402,23 @@ export class RunOrchestrator {
     type: DomainEventInput["type"],
     data: unknown
   ): Promise<void> {
-    const stored = await this.deps.journal.appendExpected(
-      {
-        id: this.deps.ids.newId("event"),
-        time: this.deps.clock.now(),
-        type,
-        subject: run.id,
-        dataschema: `https://cases.dev/schemas/event-payloads.schema.json#${shapeFor(type)}`,
-        correlationId: run.id,
-        runId: run.id,
-        policyVersion: run.policyVersion,
-        data
-      },
-      run.lastSequence
-    );
-    run.lastSequence = stored.sequence;
+    await this.appendSerialized(run.id, async () => {
+      const stored = await this.deps.journal.appendExpected(
+        {
+          id: this.deps.ids.newId("event"),
+          time: this.deps.clock.now(),
+          type,
+          subject: run.id,
+          dataschema: `https://cases.dev/schemas/event-payloads.schema.json#${shapeFor(type)}`,
+          correlationId: run.id,
+          runId: run.id,
+          policyVersion: run.policyVersion,
+          data
+        },
+        run.lastSequence
+      );
+      run.lastSequence = stored.sequence;
+    });
   }
 
   private async failRun(run: Run, errorCode: string, summary?: string): Promise<Run["status"]> {
