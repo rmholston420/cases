@@ -324,10 +324,20 @@ export class RunOrchestrator {
     this.aborters.get(runId)?.abort();
   }
 
+  /** Read model for GET /api/v1/runs (all runs, most recent first). */
+  listRuns(): RunRecord[] {
+    const records = [...this.runs.values()].map((run) => this.toRecord(run));
+    return records.sort((a, b) => (a.requestedAt < b.requestedAt ? 1 : -1));
+  }
+
   /** Read model for GET /api/v1/runs/{runId}. */
   getRunRecord(runId: string): RunRecord {
     const run = this.requireRun(runId);
-    const queueIndex = this.queue.indexOf(runId);
+    return this.toRecord(run);
+  }
+
+  private toRecord(run: Run): RunRecord {
+    const queueIndex = this.queue.indexOf(run.id);
     return {
       id: run.id,
       threadId: run.threadId,
