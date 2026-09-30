@@ -31,8 +31,7 @@ module.exports = {
       from: { path: DOMAIN },
       to: {
         path: "^[^./]",
-        pathNot: `^${SLICE}/domain/`,
-        pathNotMatch: ""
+        pathNot: `^${SLICE}/domain/`
       }
     },
     {
@@ -79,11 +78,6 @@ module.exports = {
     }
   ],
   options: {
-    doNotFollow: { path: "node_modules" },
-    tsPrefer: "resolution",
-    enhancedResolveOptions: {
-      exportsFields: ["exports"],
-      conditionNames: ["import", "types", "node"]
-    }
+    doNotFollow: { path: "node_modules" }
   }
 };

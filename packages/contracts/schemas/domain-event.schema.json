@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cases.dev/schemas/domain-event.schema.json",
+  "title": "DomainEvent",
+  "description": "CloudEvents-compatible durable event envelope (spec §Durable event envelope). Sequence and hashes are journal-assigned; existing versions are never redefined.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "subject",
+    "time",
+    "datacontenttype",
+    "dataschema",
+    "runId",
+    "sequence",
+    "correlationId",
+    "policyVersion",
+    "data"
+  ],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": {
+      "type": "string",
+      "description": "UUIDv7 of the event itself.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "source": { "const": "urn:cases:control-plane" },
+    "type": {
+      "type": "string",
+      "description": "Versioned event type (spec §Initial event types).",
+      "enum": [
+        "cases.run.requested.v1",
+        "cases.run.admitted.v1",
+        "cases.run.rejected.v1",
+        "cases.run.started.v1",
+        "cases.inference.connected.v1",
+        "cases.message.started.v1",
+        "cases.message.content-appended.v1",
+        "cases.message.completed.v1",
+        "cases.inference.usage-recorded.v1",
+        "cases.inference.timing-recorded.v1",
+        "cases.run.cancellation-requested.v1",
+        "cases.run.cancelled.v1",
+        "cases.run.completed.v1",
+        "cases.run.failed.v1",
+        "cases.audit.completed.v1",
+        "cases.audit.finding-raised.v1",
+        "cases.algedonic.signal-raised.v1"
+      ]
+    },
+    "subject": { "type": "string", "minLength": 1 },
+    "time": { "type": "string", "format": "date-time" },
+    "datacontenttype": { "const": "application/json" },
+    "dataschema": {
+      "type": "string",
+      "description": "$id of the committed JSON Schema for data.",
+      "pattern": "^https://cases\\.dev/schemas/.*\\.schema\\.json$"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "correlationId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "causationId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "traceparent": { "type": "string" },
+    "policyVersion": { "type": "string", "minLength": 1 },
+    "data": { "type": "object" }
+  }
+}

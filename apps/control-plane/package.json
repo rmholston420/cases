@@ -31,7 +31,13 @@
     "fastify": "5.12.5",
     "pino": "10.3.1",
     "uuidv7": "1.2.1",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "@cases/contracts": "workspace:*",
+    "@cases/event-journal": "workspace:*",
+    "@cases/constitution": "workspace:*",
+    "@cases/configuration": "workspace:*",
+    "@cases/observability": "workspace:*",
+    "@cases/testing": "workspace:*"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",

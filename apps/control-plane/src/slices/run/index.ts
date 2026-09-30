@@ -1,0 +1,34 @@
+// Run slice — public API (ADR-0003: only this index is importable from
+// other slices).
+export {
+  DEFAULT_BUDGET,
+  HARD_OUTPUT_MAXIMUM,
+  RUN_LIMITS,
+  SLICE1_DISCONNECT_POLICY,
+  admitRun,
+  createRun,
+  isTerminal,
+  markCancelled,
+  markCompleted,
+  markFailed,
+  requestCancellation,
+  requestedEvent,
+  startRun,
+  validateRunRequest
+} from "./domain/run.js";
+export type {
+  DisconnectPolicy,
+  Run,
+  RunBudget,
+  RunEventDraft,
+  RunTransition
+} from "./domain/run.js";
+export {
+  AdmissionDeniedError,
+  InferenceError,
+  PolicyDeniedError,
+  QueueFullError,
+  RunDomainError,
+  RunNotFoundError,
+  RunRequestInvalidError
+} from "./domain/errors.js";

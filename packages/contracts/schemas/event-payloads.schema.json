@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cases.dev/schemas/event-payloads.schema.json",
+  "title": "EventPayloads",
+  "description": "Committed payload schemas for initial event types (spec: payload schemas are committed under packages/contracts). Reasoning content MUST NOT appear in any payload when policy is discard.",
+  "definitions": {
+    "runRequested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mandate"],
+      "properties": {
+        "mandate": { "$ref": "#/definitions/runMandate" }
+      }
+    },
+    "runAdmitted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["admissionDecision"],
+      "properties": {
+        "admissionDecision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "const": "admitted" },
+            "budget": { "$ref": "#/definitions/runBudget" }
+          }
+        }
+      }
+    },
+    "runRejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "policyDecision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "capability", "reason"],
+          "properties": {
+            "status": { "const": "deny" },
+            "capability": { "type": "string" },
+            "reason": { "type": "string" }
+          }
+        }
+      }
+    },
+    "runStarted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leaseId"],
+      "properties": {
+        "leaseId": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 }
+      }
+    },
+    "inferenceConnected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1 }
+      }
+    },
+    "messageStarted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["messageId", "role"],
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1 },
+        "role": { "const": "assistant" }
+      }
+    },
+    "messageContentAppended": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["messageId", "text"],
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "batchBytes": { "type": "integer", "minimum": 0 },
+        "reasoningActive": { "type": "boolean" }
+      }
+    },
+    "messageCompleted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["messageId", "finishReason"],
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1 },
+        "finishReason": {
+          "enum": ["stop", "length", "content_filter", "abort", "error"]
+        }
+      }
+    },
+    "usageRecorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usage"],
+      "properties": {
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inputTokens", "outputTokens"],
+          "properties": {
+            "inputTokens": { "type": "integer", "minimum": 0 },
+            "outputTokens": { "type": "integer", "minimum": 0 },
+            "totalTokens": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "timingRecorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timings"],
+      "properties": {
+        "timings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["timeToFirstTokenMs"],
+          "properties": {
+            "timeToFirstTokenMs": { "type": "number", "minimum": 0 },
+            "totalMs": { "type": "number", "minimum": 0 },
+            "tokensPerSecond": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "cancellationRequested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "properties": {
+        "reason": { "const": "human-requested" }
+      }
+    },
+    "runCancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["terminalReason"],
+      "properties": {
+        "terminalReason": { "const": "cancelled" }
+      }
+    },
+    "runCompleted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["terminalReason"],
+      "properties": {
+        "terminalReason": { "const": "completed" }
+      }
+    },
+    "runFailed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["terminalReason", "errorCode"],
+      "properties": {
+        "terminalReason": { "const": "failed" },
+        "errorCode": { "type": "string", "minLength": 1 },
+        "safeSummary": { "type": "string" }
+      }
+    },
+    "auditCompleted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "checkedAt"],
+      "properties": {
+        "outcome": { "enum": ["passed", "degraded", "failed"] },
+        "checkedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "findingRaised": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "code", "summary"],
+      "properties": {
+        "severity": { "enum": ["info", "warning", "error", "critical"] },
+        "code": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "algedonicSignalRaised": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trigger", "severity", "summary"],
+      "properties": {
+        "trigger": {
+          "enum": [
+            "policy_bypass_attempt",
+            "event_sequence_corruption",
+            "audit_journal_failure",
+            "uncontrolled_resource_growth",
+            "cancellation_failure",
+            "unexpected_external_network_attempt",
+            "verifier_worker_disagreement",
+            "sandbox_integrity_failure"
+          ]
+        },
+        "severity": { "enum": ["info", "warning", "error", "critical"] },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "runMandate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userPrompt",
+        "model",
+        "budget",
+        "policyVersion",
+        "requestedCapabilities"
+      ],
+      "properties": {
+        "userPrompt": { "type": "string", "minLength": 1, "maxLength": 131072 },
+        "model": { "type": "string", "minLength": 1 },
+        "budget": { "$ref": "#/definitions/runBudget" },
+        "policyVersion": { "type": "string", "minLength": 1 },
+        "requestedCapabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "constitutionVersion": { "type": "string" },
+        "constitutionDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "runBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxWallTimeMs", "maxInputTokens", "maxOutputTokens", "maxRetries"],
+      "properties": {
+        "maxWallTimeMs": { "type": "integer", "minimum": 1000 },
+        "maxInputTokens": { "type": "integer", "minimum": 1 },
+        "maxOutputTokens": { "type": "integer", "minimum": 1, "maximum": 8192 },
+        "maxRetries": { "type": "integer", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

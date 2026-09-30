@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cases.dev/schemas/cases-config.schema.json",
+  "title": "CasesConfig",
+  "description": "CASES runtime configuration (config/default.yaml + env + port manifest).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "host",
+    "port",
+    "webDevPort",
+    "dataDir",
+    "logDir",
+    "logLevel",
+    "umask",
+    "llm",
+    "runs",
+    "reasoningPolicy",
+    "observability",
+    "journal"
+  ],
+  "properties": {
+    "host": { "type": "string", "pattern": "^(127\\.0\\.0\\.1|localhost)$" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "webDevPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "dataDir": { "type": "string", "minLength": 1 },
+    "logDir": { "type": "string", "minLength": 1 },
+    "logLevel": { "type": "string", "enum": ["fatal", "error", "warn", "info", "debug", "trace"] },
+    "umask": { "type": "string", "pattern": "^[0-7]{3}$" },
+    "llm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseUrl",
+        "model",
+        "connectTimeoutMs",
+        "idleTimeoutMs",
+        "maxConcurrentRuns",
+        "discoveryIntervalMs"
+      ],
+      "properties": {
+        "baseUrl": { "type": "string", "pattern": "^http://127\\.0\\.0\\.1:\\d+$" },
+        "model": { "type": "string", "minLength": 1 },
+        "connectTimeoutMs": { "type": "integer", "minimum": 100 },
+        "idleTimeoutMs": { "type": "integer", "minimum": 1000 },
+        "maxConcurrentRuns": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "discoveryIntervalMs": { "type": "integer", "minimum": 5000 }
+      }
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultMaxOutputTokens",
+        "hardMaxOutputTokens",
+        "defaultRunTimeoutMs",
+        "maxQueueLength",
+        "cancellationGraceMs",
+        "defaultDisconnectPolicy"
+      ],
+      "properties": {
+        "defaultMaxOutputTokens": { "type": "integer", "minimum": 1, "maximum": 32768 },
+        "hardMaxOutputTokens": { "type": "integer", "minimum": 1, "maximum": 65536 },
+        "defaultRunTimeoutMs": { "type": "integer", "minimum": 1000 },
+        "maxQueueLength": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "cancellationGraceMs": { "type": "integer", "minimum": 0 },
+        "defaultDisconnectPolicy": { "type": "string", "enum": ["cancel", "detach"] }
+      }
+    },
+    "reasoningPolicy": { "type": "string", "enum": ["discard", "indicator"] },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["otelEnabled", "otlpEndpoint", "metricsEnabled", "metricsPath"],
+      "properties": {
+        "otelEnabled": { "type": "boolean" },
+        "otlpEndpoint": { "type": "string" },
+        "metricsEnabled": { "type": "boolean" },
+        "metricsPath": { "type": "string", "pattern": "^/" }
+      }
+    },
+    "journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deltaBatchMs", "deltaBatchBytes", "heartbeatSeconds"],
+      "properties": {
+        "deltaBatchMs": { "type": "integer", "minimum": 25, "maximum": 50 },
+        "deltaBatchBytes": { "type": "integer", "minimum": 2048, "maximum": 4096 },
+        "heartbeatSeconds": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
