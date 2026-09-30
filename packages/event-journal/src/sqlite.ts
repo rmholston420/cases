@@ -136,9 +136,7 @@ export class SqliteEventJournal implements EventJournalPort {
   async read(runId: string, afterSequence = 0): Promise<StoredEvent[]> {
     this.ensureOpen();
     const rows = this.db
-      .prepare(
-        "SELECT * FROM events WHERE run_id = ? AND sequence > ? ORDER BY sequence ASC"
-      )
+      .prepare("SELECT * FROM events WHERE run_id = ? AND sequence > ? ORDER BY sequence ASC")
       .all(runId, afterSequence) as unknown as EventRow[];
     return rows.map((row) => this.rowToStoredEvent(row));
   }
@@ -256,18 +254,22 @@ export class SqliteEventJournal implements EventJournalPort {
   }
 
   /** Read run lifecycle row (unknown runs -> undefined). */
-  readRun(runId: string): {
-    id: string;
-    status: string;
-    createdAt: string;
-    startedAt: string | null;
-    endedAt: string | null;
-    terminalReason: string | null;
-    lastSequence: number;
-  } | undefined {
+  readRun(runId: string):
+    | {
+        id: string;
+        status: string;
+        createdAt: string;
+        startedAt: string | null;
+        endedAt: string | null;
+        terminalReason: string | null;
+        lastSequence: number;
+      }
+    | undefined {
     this.ensureOpen();
     const row = this.db
-      .prepare("SELECT id, status, created_at, started_at, ended_at, terminal_reason, last_sequence FROM runs WHERE id = ?")
+      .prepare(
+        "SELECT id, status, created_at, started_at, ended_at, terminal_reason, last_sequence FROM runs WHERE id = ?"
+      )
       .get(runId) as
       | {
           id: string;
@@ -287,14 +289,13 @@ export class SqliteEventJournal implements EventJournalPort {
       startedAt: row.started_at,
       endedAt: row.ended_at,
       terminalReason: row.terminal_reason,
-      lastSequence: row.last_sequence,
+      lastSequence: row.last_sequence
     };
   }
 
   private currentSequence(runId: string): number {
-    const row = this.db
-      .prepare("SELECT last_sequence FROM runs WHERE id = ?")
-      .get(runId) as { last_sequence: number } | undefined;
+    const row = this.db.prepare("SELECT last_sequence FROM runs WHERE id = ?").get(runId) as
+      { last_sequence: number } | undefined;
     return row?.last_sequence ?? 0;
   }
 
@@ -325,7 +326,8 @@ export class SqliteEventJournal implements EventJournalPort {
       if (exists === undefined) {
         this.db
           .prepare(
-            "INSERT INTO runs (id, status, prompt_preview, model_id, policy_version, created_at, last_sequence)"
+            "INSERT INTO runs (id, status, prompt_preview, model_id, policy_version, created_at, last_sequence) " +
+              "VALUES (?, ?, ?, ?, ?, ?, ?)"
           )
           .run(input.runId, "requested", "", "", input.policyVersion, created, 0);
       }
@@ -356,8 +358,38 @@ export class SqliteEventJournal implements EventJournalPort {
           created
         );
       this.db
-        .prepare("UPDATE runs SET last_sequence = ?, status = CASE WHEN status = 'requested' AND ? = 'cases.run.requested.v1' THEN 'requested' ELSE status END WHERE id = ?")
-        .run(sequence, input.type, input.runId);
+        .prepare(
+          `UPDATE runs SET
+             last_sequence = ?,
+             status = CASE ?
+               WHEN 'cases.run.admitted.v1' THEN 'admitted'
+               WHEN 'cases.run.started.v1' THEN 'running'
+               WHEN 'cases.run.cancellation-requested.v1' THEN status
+               WHEN 'cases.run.cancelled.v1' THEN 'cancelled'
+               WHEN 'cases.run.completed.v1' THEN 'completed'
+               WHEN 'cases.run.failed.v1' THEN 'failed'
+               ELSE status
+             END,
+             started_at = COALESCE(started_at, CASE WHEN ? = 'cases.run.started.v1' THEN ? END),
+             ended_at = CASE WHEN ? IN ('cases.run.cancelled.v1', 'cases.run.completed.v1', 'cases.run.failed.v1') THEN ? ELSE ended_at END,
+             terminal_reason = CASE ?
+               WHEN 'cases.run.cancelled.v1' THEN 'cancelled'
+               WHEN 'cases.run.completed.v1' THEN 'completed'
+               WHEN 'cases.run.failed.v1' THEN 'failed'
+               ELSE terminal_reason
+             END
+           WHERE id = ?`
+        )
+        .run(
+          sequence,
+          input.type,
+          input.type,
+          input.time,
+          input.type,
+          input.time,
+          input.type,
+          input.runId
+        );
       this.db.exec("COMMIT");
     } catch (err) {
       this.db.exec("ROLLBACK");
@@ -436,6 +468,10 @@ export class SqliteEventJournal implements EventJournalPort {
   private rowToStoredEvent(row: EventRow): StoredEvent {
     const base = this.rowToEnvelope(row);
     const { previousHash: _prev, ...envelope } = base;
-    return { ...envelope, previousHash: row.previous_hash, eventHash: row.event_hash } as StoredEvent;
+    return {
+      ...envelope,
+      previousHash: row.previous_hash,
+      eventHash: row.event_hash
+    } as StoredEvent;
   }
 }

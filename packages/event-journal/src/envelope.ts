@@ -42,7 +42,7 @@ export const ALL_EVENT_TYPES: readonly EventTypeId[] = [
   "cases.run.failed.v1",
   "cases.audit.completed.v1",
   "cases.audit.finding-raised.v1",
-  "cases.algedonic.signal-raised.v1",
+  "cases.algedonic.signal-raised.v1"
 ] as const;
 
 /** Canonical envelope for a durable domain event. */
@@ -71,5 +71,7 @@ export interface DomainEvent<T = unknown> {
 }
 
 /** Envelope minus journal-assigned fields; supplied by producers. */
-export interface DomainEventInput<T = unknown>
-  extends Omit<DomainEvent<T>, "specversion" | "source" | "datacontenttype" | "sequence"> {}
+export type DomainEventInput<T = unknown> = Omit<
+  DomainEvent<T>,
+  "specversion" | "source" | "datacontenttype" | "sequence"
+>;

@@ -22,6 +22,8 @@ import {
   RunRequestInvalidError
 } from "../slices/run/index.js";
 import { CASES_OPENAPI } from "./openapi.js";
+import type { RunRouteDeps } from "./run-routes.js";
+import { registerRunRoutes, type RunRoutesHandle } from "./run-routes.js";
 
 export interface ProblemBody {
   type: string;
@@ -71,9 +73,20 @@ export interface BuildAppOptions {
   logger?: boolean;
   /** Per-IP request ceiling per second (defense in depth; loopback-only). */
   rateLimitMaxPerSecond?: number;
+  /**
+   * When provided, the run endpoints (POST/GET /api/v1/runs[/:runId]) are
+   * registered against these wired dependencies. Omitted in shell tests.
+   */
+  runRoutes?: RunRouteDeps;
 }
 
-export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
+export interface BuiltApp {
+  readonly app: FastifyInstance;
+  /** Await tracked run executions before shutdown (no-op when unregistered). */
+  drainRuns(): Promise<void>;
+}
+
+export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp> {
   const app = Fastify({
     logger: options.logger ?? false,
     // Browser input may be malformed or excessively large (spec §Threats):
@@ -179,5 +192,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     uiConfig: { url: "/openapi.json" }
   });
 
-  return app;
+  // Run endpoints: only when wired (the shell stays pure otherwise).
+  let runRoutes: RunRoutesHandle | undefined;
+  if (options.runRoutes !== undefined) {
+    runRoutes = await registerRunRoutes(app, options.runRoutes);
+  }
+
+  return {
+    app,
+    drainRuns: () => (runRoutes !== undefined ? runRoutes.drainExecutions() : Promise.resolve())
+  };
 }

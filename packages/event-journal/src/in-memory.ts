@@ -11,20 +11,14 @@ import type { EventJournalPort, StoredEvent } from "./port.js";
 import { SequenceMismatchError } from "./port.js";
 import { GENESIS_HASH, computeEventHash } from "./hash-chain.js";
 
-export interface InMemoryJournalOptions {
-  /** Injectable ID source (deterministic in tests). */
-  newId?: () => string;
-}
+export type InMemoryJournalOptions = Record<string, never>;
 
 export class InMemoryJournal implements EventJournalPort {
   private readonly events = new Map<string, StoredEvent[]>(); // runId -> events
   private readonly idempotency = new Map<string, number>(); // `${runId}::${key}` -> sequence
-  private readonly newId: () => string;
   private closed = false;
 
-  constructor(options: InMemoryJournalOptions = {}) {
-    this.newId = options.newId ?? (() => crypto.randomUUID());
-  }
+  constructor(_options: InMemoryJournalOptions = {}) {}
 
   private ensureOpen(): void {
     if (this.closed) {
@@ -39,7 +33,7 @@ export class InMemoryJournal implements EventJournalPort {
   ): StoredEvent<T> {
     const base: Record<string, unknown> = {
       specversion: "1.0",
-      id: this.newId(),
+      id: input.id,
       source: "urn:cases:control-plane",
       type: input.type,
       subject: input.subject,
@@ -74,7 +68,7 @@ export class InMemoryJournal implements EventJournalPort {
   ): Promise<StoredEvent<T>> {
     this.ensureOpen();
     const runEvents = this.events.get(input.runId) ?? [];
-    const actual = runEvents.length > 0 ? runEvents[runEvents.length - 1]?.sequence ?? 0 : 0;
+    const actual = runEvents.length > 0 ? (runEvents[runEvents.length - 1]?.sequence ?? 0) : 0;
     if (actual !== expectedPreviousSequence) {
       throw new SequenceMismatchError(input.runId, expectedPreviousSequence, actual);
     }
@@ -93,7 +87,7 @@ export class InMemoryJournal implements EventJournalPort {
   async lastSequence(runId: string): Promise<number> {
     this.ensureOpen();
     const runEvents = this.events.get(runId) ?? [];
-    return runEvents.length > 0 ? runEvents[runEvents.length - 1]?.sequence ?? 0 : 0;
+    return runEvents.length > 0 ? (runEvents[runEvents.length - 1]?.sequence ?? 0) : 0;
   }
 
   async hasIdempotencyKey(runId: string, key: string): Promise<boolean> {

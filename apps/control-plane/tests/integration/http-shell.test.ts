@@ -16,7 +16,8 @@ let app: FastifyInstance;
 let base: string;
 
 beforeAll(async () => {
-  app = await buildApp({ rateLimitMaxPerSecond: 200 });
+  const built = await buildApp({ rateLimitMaxPerSecond: 200 });
+  app = built.app;
   await app.listen({ host: TEST_HOST, port: TEST_PORT });
   base = `http://${TEST_HOST}:${TEST_PORT}`;
 });
@@ -71,7 +72,8 @@ describe("control-plane HTTP shell (live, 127.0.0.1:8421)", () => {
   });
 
   it("rate limit → 429 RFC 9457 problem when the per-second ceiling is exceeded", async () => {
-    const limited = await buildApp({ rateLimitMaxPerSecond: 5 });
+    const limitedBuilt = await buildApp({ rateLimitMaxPerSecond: 5 });
+    const limited = limitedBuilt.app;
     const limitedPort = TEST_PORT + 1;
     await limited.listen({ host: TEST_HOST, port: limitedPort });
     try {
