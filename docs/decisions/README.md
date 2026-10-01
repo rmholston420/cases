@@ -22,3 +22,4 @@
 | [ADR-0018](./ADR-0018-otel-observability-adapter.md) | Concrete OpenTelemetry adapter behind the observability port | Accepted |
 | [ADR-0019](./ADR-0019-telemetry-port-spans-metrics.md) | OTel-agnostic telemetry port (spans + metrics) for G4c1 | Accepted |
 | [ADR-0020](./ADR-0020-run-orchestrator-telemetry.md) | Run-orchestrator telemetry instrumentation (G4c2) | Accepted |
+| [ADR-0021](./ADR-0021-inference-telemetry.md) | Inference-lane telemetry instrumentation (G4c3a) | Accepted |

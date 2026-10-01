@@ -14,6 +14,15 @@
  * - Timeouts: connect 5s (first byte), stream idle 60s (between
  *   frames), overall ceiling 120s (ADR-0006 hard ceiling in code).
  * - Cancellation: the caller's AbortSignal aborts the in-flight fetch.
+ *
+ * Telemetry (spec §Observability, G4c3a): the adapter emits the
+ * `cases.inference.discover` / `.connect` / `.stream` spans and the
+ * inference-lane metrics (TTFT, TPS, input/output token totals, stream
+ * errors). It takes the run slice's local structural `RunTelemetry` port
+ * (NOOP by default, so the existing single-arg construction in tests is
+ * unchanged) — the concrete OTel surface is passed at the composition root.
+ * The constructor MUST run after `observability.start()` (see composition.ts)
+ * so the meter scope binds to the live global provider, not a no-op proxy.
  */
 import type {
   InferenceFrame,
@@ -22,6 +31,13 @@ import type {
   InferenceResult
 } from "../ports/inference.js";
 import { InferenceError } from "../domain/errors.js";
+import {
+  NOOP_TELEMETRY,
+  type RunTelemetry,
+  type TelemetryCounter,
+  type TelemetryHistogram,
+  type TelemetrySpan
+} from "../ports/telemetry.js";
 
 /** Hard ceiling for a whole stream, ms (ADR-0006). */
 const OVERALL_STREAM_CEILING_MS = 120_000;
@@ -57,13 +73,44 @@ function requireLoopbackBaseURL(raw: string): string {
  */
 export class LlamaCppInferenceAdapter implements InferencePort {
   private readonly baseUrl: string;
+  private readonly telemetry: RunTelemetry;
+  /**
+   * Inference-lane instruments (G4c3a). Created at construction — which in
+   * the composition root happens AFTER `observability.start()` (spec
+   * §Observability: OTel initializes before instrumented modules are built)
+   * — so the meter scope is bound to the live global provider, not a no-op
+   * proxy. NOOP when unwired (tests).
+   */
+  private readonly ttft: TelemetryHistogram;
+  private readonly tps: TelemetryHistogram;
+  private readonly inputTokens: TelemetryCounter;
+  private readonly outputTokens: TelemetryCounter;
+  private readonly streamErrors: TelemetryCounter;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl: string, telemetry: RunTelemetry = NOOP_TELEMETRY) {
     this.baseUrl = requireLoopbackBaseURL(baseUrl);
+    this.telemetry = telemetry;
+    const meter = telemetry.meter;
+    this.ttft = meter.histogram("cases_inference_time_to_first_token_seconds", { unit: "s" });
+    this.tps = meter.histogram("cases_inference_tokens_per_second", { unit: "token/s" });
+    this.inputTokens = meter.counter("cases_inference_input_tokens_total", { unit: "token" });
+    this.outputTokens = meter.counter("cases_inference_output_tokens_total", { unit: "token" });
+    this.streamErrors = meter.counter("cases_inference_stream_errors_total", { unit: "error" });
   }
 
-  /** Readiness probe: GET /v1/models (idempotent; retried once). */
+  /**
+   * Readiness probe: GET /v1/models (idempotent; retried once).
+   * The `cases.inference.discover` span (spec §Spans).
+   */
   async ping(): Promise<boolean> {
+    return this.telemetry.tracer.runInSpan(
+      "cases.inference.discover",
+      { "cases.model.server": this.baseUrl },
+      () => this.pingLane()
+    ) as Promise<boolean>;
+  }
+
+  private async pingLane(): Promise<boolean> {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         const res = await fetch(`${this.baseUrl}/v1/models`, {
@@ -88,12 +135,39 @@ export class LlamaCppInferenceAdapter implements InferencePort {
    * Stream a chat completion. Frames: content deltas (reasoning
    * stripped), a trailing usage frame, then resolution. Throws
    * InferenceError with the port's error taxonomy on failure.
+   *
+   * The whole stream is the `cases.inference.stream` span (spec §Spans);
+   * the connect phase is a nested `cases.inference.connect` span. TTFT is
+   * measured from the start of the stream to the first content frame; TPS
+   * is output tokens over the whole stream duration. `performance.now()`
+   * (not the ClockPort) is used here: this is a real-time framework
+   * component that already drives `setTimeout`/`AbortSignal.timeout`, and
+   * OTel histograms want high-resolution wall time — the ClockPort invariant
+   * governs run-level domain bookkeeping, not adapter timing.
    */
   async stream(
     request: InferenceRequest,
     onFrame: (frame: InferenceFrame) => void,
     signal: AbortSignal
   ): Promise<InferenceResult> {
+    return this.telemetry.tracer.runInSpan(
+      "cases.inference.stream",
+      {
+        "cases.model.id": request.model,
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": request.model
+      },
+      (span) => this.streamLane(request, onFrame, signal, span)
+    ) as Promise<InferenceResult>;
+  }
+
+  private async streamLane(
+    request: InferenceRequest,
+    onFrame: (frame: InferenceFrame) => void,
+    signal: AbortSignal,
+    span: TelemetrySpan
+  ): Promise<InferenceResult> {
+    const streamStart = performance.now();
     const overallMs = Math.min(
       request.connectTimeoutMs + request.streamIdleTimeoutMs,
       OVERALL_STREAM_CEILING_MS
@@ -123,32 +197,49 @@ export class LlamaCppInferenceAdapter implements InferencePort {
       const connectTimer = setTimeout(() => connectController.abort(), request.connectTimeoutMs);
       let res: Response;
       try {
-        res = await this.postChatCompletion(
-          request,
-          AbortSignal.any([controller.signal, connectController.signal])
-        );
+        // cases.inference.connect (spec §Spans) — the connect phase.
+        res = (await this.telemetry.tracer.runInSpan(
+          "cases.inference.connect",
+          { "cases.model.id": request.model },
+          () =>
+            this.postChatCompletion(
+              request,
+              AbortSignal.any([controller.signal, connectController.signal])
+            )
+        )) as Response;
       } catch (error) {
         if (error instanceof InferenceError) {
-          throw error; // e.g. model-unavailable (non-2xx)
+          // e.g. model-unavailable (non-2xx) — a stream error.
+          this.failStream(span, request, error);
         }
         if (controller.signal.aborted) {
           // Caller-initiated cancellation during connect.
           throw signal.reason ?? controller.signal.reason ?? error;
         }
-        throw new InferenceError(
-          "connect-timeout",
-          `inference connect timeout after ${request.connectTimeoutMs}ms`
+        this.failStream(
+          span,
+          request,
+          new InferenceError(
+            "connect-timeout",
+            `inference connect timeout after ${request.connectTimeoutMs}ms`
+          )
         );
       } finally {
         clearTimeout(connectTimer);
       }
       if (!res.body) {
-        throw new InferenceError("stream-error", "inference response has no body");
+        this.failStream(
+          span,
+          request,
+          new InferenceError("stream-error", "inference response has no body")
+        );
       }
 
       let finishReason: InferenceResult["finishReason"] = "stop";
       let usageTokens = 0;
+      let promptTokens = 0;
       const chunks: string[] = [];
+      let firstContentAt: number | null = null;
       let idleTimer: ReturnType<typeof setTimeout> | null = null;
       const resetIdle = () => {
         if (idleTimer !== null) clearTimeout(idleTimer);
@@ -175,6 +266,9 @@ export class LlamaCppInferenceAdapter implements InferencePort {
             (frame) => {
               resetIdle();
               if (frame.kind === "content") {
+                if (firstContentAt === null) {
+                  firstContentAt = performance.now();
+                }
                 chunks.push(frame.text);
               } else if (frame.kind === "usage") {
                 usageTokens = frame.tokens;
@@ -183,11 +277,34 @@ export class LlamaCppInferenceAdapter implements InferencePort {
             },
             (reason) => {
               finishReason = reason;
+            },
+            (prompt) => {
+              promptTokens = prompt;
             }
           );
         }
       }
       if (idleTimer !== null) clearTimeout(idleTimer);
+
+      // Inference-lane metrics (spec §Metrics).
+      if (firstContentAt !== null) {
+        this.ttft.record((firstContentAt - streamStart) / 1000, {
+          "cases.model.id": request.model
+        });
+      }
+      const streamSeconds = (performance.now() - streamStart) / 1000;
+      if (usageTokens > 0 && streamSeconds > 0) {
+        this.tps.record(usageTokens / streamSeconds, { "cases.model.id": request.model });
+      }
+      if (usageTokens > 0) {
+        this.outputTokens.add(usageTokens, { "cases.model.id": request.model });
+        span.setAttribute("gen_ai.usage.output_tokens", usageTokens);
+      }
+      if (promptTokens > 0) {
+        this.inputTokens.add(promptTokens, { "cases.model.id": request.model });
+        span.setAttribute("gen_ai.usage.input_tokens", promptTokens);
+      }
+
       return {
         finishReason,
         fullText: chunks.join(""),
@@ -196,34 +313,62 @@ export class LlamaCppInferenceAdapter implements InferencePort {
     } catch (error) {
       if (controller.signal.aborted) {
         if (idleTimeoutFired) {
-          throw new InferenceError(
-            "stream-idle-timeout",
-            `inference stream idle timeout after ${request.streamIdleTimeoutMs}ms`
+          this.failStream(
+            span,
+            request,
+            new InferenceError(
+              "stream-idle-timeout",
+              `inference stream idle timeout after ${request.streamIdleTimeoutMs}ms`
+            )
           );
         }
         if (overallFired) {
-          throw new InferenceError(
-            "stream-idle-timeout",
-            `inference stream exceeded ${OVERALL_STREAM_CEILING_MS}ms overall ceiling`
+          this.failStream(
+            span,
+            request,
+            new InferenceError(
+              "stream-idle-timeout",
+              `inference stream exceeded ${OVERALL_STREAM_CEILING_MS}ms overall ceiling`
+            )
           );
         }
         if (!signal.aborted) {
           // Neither caller cancellation nor a timer fired: this is the
           // connect timeout (AbortSignal.timeout in postChatCompletion).
-          throw new InferenceError(
-            "connect-timeout",
-            `inference connect timeout after ${request.connectTimeoutMs}ms`
+          this.failStream(
+            span,
+            request,
+            new InferenceError(
+              "connect-timeout",
+              `inference connect timeout after ${request.connectTimeoutMs}ms`
+            )
           );
         }
-        // Caller-initiated cancellation: rethrow as an abort so the
-        // orchestrator's cancellation path wins (spec §Cancellation).
+        // Caller-initiated cancellation: NOT a stream error — rethrow as an
+        // abort so the orchestrator's cancellation path wins (spec
+        // §Cancellation). No streamErrors increment, no span error.
         throw signal.reason ?? controller.signal.reason ?? error;
       }
-      throw this.translateError(error, request);
+      this.failStream(span, request, this.translateError(error, request));
     } finally {
       clearTimeout(overall);
       signal.removeEventListener("abort", onAbort);
     }
+  }
+
+  /**
+   * Record a stream error on the span + increment the stream-error counter,
+   * then throw. `never`-returning: a call site that reaches here always
+   * re-throws, so the branch terminates (caller cancellation is the one
+   * path that does NOT go through here).
+   */
+  private failStream(span: TelemetrySpan, request: InferenceRequest, error: InferenceError): never {
+    span.recordError(error);
+    this.streamErrors.add(1, {
+      "cases.model.id": request.model,
+      "cases.inference.error": error.code
+    });
+    throw error;
   }
 
   private async postChatCompletion(
@@ -256,11 +401,17 @@ export class LlamaCppInferenceAdapter implements InferencePort {
     return res;
   }
 
-  /** Parse one SSE block (data: lines) into port frames. */
+  /**
+   * Parse one SSE block (data: lines) into port frames. `onPromptTokens`
+   * surfaces the usage frame's `prompt_tokens` for the input-token counter —
+   * an adapter-internal telemetry concern, so it is NOT added to the public
+   * `InferenceFrame` (the port contract stays unchanged).
+   */
   private handleSSEBlock(
     rawBlock: string,
     emit: (frame: InferenceFrame) => void,
-    onFinish: (reason: "stop" | "length" | "error") => void
+    onFinish: (reason: "stop" | "length" | "error") => void,
+    onPromptTokens: (tokens: number) => void
   ): void {
     for (const line of rawBlock.split("\n")) {
       const trimmed = line.trim();
@@ -274,9 +425,13 @@ export class LlamaCppInferenceAdapter implements InferencePort {
         continue; // non-JSON keep-alive noise; the idle timer bounds it
       }
       const obj = json as Record<string, unknown>;
-      const usage = obj["usage"] as { readonly completion_tokens?: number } | undefined;
+      const usage = obj["usage"] as
+        { readonly completion_tokens?: number; readonly prompt_tokens?: number } | undefined;
       if (usage !== undefined && typeof usage.completion_tokens === "number") {
         emit({ kind: "usage", tokens: usage.completion_tokens });
+        if (typeof usage.prompt_tokens === "number") {
+          onPromptTokens(usage.prompt_tokens);
+        }
       }
       const choice = (
         obj["choices"] as

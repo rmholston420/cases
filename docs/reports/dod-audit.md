@@ -148,13 +148,31 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     failed run to a real OTLP sink; the decoded wire carries all four span
     names + status/model/policy attributes and all seven run-lane metric
     names. 3 integration cases; full gate green (186 tests / 26 files).
-  - **G4c3 OPEN**: instrument the remaining spec spans + metrics at
-    inference (`cases.inference.{discover,connect,stream}`), journal
-    (`cases.journal.append`), HTTP (`cases.http.request`), SSE
-    (`cases.stream.publish`), audit (`cases.audit.inspect`) + the
-    `cases_inference_*` / `cases_journal_*` / `cases_sse_*` metrics. The port
-    + adapter + orchestrator pattern exist; these call-sites don't yet create
-    signals.
+  - **G4c3a RESOLVED** (inference-lane instrumentation, ADR-0021): the
+    `LlamaCppInferenceAdapter` now emits `cases.inference.{discover,connect,stream}`
+    (discover top-level, connect nested in the connect phase, stream wrapping the
+    whole awaited stream via the async-safe `runInSpan`) + the inference metrics
+    (`cases_inference_time_to_first_token_seconds` / `cases_inference_tokens_per_second`
+    histograms, `cases_inference_input_tokens_total` / `cases_inference_output_tokens_total`
+    counters, `cases_inference_stream_errors_total` counter). Reuses the run
+    slice's local `RunTelemetry` port (the adapter is in the same slice) with a
+    NOOP default, so the 10 existing single-arg unit tests run unchanged. TTFT/TPS
+    use `performance.now()` (real network timing, not the ClockPort — that
+    invariant governs run-level domain bookkeeping). **Key fix:** the adapter is
+    constructed AFTER `observability.start()` in the composition root — instruments
+    are created at construction and `OtelMeter` captures the global meter at that
+    moment, so building before `start()` bound them to a no-op proxy (the spec's
+    "OTel initializes before instrumented modules" ordering made concrete).
+    Live-proven: real `OtelObservability` + real loopback llama.cpp SSE server +
+    real adapter drive a successful stream (real `gen_ai.usage.output_tokens=7` /
+    `input_tokens=5` on the wire) and a failed one (`status.code==ERROR` + the
+    stream-errors counter). 2 integration cases; full gate green (188 tests /
+    27 files).
+  - **G4c3 OPEN** (remaining lanes): journal (`cases.journal.append`), HTTP
+    (`cases.http.request`), SSE (`cases.stream.publish`), audit
+    (`cases.audit.inspect`) + the `cases_journal_*` / `cases_sse_*` metrics. The
+    local-port + post-`start()`-construction pattern from G4c3a generalizes
+    directly to these call-sites.
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.

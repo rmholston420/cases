@@ -257,7 +257,6 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
   const journalFile = resolve(dataDir, "cases-journal.sqlite");
   const journal = new SqliteEventJournal({ file: journalFile });
   const policy = new ConstitutionPolicy(constitution);
-  const inference = new LlamaCppInferenceAdapter(config.llm.baseUrl);
   const validator = new RunRequestValidator();
 
   // Observability (spec §Observability; ADR-0018): initialize the OTel SDK
@@ -278,6 +277,15 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     }
   });
   await observability.start();
+
+  // G4c3a (ADR-0021): the inference adapter's OTel instruments are created in
+  // its constructor, which reads the global meter scope. That MUST happen
+  // after `observability.start()` above registered the SDK's meter provider —
+  // otherwise the instruments bind to the no-op proxy and never record
+  // (spec §Observability: "OTel must initialize before importing
+  // instrumented application modules"). The concrete telemetry surface
+  // satisfies the adapter's local structural port (NOOP when otel is off).
+  const inference = new LlamaCppInferenceAdapter(config.llm.baseUrl, observability.telemetry());
 
   // S3* terminal audit + algedonic channel + readiness (spec §S3*).
   const clock = new SystemClock();
