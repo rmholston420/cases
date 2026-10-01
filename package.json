@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc -p tsconfig.scripts.json --noEmit && pnpm --filter \"./packages/*\" typecheck && pnpm --filter cases-control-plane typecheck && pnpm --filter cases-web typecheck",
+    "typecheck": "tsc -p tsconfig.scripts.json --noEmit && tsc -p tsconfig.e2e.json --noEmit && pnpm --filter \\\"./packages/*\\\" typecheck && pnpm --filter cases-control-plane typecheck && pnpm --filter cases-web typecheck",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:contract": "vitest run --project contract",

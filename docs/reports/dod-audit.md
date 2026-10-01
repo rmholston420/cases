@@ -309,9 +309,25 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
   `@cases/event-journal`; `evals/runners` added to `tsconfig.scripts.json` (root
   typecheck) and the eslint no-console entrypoint block. Gate: 206 tests / 32 files,
   depcruise 0, eslint 0, tsc clean.
-- **G6 — E2E** (Engineering). `pnpm test:e2e` crashes: Playwright has no config
-  and no specs. The live smoke (G5) plus the existing integration suite may
-  satisfy the E2E evidence; otherwise a minimal Playwright spec.
+- **G6 — E2E** (Engineering). **RESOLVED (2026-10-01, ADR-0028).**
+  `pnpm test:e2e` crashed because Playwright had **no config** — it fell back to a
+  repo-wide default test glob and swallowed the Vitest files (`openapi.test.ts`
+  imports `describe` from `vitest`, undefined under the Playwright runner). Added
+  `playwright.config.ts` at the repo root (spec L407; `testDir: ./e2e` is the crash
+  fix) + `e2e/cases.spec.ts` — the Slice 1 core browser workflow: (1) system page
+  (wordmark, control-plane-reachable through the Vite proxy, default dark theme,
+  composer focused), (2) theme toggle + reload persistence (read back from
+  `localStorage`), (3) runs list + selection → replay of an existing durable run,
+  (4) **live prompt → stream → render → reload → replay** (the spec L885 canonical
+  E2E): real Chromium drives :8421 → Vite proxy → control plane → journal → LLM
+  :8090, then reloads and asserts byte-identical assistant text. `webServer`
+  reuses the running stack locally / self-starts via `pnpm dev` on cold CI;
+  `workers: 1` (shared journal); generous timeouts, no speed threshold. It is a
+  **live gate** (`check:all`, not core `check`) because test 4 needs the LLM.
+  `tsconfig.e2e.json` (browser DOM lib) added; root `pnpm typecheck` now covers it.
+  Live: 4/4 passed (6.5 s; the live-prompt test 5.0 s, real "pong" from
+  qwen3.8-27b-code). Gate: 206 tests / 32 files, depcruise 0, eslint 0, tsc clean,
+  E2E 4/4, prettier clean.
 - **G7 — Prettier drift** (Engineering 1). `pnpm format` over the 12 drifted
   files; re-run `pnpm check` end-to-end.
 - **G8 — Reports & docs** (Engineering 6, 7 + deliverables): coverage report,

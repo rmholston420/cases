@@ -29,3 +29,4 @@
 | [ADR-0025](./ADR-0025-audit-telemetry.md) | Audit-lane telemetry instrumentation (G4c3e) | Accepted |
 | [ADR-0026](./ADR-0026-metrics-endpoint.md) | `GET /metrics` Prometheus exposition endpoint (G4c3f) | Accepted |
 | [ADR-0027](./ADR-0027-missing-operator-scripts.md) | The four missing operator scripts — dev, migrate, contracts, live smoke (G5) | Accepted |
+| [ADR-0028](./ADR-0028-browser-e2e.md) | Browser E2E — the missing Playwright config + Slice 1 browser workflow (G6) | Accepted |
