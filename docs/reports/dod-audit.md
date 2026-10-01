@@ -129,11 +129,32 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     + nested async spans and counter+gauge+histogram round-trip to a real OTLP
     sink, decoded (nested `parentSpanId` == parent `spanId`, shared `traceId`).
     3 integration cases; full gate green. ADR-0019.
-  - **G4c2/G4c3 OPEN**: instrument the spec's 11 named spans + ~19 `cases_*`
-    metrics across the run lifecycle (orchestrator, then inference/journal/HTTP/
-    SSE/audit). The port + adapter exist; the call-sites don't yet create signals.
-    The run slice consumes a slice-local structural port (depcruise
-    `core-no-framework` forbids it importing `@cases/observability` directly).
+  - **G4c2 RESOLVED** (run-orchestrator instrumentation, ADR-0020): the
+    orchestrator's four spec spans — `cases.policy.evaluate`,
+    `cases.coordination.acquire`, `cases.admission.evaluate`,
+    `cases.run.execute` — and the run-lane metrics
+    (`cases_runs_{requested,admitted,rejected,completed,failed,cancelled}_total`
+    counters, `cases_runs_active`/`cases_runs_queued` gauges,
+    `cases_run_duration_seconds` histogram). The run slice consumes a
+    **slice-local structural port** (`slices/run/ports/telemetry.ts`, the
+    `TerminalAuditPort` pattern) — depcruise `core-no-framework` forbids it
+    importing `@cases/observability` directly; the composition root passes
+    `observability.telemetry()`, which satisfies it structurally (NOOP when
+    unwired, so all 6 existing orchestrator tests keep running against the
+    no-op path). Gauges are **derived from live run status** (drift-free, no
+    maintained set); duration comes from the `ClockPort` (never a raw clock
+    read), so it is deterministic under `FixedClock`. Live-proven: a real
+    `OtelObservability` + real `RunOrchestrator` drive a completed run and a
+    failed run to a real OTLP sink; the decoded wire carries all four span
+    names + status/model/policy attributes and all seven run-lane metric
+    names. 3 integration cases; full gate green (186 tests / 26 files).
+  - **G4c3 OPEN**: instrument the remaining spec spans + metrics at
+    inference (`cases.inference.{discover,connect,stream}`), journal
+    (`cases.journal.append`), HTTP (`cases.http.request`), SSE
+    (`cases.stream.publish`), audit (`cases.audit.inspect`) + the
+    `cases_inference_*` / `cases_journal_*` / `cases_sse_*` metrics. The port
+    + adapter + orchestrator pattern exist; these call-sites don't yet create
+    signals.
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.

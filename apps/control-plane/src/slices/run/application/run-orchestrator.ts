@@ -26,6 +26,14 @@ import {
 } from "../domain/run.js";
 import { QueueFullError, RunDomainError, RunNotFoundError } from "../domain/errors.js";
 import type { InferencePort, InferenceFrame, RunLeasePort } from "../ports/inference.js";
+import type {
+  RunTelemetry,
+  TelemetryCounter,
+  TelemetryGauge,
+  TelemetryHistogram,
+  TelemetrySpan
+} from "../ports/telemetry.js";
+import { NOOP_TELEMETRY } from "../ports/telemetry.js";
 
 /** The run record as exposed to read models and the API (safe fields only). */
 export interface RunRecord {
@@ -65,6 +73,13 @@ interface RunDependencies {
    * operational sequence.
    */
   readonly audit?: TerminalAuditPort;
+  /**
+   * G4c2 (ADR-0019): the run-lane telemetry surface (spans + metrics). The
+   * composition root passes `observability.telemetry()` (the adapter
+   * satisfies this structural port); omitted in tests, where the NOOP
+   * fallback makes every span/metric a no-op.
+   */
+  readonly telemetry?: RunTelemetry;
 }
 
 /**
@@ -107,10 +122,64 @@ export class RunOrchestrator {
    */
   private readonly restored = new Map<string, RunRecord>();
 
+  /** G4c2 (ADR-0019): effective telemetry surface (NOOP when unwired). */
+  private readonly telemetry: RunTelemetry;
+  /**
+   * G4c2 metric instruments, created once from the meter. Names are the
+   * spec `cases_*` run-lane set. (`cases_runs_active`/`cases_runs_queued`
+   * are gauges recorded at their mutation points; `_total` are counters;
+   * `cases_run_duration_seconds` is a histogram.)
+   */
+  private readonly instruments: {
+    readonly runsRequested: TelemetryCounter;
+    readonly runsAdmitted: TelemetryCounter;
+    readonly runsRejected: TelemetryCounter;
+    readonly runsCompleted: TelemetryCounter;
+    readonly runsFailed: TelemetryCounter;
+    readonly runsCancelled: TelemetryCounter;
+    readonly runsActive: TelemetryGauge;
+    readonly runsQueued: TelemetryGauge;
+    readonly runDuration: TelemetryHistogram;
+  };
+
   constructor(
     private readonly deps: RunDependencies,
     private readonly queueLength = 8
-  ) {}
+  ) {
+    const telemetry = this.deps.telemetry ?? NOOP_TELEMETRY;
+    this.telemetry = telemetry;
+    const meter = telemetry.meter;
+    this.instruments = {
+      runsRequested: meter.counter("cases_runs_requested_total", {
+        description: "Runs admitted into the requested state."
+      }),
+      runsAdmitted: meter.counter("cases_runs_admitted_total", {
+        description: "Runs admitted (lease held, execution lane open)."
+      }),
+      runsRejected: meter.counter("cases_runs_rejected_total", {
+        description: "Runs rejected by S5 policy."
+      }),
+      runsCompleted: meter.counter("cases_runs_completed_total", {
+        description: "Runs that reached the completed terminal state."
+      }),
+      runsFailed: meter.counter("cases_runs_failed_total", {
+        description: "Runs that reached the failed terminal state."
+      }),
+      runsCancelled: meter.counter("cases_runs_cancelled_total", {
+        description: "Runs that reached the cancelled terminal state."
+      }),
+      runsActive: meter.gauge("cases_runs_active", {
+        description: "Runs currently in a non-terminal executing state."
+      }),
+      runsQueued: meter.gauge("cases_runs_queued", {
+        description: "Runs currently waiting in the admission queue."
+      }),
+      runDuration: meter.histogram("cases_run_duration_seconds", {
+        description: "Wall-clock duration from run.started to terminal.",
+        unit: "s"
+      })
+    };
+  }
 
   get runCount(): number {
     return this.runs.size;
@@ -118,6 +187,31 @@ export class RunOrchestrator {
 
   get queuedIds(): readonly string[] {
     return this.queue;
+  }
+
+  /**
+   * `cases_runs_active` gauge (G4c2): the count of live runs in a
+   * non-terminal state, derived from the run map at each mutation point.
+   * Deriving from status (rather than a maintained set) makes the value
+   * drift-free — an id can only be here while one of the lane's states
+   * holds it. No attribute set: the value is the plane-wide count.
+   */
+  private recordActiveGauge(): void {
+    let active = 0;
+    for (const run of this.runs.values()) {
+      if (run.status === "admitted" || run.status === "running") {
+        active += 1;
+      }
+    }
+    this.instruments.runsActive.record(active);
+  }
+
+  /**
+   * `cases_runs_queued` gauge (G4c2): the admission-queue depth, recorded at
+   * every enqueue/promote/terminal point so a scrape sees the current depth.
+   */
+  private recordQueuedGauge(): void {
+    this.instruments.runsQueued.record(this.queue.length);
   }
 
   /**
@@ -142,13 +236,30 @@ export class RunOrchestrator {
    * policy fails; throws QueueFullError (429) when the queue is full.
    */
   async createRun(cmd: CreateRunCommand): Promise<CreateRunResult> {
-    const policyDecision = await this.deps.policy.evaluate({
-      capability: "model.chat",
-      action: `chat model=${cmd.model} tokens=${cmd.maxOutputTokens}`
-    });
     const runId = this.deps.ids.newId("run");
 
+    // cases.policy.evaluate (spec §Spans) — the S5 gate as a measured child
+    // span. Allow-list attributes only; the prompt is never a telemetry
+    // value (spec §Spans: "Never place prompt or response content…").
+    const policyDecision = (await this.telemetry.tracer.runInSpan(
+      "cases.policy.evaluate",
+      {
+        "cases.run.id": runId,
+        "cases.model.id": cmd.model,
+        "cases.policy.version": this.deps.policy.policyVersion()
+      },
+      async () =>
+        this.deps.policy.evaluate({
+          capability: "model.chat",
+          action: `chat model=${cmd.model} tokens=${cmd.maxOutputTokens}`
+        })
+    )) as Awaited<ReturnType<PolicyPort["evaluate"]>>;
+
     if (policyDecision.status === "deny") {
+      this.instruments.runsRejected.add(1, {
+        "cases.run.id": runId,
+        "cases.model.id": cmd.model
+      });
       const rejected = await this.deps.journal.append({
         id: this.deps.ids.newId("event"),
         time: this.deps.clock.now(),
@@ -174,7 +285,11 @@ export class RunOrchestrator {
     // S3 admission + S2 lease (spec §Limits): a lease-holding run is
     // admitted immediately; otherwise it enters the bounded in-memory
     // queue and stays requested until a lease frees (promotion).
-    const hasLease = await this.deps.leases.acquire(runId);
+    const hasLease = (await this.telemetry.tracer.runInSpan(
+      "cases.coordination.acquire",
+      { "cases.run.id": runId, "cases.model.id": cmd.model },
+      async () => this.deps.leases.acquire(runId)
+    )) as boolean;
     if (!hasLease && this.queue.length >= this.queueLength) {
       throw new QueueFullError();
     }
@@ -196,6 +311,12 @@ export class RunOrchestrator {
     });
     this.runs.set(runId, run);
 
+    this.instruments.runsRequested.add(1, {
+      "cases.run.id": runId,
+      "cases.model.id": cmd.model
+    });
+    this.recordQueuedGauge();
+
     const requested = requestedEvent(run);
     if (requested.event !== null) {
       const stored = await this.deps.journal.appendExpected(
@@ -206,7 +327,16 @@ export class RunOrchestrator {
     }
 
     if (hasLease) {
-      const admitted = admitRun(run);
+      // cases.admission.evaluate (spec §Spans) — the S3 admission decision.
+      const admitted = (await this.telemetry.tracer.runInSpan(
+        "cases.admission.evaluate",
+        {
+          "cases.run.id": runId,
+          "cases.model.id": cmd.model,
+          "cases.policy.version": this.deps.policy.policyVersion()
+        },
+        () => admitRun(run)
+      )) as ReturnType<typeof admitRun>;
       if (admitted.event !== null) {
         const stored = await this.deps.journal.appendExpected(
           materialize(admitted.event, runId, this.deps),
@@ -214,6 +344,11 @@ export class RunOrchestrator {
         );
         run.lastSequence = stored.sequence;
       }
+      this.instruments.runsAdmitted.add(1, {
+        "cases.run.id": runId,
+        "cases.model.id": cmd.model
+      });
+      this.recordActiveGauge();
       return { status: "accepted", run, queued: false };
     }
     return { status: "accepted", run, queued: true };
@@ -224,9 +359,34 @@ export class RunOrchestrator {
    * Journals run.started, then the inference event stream. The returned
    * promise resolves with the terminal status and the freed lease
    * promotes the next queued run (if any).
+   *
+   * G4c2: the whole lane is the `cases.run.execute` span (spec §Spans);
+   * its duration feeds `cases_run_duration_seconds` and the terminal
+   * status is a span attribute. Time comes from the ClockPort (never a
+   * raw clock read).
    */
   async executeRun(runId: string): Promise<Run["status"]> {
     const run = this.requireRun(runId);
+    const startedAt = Date.parse(this.deps.clock.now());
+
+    return this.telemetry.tracer.runInSpan(
+      "cases.run.execute",
+      {
+        "cases.run.id": runId,
+        "cases.model.id": run.model,
+        "cases.policy.version": run.policyVersion
+      },
+      async (span) => this.executeRunLane(run, startedAt, span)
+    ) as Promise<Run["status"]>;
+  }
+
+  /** The execution lane body (span context is established by `executeRun`). */
+  private async executeRunLane(
+    run: Run,
+    startedAt: number,
+    span: TelemetrySpan
+  ): Promise<Run["status"]> {
+    const runId = run.id;
     const leaseId = this.deps.ids.newId("event");
 
     const started = startRun(run, leaseId, run.model);
@@ -280,6 +440,10 @@ export class RunOrchestrator {
 
       const completed = markCompleted(run);
       await this.journalTransition(run, completed.event);
+      this.instruments.runsCompleted.add(1, {
+        "cases.run.id": runId,
+        "cases.model.id": run.model
+      });
       await this.auditTerminalRun(run);
       return run.status;
     } catch (error) {
@@ -288,6 +452,10 @@ export class RunOrchestrator {
       if (run.cancellationRequested) {
         const cancelled = markCancelled(run);
         await this.journalTransition(run, cancelled.event);
+        this.instruments.runsCancelled.add(1, {
+          "cases.run.id": runId,
+          "cases.model.id": run.model
+        });
         await this.auditTerminalRun(run);
         return run.status;
       }
@@ -296,6 +464,15 @@ export class RunOrchestrator {
     } finally {
       await this.deps.leases.release(runId);
       this.aborters.delete(runId);
+      // Terminal reached: the lane no longer counts as active, and the queue
+      // may have shifted (promotion). Record both gauges at the steady state.
+      span.setAttribute("cases.run.status", run.status);
+      this.instruments.runDuration.record(
+        Math.max(0, Date.parse(this.deps.clock.now()) - startedAt) / 1000,
+        { "cases.run.id": runId, "cases.run.status": run.status, "cases.model.id": run.model }
+      );
+      this.recordActiveGauge();
+      this.recordQueuedGauge();
       this.promoteNext();
     }
   }
@@ -496,6 +673,10 @@ export class RunOrchestrator {
   private async failRun(run: Run, errorCode: string, summary?: string): Promise<Run["status"]> {
     const failed = markFailed(run, errorCode, summary);
     await this.journalTransition(run, failed.event);
+    this.instruments.runsFailed.add(1, {
+      "cases.run.id": run.id,
+      "cases.model.id": run.model
+    });
     await this.auditTerminalRun(run);
     return run.status;
   }

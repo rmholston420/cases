@@ -317,7 +317,11 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
       inference,
       clock,
       ids,
-      audit
+      audit,
+      // G4c2 (ADR-0019): the concrete OTel telemetry surface (spans +
+      // metrics) satisfies the run slice's local structural port. Under
+      // NoopObservability this is the inert NOOP_TELEMETRY.
+      telemetry: observability.telemetry()
     },
     config.runs.maxQueueLength
   );
