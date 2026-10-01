@@ -17,3 +17,4 @@
 | [ADR-0013](./ADR-0013-message-result-custom-frame.md)              | cases.message.result CUSTOM frame          | Accepted |
 | [ADR-0014](./ADR-0014-audit-finding-to-algedonic-trigger-mapping.md) | Audit finding → algedonic trigger mapping | Accepted |
 | [ADR-0015](./ADR-0015-sqlite-event-hash-excludes-previous-hash.md) | SQLite event hash excludes previousHash   | Accepted |
+| [ADR-0016](./ADR-0016-orphan-run-recovery-on-journal-open.md) | Orphan-run recovery on journal open       | Accepted |

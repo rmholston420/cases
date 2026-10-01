@@ -30,6 +30,13 @@ export type {
 } from "./application/audit-completion.js";
 export { AuditCompletionService } from "./application/audit-completion.js";
 export type { TerminalAuditPort } from "./application/run-orchestrator.js";
+export {
+  ORPHAN_RECOVERED_ERROR_CODE,
+  recoverOrphanedRuns,
+  type OrphanRecoveryDeps,
+  type OrphanRecoveryResult,
+  type OrphanSkipReason
+} from "./application/orphan-recovery.js";
 export type {
   InferenceErrorCode,
   InferenceFrame,

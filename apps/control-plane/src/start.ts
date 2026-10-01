@@ -16,6 +16,11 @@ const DRAIN_TIMEOUT_MS = 15_000;
 
 async function main(): Promise<void> {
   const root = await buildCompositionRoot();
+  if (root.recoveredOrphans.length > 0) {
+    console.log(
+      `CASES orphan recovery: closed ${root.recoveredOrphans.length} non-terminal run lane(s): ${root.recoveredOrphans.join(", ")}`
+    );
+  }
   const { app, drainRuns } = await buildApp({
     logger: true,
     runRoutes: root.runRouteDeps()

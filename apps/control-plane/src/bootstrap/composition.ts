@@ -35,6 +35,7 @@ import {
 import { RunOrchestrator } from "../slices/run/index.js";
 import {
   AuditCompletionService,
+  recoverOrphanedRuns,
   RunAuditor
 } from "../slices/run/index.js";
 import { InMemoryRunLeaseTable } from "../slices/run/adapters/run-lease-table.js";
@@ -128,6 +129,11 @@ export interface CompositionRoot {
   readonly readiness: ReadinessRegistry;
   /** Ready-made dependencies for registerRunRoutes. */
   runRouteDeps(): RunRouteDeps;
+  /**
+   * Reliability 6 (ADR-0016): run lanes closed by orphan recovery on
+   * journal open. Empty when the journal was already fully terminal.
+   */
+  readonly recoveredOrphans: readonly string[];
   close(): Promise<void>;
 }
 
@@ -238,6 +244,13 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     policyVersion: () => policy.policyVersion()
   });
 
+  // Reliability 6 (ADR-0016): close any run lanes left non-terminal by a
+  // previous process (restart/crash) before the HTTP shell accepts traffic.
+  const recovery = await recoverOrphanedRuns({ journal, clock, ids });
+  const recoveredOrphans = recovery
+    .filter((result) => result.recovered)
+    .map((result) => result.runId);
+
   const orchestrator = new RunOrchestrator(
     {
       journal,
@@ -259,6 +272,7 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     validator,
     orchestrator,
     readiness,
+    recoveredOrphans,
     runRouteDeps: () => ({
       orchestrator,
       validator,

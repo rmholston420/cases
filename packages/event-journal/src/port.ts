@@ -32,6 +32,9 @@ export interface EventJournalPort {
   /** Latest assigned sequence for a run (0 if none). */
   lastSequence(runId: string): Promise<number>;
 
+  /** Distinct run ids present in the journal, oldest-created first. */
+  listRuns(): Promise<string[]>;
+
   /** True if an idempotency key was already recorded for the run. */
   hasIdempotencyKey(runId: string, key: string): Promise<boolean>;
 

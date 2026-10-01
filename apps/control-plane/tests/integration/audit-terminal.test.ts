@@ -197,6 +197,9 @@ class CorruptingJournal implements EventJournalPort {
   async lastSequence(runId: string): Promise<number> {
     return this.inner.lastSequence(runId);
   }
+  async listRuns(): Promise<string[]> {
+    return this.inner.listRuns();
+  }
   async hasIdempotencyKey(runId: string, key: string): Promise<boolean> {
     return this.inner.hasIdempotencyKey(runId, key);
   }

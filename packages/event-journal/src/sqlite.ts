@@ -146,6 +146,16 @@ export class SqliteEventJournal implements EventJournalPort {
     return this.currentSequence(runId);
   }
 
+  async listRuns(): Promise<string[]> {
+    this.ensureOpen();
+    const rows = this.db
+      .prepare(
+        "SELECT run_id, MIN(created_at) AS first_created FROM events GROUP BY run_id ORDER BY first_created ASC, run_id ASC"
+      )
+      .all() as unknown as { run_id: string; first_created: string }[];
+    return rows.map((row) => row.run_id);
+  }
+
   async hasIdempotencyKey(runId: string, key: string): Promise<boolean> {
     this.ensureOpen();
     const row = this.db

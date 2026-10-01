@@ -90,6 +90,15 @@ export class InMemoryJournal implements EventJournalPort {
     return runEvents.length > 0 ? (runEvents[runEvents.length - 1]?.sequence ?? 0) : 0;
   }
 
+  async listRuns(): Promise<string[]> {
+    this.ensureOpen();
+    const ids = [...this.events.keys()].filter(
+      (runId) => (this.events.get(runId)?.length ?? 0) > 0
+    );
+    // Deterministic order: insertion order is already chronological in memory.
+    return ids;
+  }
+
   async hasIdempotencyKey(runId: string, key: string): Promise<boolean> {
     this.ensureOpen();
     return this.idempotency.has(`${runId}::${key}`);

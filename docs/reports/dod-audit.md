@@ -48,7 +48,7 @@ at the commit just before this file; evidence is file:line or test-name.
 | 3 | Cancellation idempotent | PASS | "cancellation is idempotent (repeat returns no event)" (run-aggregate.test.ts); "cancel of a terminal run → 409" (sse-cancel.test.ts). |
 | 4 | Shutdown handles active requests | PARTIAL | `drainRuns` exercised in all three integration suites; start.ts SIGINT/SIGTERM drain with 15 s bound. No process-level kill test. |
 | 5 | Malformed upstream data → controlled failure | PARTIAL | HTTP 500 → `stream-error` (llamacpp-inference.test.ts); non-JSON SSE lines skipped and bounded by idle timer (llamacpp-inference.ts:275-279). No explicit malformed-SSE test. |
-| 6 | No orphan run remains indefinitely active | GAP | No recovery sweep: a row projected to `running` by a dead process stays `running` after restart (no orphan handling in sqlite.ts). |
+| 6 | No orphan run remains indefinitely active | PASS | Recovery sweep on journal open: `recoverOrphanedRuns` (orphan-recovery.ts) appends a terminal `cases.run.failed.v1` (`errorCode: "orphan-recovered"`) to every lane with no terminal event, via `appendExpected` (optimistic concurrency), idempotent. ADR-0016. Evidence: orphan-recovery.test.ts (6 unit), orphan-recovery-sqlite.test.ts (real SQLite restart: verifyChain + auditor recomputation validate the extended lane). |
 | 7 | Backup, recovery, projection rebuild documented & tested | GAP | WAL durability tested ("reopens a durable file and continues the chain") but no backup (`VACUUM INTO`), no `scripts/db-recover.ts` (referenced by package.json, missing), no ops doc. |
 
 ## Security (8)
@@ -94,10 +94,7 @@ at the commit just before this file; evidence is file:line or test-name.
 Ordered by DoD exposure (spec-mandated items first, then cheap wins):
 
 - **G1 — S3\* terminal audit + algedonic wiring** (Governance 4, 5). **RESOLVED (2026-10-01).** Orchestrator hooks `auditTerminal` on every terminal path (G1c-4, `801dc27`); `AuditCompletionService` journals findings + `cases.audit.completed.v1` on the run's own lane (G1c-3); `JournalAlgedonicRaiser` raises the algedonic signal + degrades readiness for critical findings (G1c-2); finding→trigger mapping + `RunAuditor` 15 checks (G1c-1/G1b). ADR-0014 justifies the mapping. Evidence: audit-terminal.test.ts (4), audit-completion.test.ts (5), run-auditor.test.ts; integration 38, depcruise 0.
-- **G2 — Orphan-run recovery** (Reliability 6). On journal open, sweep rows
-  projected to a non-terminal status and project them to `failed` with a
-  `recovered` note (or a documented recovery policy), so no run stays active
-  across restarts.
+- **G2 — Orphan-run recovery** (Reliability 6). **RESOLVED (2026-10-01).** `EventJournalPort.listRuns()` (both adapters) + `recoverOrphanedRuns` sweep on journal open: lanes with no terminal event are closed with a terminal `cases.run.failed.v1` (`errorCode: "orphan-recovered"`, `recovered: true`), reusing the lane's own `policyVersion` and `appendExpected` for optimistic concurrency; idempotent on re-sweep. ADR-0016. Evidence: orphan-recovery.test.ts (6 unit), orphan-recovery-sqlite.test.ts (real SQLite restart: close→reopen→recover, `verifyChain` + auditor `computeEventHash` recomputation validate the extended lane).
 - **G3 — Backup / recovery / projection rebuild** (Reliability 7). Implement
   backup (`VACUUM INTO`) + `scripts/db-recover.ts` + projection rebuild from the
   journal, each with a test; document in the ops doc.
