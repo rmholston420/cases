@@ -45,6 +45,7 @@ import { JournalAlgedonicRaiser } from "../slices/foundation/adapters/journal-al
 import { TelemetryEventJournal } from "../slices/foundation/adapters/telemetry-event-journal.js";
 import { OtelObservability } from "../slices/foundation/adapters/otel-observability.js";
 import { createSseTelemetry } from "./sse-telemetry.js";
+import { createTelemetryAuditor } from "./audit-telemetry.js";
 import type { ObservabilityPort } from "@cases/observability";
 import {
   ReadinessRegistry,
@@ -320,7 +321,13 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     policyVersion: () => policy.policyVersion()
   });
   const audit = new AuditCompletionService({
-    auditor: new RunAuditor({ journal, clock }),
+    // G4c3e (ADR-0025): the audit-lane telemetry decorator wraps the pure
+    // inspector, so the orchestrator's terminal-audit hook (and any other
+    // audit pass) gets the cases.audit.inspect span + cases_audit_findings_total
+    // counter in one place. Instruments are built here, after
+    // observability.start() (ADR-0021 ordering). When telemetry is the NOOP,
+    // createTelemetryAuditor returns the inner auditor unchanged.
+    auditor: createTelemetryAuditor(new RunAuditor({ journal, clock }), observability.telemetry()),
     journal,
     algedonic,
     clock,

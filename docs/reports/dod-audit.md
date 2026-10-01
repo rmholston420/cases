@@ -235,10 +235,33 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     (`cases_sse_connections_active` observed at `1`), and exactly one closed
     span per connection (no leaks). 4 integration cases; full gate green
     (199 tests / 30 files).
-  - **G4c3 OPEN** (remaining lane): audit (`cases.audit.inspect`). The
-    close-off-the-raw-socket + `async`-hook + post-`start()`-construction
-    patterns from G4c3c/generalize directly to this call-site (audit
-    instruments the inspector call-site).
+  - **G4c3e RESOLVED** (audit-lane instrumentation, ADR-0025): a
+    composition-layer decorator (`bootstrap/audit-telemetry.ts`,
+    `createTelemetryAuditor`) wraps the S3* `RunAuditor.inspectRun` at the
+    composition seam — the auditor is a pure application-layer service that
+    must not import the observability port (`core-no-framework`), so the span
+    + counter are applied one layer up, where the canonical `Telemetry` port is
+    in scope. Wrapping the auditor the composition root injects means every
+    audit pass — the orchestrator's terminal-audit hook included — gets the
+    span in one place. The `cases.audit.inspect` span records `cases.run.id`,
+    the spec's `cases.audit.outcome` (passed | degraded | failed) and the
+    finding count; `cases_audit_findings_total` fires once per finding, broken
+    down on the allow-listed `finding_code` + `finding_severity` plus the run
+    id (run-scoping, matching G4c3b). The counter is built at construction, so
+    the composition root builds the decorator **after** `observability.start()`
+    (ADR-0021 ordering); `createTelemetryAuditor(inner, undefined)` returns the
+    inner auditor unchanged (no NOOP surface to maintain). Live-proven: real
+    `OtelObservability` + `NodeSDK` + OTLP collector + `buildApp`, with the
+    audit stack wired EXACTLY as `composition.ts` does (real `RunAuditor` +
+    decorator + `AuditCompletionService` + real `JournalAlgedonicRaiser` + real
+    `ReadinessRegistry`), driving real runs over the loopback socket — a clean
+    run audits to `outcome = passed` / `findings = 0` with NO counter data
+    point; a run whose admitted output budget is below the tokens the LLM emits
+    raises a REAL `usage-over-budget` (error) finding → `outcome = degraded` /
+    `findings = 1` AND the counter fires once on the wire (broken down on
+    `finding_code` + `finding_severity` + run id); exactly one
+    `cases.audit.inspect` span per audited run (no leaks). 4 integration cases;
+    full gate green (203 tests / 31 files).
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.

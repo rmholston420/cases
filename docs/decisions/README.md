@@ -26,3 +26,4 @@
 | [ADR-0022](./ADR-0022-journal-telemetry.md) | Journal-lane telemetry instrumentation (G4c3b) | Accepted |
 | [ADR-0023](./ADR-0023-http-telemetry.md) | HTTP-lane telemetry instrumentation (G4c3c) | Accepted |
 | [ADR-0024](./ADR-0024-sse-telemetry.md) | SSE-lane telemetry instrumentation (G4c3d) | Accepted |
+| [ADR-0025](./ADR-0025-audit-telemetry.md) | Audit-lane telemetry instrumentation (G4c3e) | Accepted |
