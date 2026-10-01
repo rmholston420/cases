@@ -10,6 +10,7 @@ export default defineConfig({
           include: [
             "apps/control-plane/src/**/*.unit.test.ts",
             "apps/control-plane/tests/unit/**/*.test.ts",
+            "apps/web/src/**/*.test.ts",
             "packages/*/src/**/*.unit.test.ts",
             "scripts/**/*.unit.test.ts"
           ]

@@ -1,11 +1,12 @@
 /**
- * Runs pane (task 8.4): live run history + new-run form.
+ * Runs pane (task 8.4/8.5, spec §Desktop layout left column):
+ * "+ New run" + recent runs + per-run status.
  *
- * List items show id + status + model + request time; the selected run
- * is highlighted. The new-run form posts through the shared runs API and
- * selects the created run (the conversation pane picks it up in 8.5).
+ * "+ New run" clears the selection so the Conversation pane shows the
+ * composer (the spec places the composer in the middle column). List
+ * items show id + status + model + request time; the selected run is
+ * highlighted.
  */
-import { useState, type FormEvent } from "react";
 import type { RunRecord } from "../lib/api.js";
 import { useRuns } from "../lib/runs-context.js";
 
@@ -24,51 +25,14 @@ function formatWhen(iso: string): string {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
-function NewRunForm() {
-  const { createRun } = useRuns();
-  const [prompt, setPrompt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const text = prompt.trim();
-    if (text === "" || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await createRun({ userPrompt: text });
-      setPrompt("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Run could not be created.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
+function NewRunButton() {
+  const { selectRun } = useRuns();
+  // The composer lives in the Conversation pane (spec layout): a new run
+  // clears the selection, which surfaces the composer and focuses it.
   return (
-    <form className="newrun" onSubmit={(e) => void submit(e)}>
-      <label className="newrun-label" htmlFor="newrun-prompt">
-        New run
-      </label>
-      <textarea
-        id="newrun-prompt"
-        className="newrun-input"
-        rows={3}
-        placeholder="Prompt the agent…"
-        value={prompt}
-        disabled={busy}
-        onChange={(e) => setPrompt(e.target.value)}
-      />
-      <button type="submit" className="btn btn--primary" disabled={busy || prompt.trim() === ""}>
-        {busy ? "Submitting…" : "Run"}
-      </button>
-      {error !== null && (
-        <p className="newrun-error" role="alert">
-          {error}
-        </p>
-      )}
-    </form>
+    <button type="button" className="btn btn--primary newrun-btn" onClick={() => selectRun(null)}>
+      + New run
+    </button>
   );
 }
 
@@ -94,17 +58,12 @@ function RunItem({ run }: { readonly run: RunRecord }) {
 }
 
 export function RunsPane() {
-  const { runs, runsLoading, runsError, selectRun } = useRuns();
+  const { runs, runsLoading, runsError } = useRuns();
 
   return (
     <section className="pane pane-runs" aria-label="Runs">
-      <header className="pane-head">
-        <h2>Runs</h2>
-        <button type="button" className="btn" onClick={() => selectRun(null)}>
-          Clear
-        </button>
-      </header>
-      <NewRunForm />
+      <h2>Runs</h2>
+      <NewRunButton />
       <div className="runlist">
         {runsLoading && runs === undefined && <p className="dim">Loading runs…</p>}
         {runsError !== null && (
@@ -113,7 +72,7 @@ export function RunsPane() {
           </p>
         )}
         {runs !== undefined && runs.length === 0 && (
-          <p className="dim">No runs yet — send a prompt above.</p>
+          <p className="dim">No runs yet — start one with “New run”.</p>
         )}
         {runs !== undefined && runs.map((run) => <RunItem key={run.id} run={run} />)}
       </div>

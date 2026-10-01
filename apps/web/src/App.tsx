@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./lib/api.js";
 import { RunsProvider } from "./lib/runs-context.js";
+import { ConversationPane } from "./components/ConversationPane.js";
 import { RunsPane } from "./components/RunsPane.js";
 import "./styles/app.css";
 
@@ -64,10 +65,7 @@ function Panes() {
     <main className="app-main">
       <RunsPane />
 
-      <section className="pane pane-conversation" aria-label="Conversation">
-        <h2>Conversation</h2>
-        <p className="dim">Wired in task 8.5 (composer + streamed response).</p>
-      </section>
+      <ConversationPane />
 
       <section className="pane pane-evidence" aria-label="Evidence">
         <h2>Evidence</h2>

@@ -152,6 +152,11 @@
   color: var(--fg-faint);
 }
 
+.newrun-btn {
+  width: 100%;
+  margin-bottom: var(--gap);
+}
+
 .newrun-input {
   font-family: var(--font-sans);
   font-size: 16px;
@@ -257,6 +262,195 @@
 
 .runlist-error {
   color: var(--err);
+}
+
+/* ── Conversation pane (task 8.5) ──────────────────────────────────── */
+.pane-conversation {
+  display: flex;
+  flex-direction: column;
+}
+
+.pane-conversation .pane-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.conv-phase {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--fg-faint);
+}
+
+.conv-phase--streaming,
+.conv-phase--replaying {
+  color: var(--info);
+}
+
+.conv-phase--cancelling {
+  color: var(--warn);
+}
+
+.conv-phase--completed {
+  color: var(--ok);
+}
+
+.conv-phase--failed,
+.conv-phase--error {
+  color: var(--err);
+}
+
+.conv-phase--cancelled {
+  color: var(--warn);
+}
+
+.conv-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px;
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.msg--user {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--accent-dim);
+  border-color: transparent;
+}
+
+.msg--assistant {
+  align-self: flex-start;
+  width: 100%;
+}
+
+.msg-role {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
+.msg-content {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.msg--assistant .msg-content.mono {
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.stream-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.conv-error {
+  margin: 0;
+  color: var(--err);
+}
+
+.conv-note {
+  margin: 0;
+  color: var(--fg-dim);
+}
+
+.msg-flag--truncated {
+  font-size: 12px;
+  color: var(--warn);
+}
+
+/* Composer (spec: bottom-anchored, the primary action). */
+.composer {
+  flex: 0 0 auto;
+  margin-top: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.composer-input {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 64px;
+}
+
+.composer-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.composer-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.conv-hint {
+  margin: 8px 0 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  padding: 4px;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.btn--danger {
+  border-color: var(--err);
+  color: var(--err);
+  background: transparent;
+}
+
+.btn--danger:hover {
+  background: var(--surface-3);
 }
 
 /* Mobile: one column; runs/evidence become drawers (task 8.4). */

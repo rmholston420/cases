@@ -31,6 +31,8 @@ export interface RunsApi {
   readonly runsError: Error | null;
   /** True while any listed run is not terminal — drives refetch cadence. */
   readonly anyActive: boolean;
+  /** The selected run's record (or null) — for the replay hint. */
+  readonly selectedRun: RunRecord | null;
 }
 
 const RunsContext = createContext<RunsApi | null>(null);
@@ -59,6 +61,8 @@ export function RunsProvider({ children }: { readonly children: ReactNode }) {
     (r) => r.status !== "completed" && r.status !== "cancelled" && r.status !== "failed"
   );
 
+  const selectedRun = runs.data?.find((r) => r.id === selectedRunId) ?? null;
+
   const selectRun = useCallback((runId: string | null) => setSelectedRunId(runId), []);
 
   const createRun = useCallback(
@@ -80,9 +84,19 @@ export function RunsProvider({ children }: { readonly children: ReactNode }) {
       runs: runs.data,
       runsLoading: runs.isLoading,
       runsError: runs.error instanceof Error ? runs.error : null,
-      anyActive
+      anyActive,
+      selectedRun
     }),
-    [selectedRunId, selectRun, createRun, runs.data, runs.isLoading, runs.error, anyActive]
+    [
+      selectedRunId,
+      selectRun,
+      createRun,
+      runs.data,
+      runs.isLoading,
+      runs.error,
+      anyActive,
+      selectedRun
+    ]
   );
 
   return <RunsContext.Provider value={value}>{children}</RunsContext.Provider>;
