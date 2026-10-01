@@ -46,6 +46,16 @@ export interface TelemetryTracer {
     attributes: Record<string, TelemetryAttributeValue>,
     fn: (span: TelemetrySpan) => unknown
   ): unknown;
+  /**
+   * Open a span and hand it back OPEN, for the caller to end later (via
+   * `span.end()`). Unlike `runInSpan`, the span is NOT ended by the tracer and
+   * NOT activated in the ambient context — it stays a detached, in-flight span
+   * the caller holds. Use this for spans whose lifecycle is split across two
+   * separate call sites (e.g. an HTTP request that opens in an `onRequest`
+   * hook and closes in an `onResponse` hook). Set the initial attributes
+   * up-front; add more (e.g. `status_code`, `cases.run.id`) before `end()`.
+   */
+  startSpan(name: string, attributes: Record<string, TelemetryAttributeValue>): TelemetrySpan;
 }
 
 /** A monotonically-increasing counter (e.g. `cases_runs_requested_total`). */
@@ -74,22 +84,13 @@ export interface TelemetryGauge {
  * per measurement. Instrument names are the spec `cases_*` names.
  */
 export interface TelemetryMeter {
-  counter(
-    name: string,
-    opts?: { description?: string; unit?: string }
-  ): TelemetryCounter;
-  histogram(
-    name: string,
-    opts?: { description?: string; unit?: string }
-  ): TelemetryHistogram;
+  counter(name: string, opts?: { description?: string; unit?: string }): TelemetryCounter;
+  histogram(name: string, opts?: { description?: string; unit?: string }): TelemetryHistogram;
   upDownCounter(
     name: string,
     opts?: { description?: string; unit?: string }
   ): TelemetryUpDownCounter;
-  gauge(
-    name: string,
-    opts?: { description?: string; unit?: string }
-  ): TelemetryGauge;
+  gauge(name: string, opts?: { description?: string; unit?: string }): TelemetryGauge;
 }
 
 /** The span + metric surface of an `ObservabilityPort`. */

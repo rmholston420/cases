@@ -26,13 +26,7 @@
  * full prompts/responses, raw private reasoning, environment dumps, or
  * secret-bearing command lines into the fields).
  */
-import {
-  NodeSDK,
-  api,
-  metrics as otelMetrics,
-  tracing,
-  resources
-} from "@opentelemetry/sdk-node";
+import { NodeSDK, api, metrics as otelMetrics, tracing, resources } from "@opentelemetry/sdk-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import {
@@ -241,6 +235,36 @@ class OtelTracer implements TelemetryTracer {
       }
     });
   }
+
+  /**
+   * Open a span and hand it back OPEN (not ended, not context-activated) so the
+   * caller can hold it across two call sites (e.g. an HTTP request that opens in
+   * `onRequest` and closes in `onResponse`). The caller is responsible for
+   * `span.end()`. Same no-op-safety as `runInSpan`: an SDK-off tracer returns a
+   * no-op span whose `end()` is a throw-free no-op.
+   */
+  startSpan(name: string, attributes: Record<string, TelemetryAttributeValue>): TelemetrySpan {
+    const tracer = api.trace.getTracer("cases-control-plane");
+    const span = tracer.startSpan(name);
+    for (const [k, v] of Object.entries(attributes)) {
+      if (v !== undefined) span.setAttribute(k, v);
+    }
+    return {
+      setAttribute: (k, v) => {
+        span.setAttribute(k, v);
+      },
+      recordError: (error) => {
+        span.setStatus({
+          code: SpanStatusCode.ERROR,
+          message: error instanceof Error ? error.message : String(error)
+        });
+        span.recordException(toOtelException(error));
+      },
+      end: () => {
+        span.end();
+      }
+    };
+  }
 }
 
 class OtelMeter implements TelemetryMeter {
@@ -256,7 +280,10 @@ class OtelMeter implements TelemetryMeter {
     return { record: (v, attrs) => h.record(v, attrs as SpanAttributes) };
   }
 
-  upDownCounter(name: string, opts?: { description?: string; unit?: string }): TelemetryUpDownCounter {
+  upDownCounter(
+    name: string,
+    opts?: { description?: string; unit?: string }
+  ): TelemetryUpDownCounter {
     const u = this.scope.createUpDownCounter(name, metricOpts(opts));
     return { add: (v, attrs) => u.add(v, attrs as SpanAttributes) };
   }
@@ -268,9 +295,10 @@ class OtelMeter implements TelemetryMeter {
 }
 
 /** Forward only the api-MetricOptions fields (description/unit). */
-function metricOpts(opts?: { description?: string; unit?: string }):
-  | { description?: string; unit?: string }
-  | undefined {
+function metricOpts(opts?: {
+  description?: string;
+  unit?: string;
+}): { description?: string; unit?: string } | undefined {
   if (!opts) return undefined;
   const out: { description?: string; unit?: string } = {};
   if (opts.description !== undefined) out.description = opts.description;
@@ -364,8 +392,7 @@ function assembleRecord(
     }
   }
 
-  rec["component"] =
-    (merged["component"] as string | undefined) ?? deps.component ?? "s3-control";
+  rec["component"] = (merged["component"] as string | undefined) ?? deps.component ?? "s3-control";
 
   for (const [k, v] of Object.entries(merged)) {
     if (reserved.has(k)) {

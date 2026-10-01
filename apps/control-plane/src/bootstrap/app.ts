@@ -11,6 +11,7 @@
  * `app.inject`; the process entry point (start.ts) owns listen/shutdown.
  */
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
+import type { Telemetry } from "@cases/observability";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
@@ -78,6 +79,13 @@ export interface BuildAppOptions {
    * registered against these wired dependencies. Omitted in shell tests.
    */
   runRoutes?: RunRouteDeps;
+  /**
+   * The telemetry surface (spec §Observability). When provided, every HTTP
+   * request is wrapped in a `cases.http.request` span. Omitted in the S2 shell
+   * and shell-only tests, which then emit no request spans (the port no-ops
+   * anyway when the SDK is off, but omitting keeps the shell pure).
+   */
+  telemetry?: Telemetry;
 }
 
 export interface BuiltApp {
@@ -93,6 +101,44 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
     // hard body ceiling before parsing.
     bodyLimit: 512 * 1024
   });
+
+  // cases.http.request (spec §Observability): wrap EVERY request in a span.
+  // Registered first so even rate-limited (429) and 404 responses get one.
+  // The span opens here and closes off the raw response's `close` event —
+  // NOT Fastify's `onResponse` hook — because the SSE /events route calls
+  // reply.hijack(), which bypasses onResponse (a hijacked span would leak).
+  // `close` fires for normal sends, error sends, and hijacked streams alike
+  // (verified against light-my-request's inject response: end() → finish →
+  // destroy() → close), so it is the single robust close point.
+  if (options.telemetry !== undefined) {
+    const telemetry = options.telemetry;
+    app.addHook("onRequest", async (request, reply) => {
+      // `routeOptions.url` is the route TEMPLATE (/api/v1/runs/:runId) —
+      // low cardinality by construction. It is undefined on 404 (no matched
+      // route); we deliberately do NOT fall back to the raw URL, which a
+      // client can make unbounded.
+      const route = request.routeOptions?.url;
+      const span = telemetry.tracer.startSpan("cases.http.request", {
+        "http.method": request.method,
+        ...(route !== undefined ? { "http.route": route } : {})
+      });
+      // Correlate with the run when the route carries one (runs execute
+      // asynchronously — this is a correlation attribute, not a parent/child
+      // link, since the request returns 202 long before the run completes).
+      const runId = (request.params as Record<string, string> | undefined)?.["runId"];
+      if (runId !== undefined) {
+        span.setAttribute("cases.run.id", runId);
+      }
+      let ended = false;
+      const close = (): void => {
+        if (ended) return;
+        ended = true;
+        span.setAttribute("http.response.status_code", reply.statusCode);
+        span.end();
+      };
+      reply.raw.once("close", close);
+    });
+  }
 
   await app.register(helmet, {
     contentSecurityPolicy: {

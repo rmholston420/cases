@@ -186,10 +186,34 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     (span + duration metric, real `cases.event.sequence=1/2`) and a
     stale-`appendExpected` failure (ERROR span + failures counter). 2
     integration cases; full gate green (190 tests / 28 files).
-  - **G4c3 OPEN** (remaining lanes): HTTP (`cases.http.request`), SSE
-    (`cases.stream.publish` + the `cases_sse_*` metrics), audit
-    (`cases.audit.inspect`). The post-`start()`-construction pattern from
-    G4c3a/G4c3b generalizes directly to these call-sites.
+  - **G4c3c RESOLVED** (HTTP-lane instrumentation, ADR-0023): a single
+    `onRequest` hook in `buildApp` (gated on `options.telemetry !== undefined`)
+    opens a `cases.http.request` span per request with `http.method`, the
+    low-cardinality `http.route` template (`request.routeOptions.url`, omitted
+    for unmatched routes), and `cases.run.id` (from `request.params`), and
+    closes it off `reply.raw.on("close")` (setting `http.response.status_code`)
+    — the raw-socket close point is the one that also covers SSE `hijack()`
+    replies, which bypass `onResponse`, so no span leaks on stream routes.
+    The hook is registered before rate-limit so `429`s are spanned, and a
+    new `TelemetryTracer.startSpan` returns the open span handle (open across
+    two lifecycle points, not an ambient `context.with`). **Key fix:** the
+    hook MUST be `async` — a *synchronous* `onRequest`/`onSend` hook hangs
+    every real-socket request in this project (reproduced outside vitest and
+    outside the OTel SDK with a trivial `() => {}` hook: no-hook 200/~18ms,
+    sync `onRequest` hang, async `onRequest` 200/~2ms, sync `onSend` hang,
+    sync `onResponse` fine). The existing `onSend` hook is already `async`,
+    which is why baseline tests never exposed it. Live-proven: real
+    `OtelObservability` + real `NodeSDK` + real OTLP collector + `buildApp`
+    with `telemetry` wired + real `listen` + real `fetch` drive a `202` POST,
+    a `200` GET (with `cases.run.id`), an unknown-route `404` (no
+    `http.route`), and a handler `404` (with `http.route`); the decoded wire
+    carries `cases.http.request` with the right attributes, one closed span
+    per request. 5 integration cases; full gate green (195 tests / 29 files).
+  - **G4c3 OPEN** (remaining lanes): SSE (`cases.stream.publish` + the
+    `cases_sse_*` metrics), audit (`cases.audit.inspect`). The close-off-the-
+    raw-socket + `async`-hook + post-`start()`-construction patterns from
+    G4c3c generalize directly to these call-sites (SSE closes off the same
+    `reply.raw` `close` point; audit instruments the inspector call-site).
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.

@@ -24,3 +24,4 @@
 | [ADR-0020](./ADR-0020-run-orchestrator-telemetry.md) | Run-orchestrator telemetry instrumentation (G4c2) | Accepted |
 | [ADR-0021](./ADR-0021-inference-telemetry.md) | Inference-lane telemetry instrumentation (G4c3a) | Accepted |
 | [ADR-0022](./ADR-0022-journal-telemetry.md) | Journal-lane telemetry instrumentation (G4c3b) | Accepted |
+| [ADR-0023](./ADR-0023-http-telemetry.md) | HTTP-lane telemetry instrumentation (G4c3c) | Accepted |

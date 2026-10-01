@@ -32,11 +32,16 @@ async function main(): Promise<void> {
   }
   const { app, drainRuns } = await buildApp({
     logger: true,
-    runRoutes: root.runRouteDeps()
+    runRoutes: root.runRouteDeps(),
+    // cases.http.request (spec §Observability): wrap every HTTP request in a
+    // span. Reads the OTel global providers (no-op when telemetry is off).
+    telemetry: root.observability.telemetry()
   });
 
   await app.listen({ host: root.config.host, port: root.config.port });
-  log.info(`CASES control plane listening on ${root.config.host}:${root.config.port} (loopback-only)`);
+  log.info(
+    `CASES control plane listening on ${root.config.host}:${root.config.port} (loopback-only)`
+  );
 
   let shuttingDown = false;
   const shutdown = async (signal: string): Promise<void> => {

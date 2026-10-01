@@ -89,6 +89,11 @@ const NOOP_TELEMETRY: Telemetry = (() => {
     // result or rejection — mirrors the adapter's contract exactly.
     runInSpan(_name, _attributes, fn) {
       return fn(noopSpan);
+    },
+    // Detached open span for two-hook lifecycles (e.g. HTTP request/response):
+    // the caller ends it later; the inert span's end() is a no-op that never throws.
+    startSpan(_name, _attributes) {
+      return noopSpan;
     }
   };
   const noopInstrument = { add: () => undefined, record: () => undefined };
