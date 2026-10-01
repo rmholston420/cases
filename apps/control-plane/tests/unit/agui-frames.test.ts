@@ -46,6 +46,32 @@ describe("mapToAgUiFrame", () => {
     expect(mapToAgUiFrame(stored(1, "cases.run.requested.v1", { mandate: {} }), false)).toBeNull();
   });
 
+  it("carries the user prompt in RUN_STARTED metadata (ADR-0012)", () => {
+    const frame = mapToAgUiFrame(
+      stored(1, "cases.run.requested.v1", {
+        mandate: { userPrompt: "Explain this function." }
+      })
+    );
+    const d = dataOf(frame!);
+    const meta = d["metadata"] as Record<string, unknown> | undefined;
+    expect(meta?.["userPrompt"]).toBe("Explain this function.");
+  });
+
+  it("omits metadata when the prompt is missing or empty (ADR-0012 fallback)", () => {
+    const noMandate = dataOf(mapToAgUiFrame(stored(1, "cases.run.requested.v1", {}))!);
+    expect(noMandate["metadata"]).toBeUndefined();
+
+    const empty = dataOf(
+      mapToAgUiFrame(stored(1, "cases.run.requested.v1", { mandate: { userPrompt: "" } }))!
+    );
+    expect(empty["metadata"]).toBeUndefined();
+
+    const nonString = dataOf(
+      mapToAgUiFrame(stored(1, "cases.run.requested.v1", { mandate: { userPrompt: 42 } }))!
+    );
+    expect(nonString["metadata"]).toBeUndefined();
+  });
+
   it("maps message lifecycle to TEXT_MESSAGE_* frames", () => {
     const start = mapToAgUiFrame(
       stored(2, "cases.message.started.v1", { messageId: "m1", role: "assistant" })

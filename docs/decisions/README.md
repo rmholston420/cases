@@ -13,3 +13,4 @@
 | [ADR-0009](./ADR-0009-ports-manifest-permissions.md)               | Port manifest and runtime file permissions | Accepted |
 | [ADR-0010](./ADR-0010-pnpm-12-minimum-release-age-exclusions.md)   | pnpm 12 minimumReleaseAge exclusions       | Accepted |
 | [ADR-0011](./ADR-0011-run-status-minimal-spec-drift.md)            | Run status machine — minimal spec drift    | Accepted |
+| [ADR-0012](./ADR-0012-run-started-carries-user-prompt.md)          | RUN_STARTED frame carries the user prompt  | Accepted |

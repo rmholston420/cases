@@ -23,7 +23,13 @@ export interface TelemetryValue {
 }
 
 export type AgUiFrame =
-  | { readonly kind: "run-started"; readonly id: number; readonly runId: string }
+  | {
+      readonly kind: "run-started";
+      readonly id: number;
+      readonly runId: string;
+      /** ADR-0012: present when the control plane carries the prompt. */
+      readonly userPrompt?: string;
+    }
   | {
       readonly kind: "text-start";
       readonly id: number;
@@ -66,6 +72,8 @@ export type AgUiFrame =
 interface RunStartedData {
   readonly type: string;
   readonly runId: string;
+  /** ADR-0012: the submitted prompt, for durable-replay conversation rebuild. */
+  readonly metadata?: { readonly userPrompt?: unknown };
 }
 
 interface TextStartData {
@@ -127,7 +135,13 @@ export function parseAgUiFrame(
   switch (eventName) {
     case "RUN_STARTED": {
       const d = raw as RunStartedData;
-      return { kind: "run-started", id, runId: d.runId };
+      const prompt = d.metadata?.userPrompt;
+      return {
+        kind: "run-started",
+        id,
+        runId: d.runId,
+        ...(typeof prompt === "string" ? { userPrompt: prompt } : {})
+      };
     }
     case "TEXT_MESSAGE_START": {
       const d = raw as TextStartData;

@@ -27,6 +27,12 @@ export interface AgUiFrame {
   readonly data: string;
 }
 
+interface RunRequestedEvent {
+  mandate?: {
+    userPrompt?: unknown;
+  };
+}
+
 interface MessageStartedEvent {
   messageId: string;
 }
@@ -84,10 +90,20 @@ export function mapToAgUiFrame(
   switch (type) {
     case "cases.run.requested.v1": {
       if (!emitRunStarted) return null;
+      const payload = data as RunRequestedEvent;
+      const prompt = payload.mandate?.userPrompt;
       return {
         id: sequence,
         event: EventType.RUN_STARTED,
-        data: JSON.stringify({ type: EventType.RUN_STARTED, runId })
+        data: JSON.stringify({
+          type: EventType.RUN_STARTED,
+          runId,
+          // ADR-0012: the prompt is needed by the GUI to reconstruct the
+          // conversation from a durable replay (spec §User workflow 9–10).
+          ...(typeof prompt === "string" && prompt.length > 0
+            ? { metadata: { userPrompt: prompt } }
+            : {})
+        })
       };
     }
 
