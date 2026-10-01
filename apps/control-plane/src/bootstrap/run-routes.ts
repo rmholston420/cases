@@ -24,6 +24,8 @@ import {
 import type { CreateRunRequestBody, RunRequestValidator } from "./run-wire.js";
 import type { CreateRunCommand } from "../slices/run/index.js";
 import { isTerminalEventType, mapToAgUiFrame } from "./agui-frames.js";
+import type { SseTelemetry } from "./sse-telemetry.js";
+import type { TelemetrySpan } from "@cases/observability";
 
 /** What the run routes need from the composition root. */
 export interface RunRouteDeps {
@@ -33,6 +35,12 @@ export interface RunRouteDeps {
   readonly journal: EventJournalPort;
   /** S5 policy authority: cancel authorizes `run.cancel` (fail-closed). */
   readonly policy: PolicyPort;
+  /**
+   * G4c3d (spec §Observability): SSE-lane telemetry. Opens a
+   * `cases.stream.publish` span + the `cases_sse_*` metrics for each stream.
+   * Inert (NOOP) when absent — shell/unit paths leave it undefined.
+   */
+  readonly sseTelemetry?: SseTelemetry;
   /** Spec request defaults (Request defaults): model, temperature. */
   readonly defaultModel: string;
   readonly defaultTemperature: number;
@@ -59,6 +67,13 @@ function toCommand(body: CreateRunRequestBody, deps: RunRouteDeps): CreateRunCom
     )
   };
 }
+
+/** Inert span used when no SSE telemetry is wired (shell / unit paths). */
+const NOOP_PUBLISH_SPAN: TelemetrySpan = {
+  setAttribute: () => undefined,
+  recordError: () => undefined,
+  end: () => undefined
+};
 
 function sendProblem(
   reply: FastifyReply,
@@ -202,12 +217,22 @@ export async function registerRunRoutes(
       }
     }
 
+    // G4c3d (spec §Observability): open the cases.stream.publish span + the
+    // SSE gauges. `afterSequence > 0` means the client supplied a Last-Event-ID
+    // → this is a reconnection (spec §Replay), so the reconnect counter fires.
+    const sse = deps.sseTelemetry;
+    const publishSpan = sse?.publish() ?? NOOP_PUBLISH_SPAN;
+    if (sse !== undefined) {
+      sse.connectionOpen(runId, afterSequence > 0);
+    }
+
     reply.raw.writeHead(200, {
       "content-type": "text/event-stream",
       "cache-control": "no-cache",
       connection: "keep-alive",
       "x-accel-buffering": "no"
     });
+    let framesSent = 0;
     const send = (id: number | null, event: string, data: string): void => {
       // id-less frames (ADR-0013 derived frames) carry no `id:` line —
       // the client's Last-Event-ID must not advance past them.
@@ -216,6 +241,7 @@ export async function registerRunRoutes(
           ? `id: ${id}\nevent: ${event}\ndata: ${data}\n\n`
           : `event: ${event}\ndata: ${data}\n\n`
       );
+      framesSent += 1;
     };
     const heartbeat = setInterval(() => {
       reply.raw.write(": heartbeat\n\n");
@@ -230,6 +256,17 @@ export async function registerRunRoutes(
       closed = true;
       clearInterval(heartbeat);
       clearInterval(tailTimer);
+      if (sse !== undefined) {
+        // G4c3d: close the cases.stream.publish span + decrement the gauge.
+        // The stream ended because the terminal event was seen (completed) or
+        // the client disconnected first (disconnected).
+        sse.connectionClose(
+          publishSpan,
+          runId,
+          terminalSeen ? "completed" : "disconnected",
+          framesSent
+        );
+      }
       if (reply.raw.writable) reply.raw.end();
     };
 

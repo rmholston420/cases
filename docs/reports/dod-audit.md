@@ -209,11 +209,36 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     `http.route`), and a handler `404` (with `http.route`); the decoded wire
     carries `cases.http.request` with the right attributes, one closed span
     per request. 5 integration cases; full gate green (195 tests / 29 files).
-  - **G4c3 OPEN** (remaining lanes): SSE (`cases.stream.publish` + the
-    `cases_sse_*` metrics), audit (`cases.audit.inspect`). The close-off-the-
-    raw-socket + `async`-hook + post-`start()`-construction patterns from
-    G4c3c generalize directly to these call-sites (SSE closes off the same
-    `reply.raw` `close` point; audit instruments the inspector call-site).
+  - **G4c3d RESOLVED** (SSE-lane instrumentation, ADR-0024): a small
+    composition-layer helper (`bootstrap/sse-telemetry.ts`, `createSseTelemetry`)
+    opens a `cases.stream.publish` span when the replay/tail route's stream
+    connection opens and closes it in the route's single idempotent
+    `closeStream()` funnel — the one exit for both normal completion and client
+    disconnect, and the point the route holds because `reply.hijack()` bypasses
+    Fastify's `onResponse` (the ADR-0023 "close off the raw socket" reasoning).
+    `cases_sse_connections_active` is an up-down counter used as a portable
+    gauge (`+1` open / `−1` close; OTel 0.222's sync API has no plain gauge),
+    and `cases_sse_reconnections_total` fires when a client resumes with a
+    `Last-Event-ID` (`afterSequence > 0` — the signal the route already parses).
+    The span records `cases.run.id`, `cases.stream.status` (`completed` vs
+    `disconnected`) and `cases.stream.frames_sent`. Instruments are built in
+    the composition root after `observability.start()` (ADR-0021 ordering);
+    `createSseTelemetry(undefined)` is an inert NOOP for shell/unit paths.
+    **Lesson:** OTLP proto3 JSON encodes `asDouble` as a bare JSON number (not
+    a `{value}` wrapper) — a test-side metric reader that assumed the wrapper
+    decoded every dataPoint as `NaN`; the production telemetry was correct.
+    Live-proven: real `OtelObservability` + `NodeSDK` + OTLP collector +
+    `buildApp` with both the HTTP and SSE telemetry wired exactly as `start.ts`
+    does, driving real SSE connections over the loopback socket — a completed
+    replay (span `status=completed` + `frames_sent`), a `Last-Event-ID` resume
+    (reconnect counter on the wire), a mid-run live stream
+    (`cases_sse_connections_active` observed at `1`), and exactly one closed
+    span per connection (no leaks). 4 integration cases; full gate green
+    (199 tests / 30 files).
+  - **G4c3 OPEN** (remaining lane): audit (`cases.audit.inspect`). The
+    close-off-the-raw-socket + `async`-hook + post-`start()`-construction
+    patterns from G4c3c/generalize directly to this call-site (audit
+    instruments the inspector call-site).
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.

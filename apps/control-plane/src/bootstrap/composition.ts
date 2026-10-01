@@ -44,6 +44,7 @@ import { LlamaCppInferenceAdapter } from "../slices/run/adapters/llamacpp-infere
 import { JournalAlgedonicRaiser } from "../slices/foundation/adapters/journal-algedonic-raiser.js";
 import { TelemetryEventJournal } from "../slices/foundation/adapters/telemetry-event-journal.js";
 import { OtelObservability } from "../slices/foundation/adapters/otel-observability.js";
+import { createSseTelemetry } from "./sse-telemetry.js";
 import type { ObservabilityPort } from "@cases/observability";
 import {
   ReadinessRegistry,
@@ -298,6 +299,12 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
   // that isn't part of a run trace).
   const journal = new TelemetryEventJournal(rawJournal, observability.telemetry());
 
+  // G4c3d (spec §Observability): SSE-lane telemetry (cases.stream.publish span
+  // + cases_sse_* metrics). Like the journal decorator, its instruments are
+  // created at construction and must be built after `observability.start()`
+  // (ADR-0021 ordering). Flows into registerRunRoutes via runRouteDeps().
+  const sseTelemetry = createSseTelemetry(observability.telemetry());
+
   // S3* terminal audit + algedonic channel + readiness (spec §S3*).
   const clock = new SystemClock();
   const ids = new RandomIdGenerator();
@@ -369,6 +376,7 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
       validator,
       journal,
       policy,
+      sseTelemetry,
       defaultModel: config.llm.model,
       defaultTemperature: RUN_DEFAULT_TEMPERATURE,
       defaultMaxOutputTokens: config.runs.defaultMaxOutputTokens,
