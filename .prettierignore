@@ -5,3 +5,4 @@ var/data/
 coverage/
 playwright-report/
 test-results/
+*.ttf
