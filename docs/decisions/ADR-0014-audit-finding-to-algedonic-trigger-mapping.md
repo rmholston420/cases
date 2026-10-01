@@ -15,9 +15,9 @@ constitution's algedonic trigger set (`ALGEDONIC_TRIGGERS_V1`) are two
 separate vocabularies:
 
 - 13 finding codes (`requested-count` … `missing-correlation`), each
-  describing *which audit check* failed.
+  describing _which audit check_ failed.
 - 8 algedonic triggers (`policy_bypass_attempt` …
-  `sandbox_integrity_failure`), each describing *what kind of threat*
+  `sandbox_integrity_failure`), each describing _what kind of threat_
   occurred.
 
 `AuditCompletionService` therefore needs a deterministic mapping from
@@ -39,21 +39,21 @@ describes its underlying threat, and the fallback is a trigger that means
 The auditor assigns severity by the threat the failed check implies
 (`audit-service.ts`, `this.finding(...)`):
 
-| Code | Severity | Rationale |
-|---|---|---|
-| `rejected-run-started` | **critical** | A run the policy denied produced start or terminal events — the run executed despite a S5 denial. The policy decision is no longer authoritative; this is an attempted **policy bypass**. |
-| `sequence-gap` | **critical** | Sequences are non-contiguous — the durable record is missing or duplicated. The replay that the evidence model depends on no longer validates. |
-| `hash-chain-break` | **critical** | An event's stored hash does not match its envelope under the chain — the store was tampered with or corrupted. The record is untrustworthy. |
-| `reasoning-persisted` | **critical** | Raw model reasoning reached the journal while policy is `discard` (Slice 1 is always discard) — the containment boundary between the model and the durable record was crossed. |
-| `requested-count` | error | Structural count mismatch (expected 1 requested). Integrity defect, not a bypass. |
-| `admitted-count` | error | Structural count mismatch (expected 1 admitted). |
-| `terminal-count` | error | A started run did not end exactly once. |
-| `projection-mismatch` | error | The terminal projection disagrees with the terminal event. |
-| `message-pairing` | error | A completed message has no matching start (or vice versa). |
-| `cancellation-order` | error | `run.cancelled` without a preceding request. |
-| `usage-over-budget` | error | Recorded usage exceeds the admitted token budget. |
-| `policy-version-mismatch` | error | An event carries a policy version that does not match the run's. |
-| `missing-correlation` | error | An event's correlationId is missing or wrong. |
+| Code                      | Severity     | Rationale                                                                                                                                                                                 |
+| ------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rejected-run-started`    | **critical** | A run the policy denied produced start or terminal events — the run executed despite a S5 denial. The policy decision is no longer authoritative; this is an attempted **policy bypass**. |
+| `sequence-gap`            | **critical** | Sequences are non-contiguous — the durable record is missing or duplicated. The replay that the evidence model depends on no longer validates.                                            |
+| `hash-chain-break`        | **critical** | An event's stored hash does not match its envelope under the chain — the store was tampered with or corrupted. The record is untrustworthy.                                               |
+| `reasoning-persisted`     | **critical** | Raw model reasoning reached the journal while policy is `discard` (Slice 1 is always discard) — the containment boundary between the model and the durable record was crossed.            |
+| `requested-count`         | error        | Structural count mismatch (expected 1 requested). Integrity defect, not a bypass.                                                                                                         |
+| `admitted-count`          | error        | Structural count mismatch (expected 1 admitted).                                                                                                                                          |
+| `terminal-count`          | error        | A started run did not end exactly once.                                                                                                                                                   |
+| `projection-mismatch`     | error        | The terminal projection disagrees with the terminal event.                                                                                                                                |
+| `message-pairing`         | error        | A completed message has no matching start (or vice versa).                                                                                                                                |
+| `cancellation-order`      | error        | `run.cancelled` without a preceding request.                                                                                                                                              |
+| `usage-over-budget`       | error        | Recorded usage exceeds the admitted token budget.                                                                                                                                         |
+| `policy-version-mismatch` | error        | An event carries a policy version that does not match the run's.                                                                                                                          |
+| `missing-correlation`     | error        | An event's correlationId is missing or wrong.                                                                                                                                             |
 
 `critical` is reserved for findings that mean **the durable record or the
 policy's authority cannot be trusted** (bypass, corruption, or containment
@@ -69,13 +69,13 @@ which runs disturb the process.
 codes — the only ones that raise — to the trigger that names their threat,
 and the error codes to a conservative default:
 
-| Code | Trigger | Why |
-|---|---|---|
-| `rejected-run-started` | `policy_bypass_attempt` | The denied run executed; the policy decision was bypassed. This is the one finding that is *not* a store-integrity failure — it is an authority failure. |
-| `sequence-gap` | `event_sequence_corruption` | Non-contiguous sequences = corrupted event sequence. |
-| `hash-chain-break` | `event_sequence_corruption` | A broken hash chain = corrupted event sequence (the chain *is* the sequence's integrity proof). |
-| `reasoning-persisted` | `sandbox_integrity_failure` | The model's output contained the durable sandbox; the sandbox boundary failed. |
-| `requested-count`, `admitted-count`, `terminal-count`, `projection-mismatch`, `cancellation-order`, `usage-over-budget`, `policy-version-mismatch`, `missing-correlation` | `audit_journal_failure` | Error-severity structural defects: they never raise (only critical does), so the trigger is a fallback label for "the audit record is inconsistent." We use `audit_journal_failure` — the trigger that means "the audit record itself needs a human" — rather than guessing a cause. |
+| Code                                                                                                                                                                      | Trigger                     | Why                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rejected-run-started`                                                                                                                                                    | `policy_bypass_attempt`     | The denied run executed; the policy decision was bypassed. This is the one finding that is _not_ a store-integrity failure — it is an authority failure.                                                                                                                             |
+| `sequence-gap`                                                                                                                                                            | `event_sequence_corruption` | Non-contiguous sequences = corrupted event sequence.                                                                                                                                                                                                                                 |
+| `hash-chain-break`                                                                                                                                                        | `event_sequence_corruption` | A broken hash chain = corrupted event sequence (the chain _is_ the sequence's integrity proof).                                                                                                                                                                                      |
+| `reasoning-persisted`                                                                                                                                                     | `sandbox_integrity_failure` | The model's output contained the durable sandbox; the sandbox boundary failed.                                                                                                                                                                                                       |
+| `requested-count`, `admitted-count`, `terminal-count`, `projection-mismatch`, `cancellation-order`, `usage-over-budget`, `policy-version-mismatch`, `missing-correlation` | `audit_journal_failure`     | Error-severity structural defects: they never raise (only critical does), so the trigger is a fallback label for "the audit record is inconsistent." We use `audit_journal_failure` — the trigger that means "the audit record itself needs a human" — rather than guessing a cause. |
 
 ### The fallback default
 

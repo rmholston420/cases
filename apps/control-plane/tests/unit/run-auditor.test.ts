@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryJournal } from "@cases/event-journal";
-import {
-  outcomeFor,
-  RunAuditor
-} from "../../src/slices/run/index.js";
+import { outcomeFor, RunAuditor } from "../../src/slices/run/index.js";
 import { FixedClock } from "../../src/slices/foundation/index.js";
 import type { StoredEvent } from "@cases/event-journal";
 
@@ -43,22 +40,18 @@ const BUDGET = {
 /** A clean, terminal, completed run. */
 async function cleanCompletedRun(): Promise<InMemoryJournal> {
   const journal = new InMemoryJournal();
-  await append(
-    journal,
-    "cases.run.requested.v1",
-    {
-      mandate: {
-        userPrompt: "Say pong.",
-        model: "qwen3.8-27b-code",
-        budget: BUDGET,
-        policyVersion: POLICY,
-        requestedCapabilities: ["model.chat"],
-        temperature: 0.2,
-        constitutionVersion: "1.0.0",
-        constitutionDigest: DIGEST
-      }
+  await append(journal, "cases.run.requested.v1", {
+    mandate: {
+      userPrompt: "Say pong.",
+      model: "qwen3.8-27b-code",
+      budget: BUDGET,
+      policyVersion: POLICY,
+      requestedCapabilities: ["model.chat"],
+      temperature: 0.2,
+      constitutionVersion: "1.0.0",
+      constitutionDigest: DIGEST
     }
-  );
+  });
   await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
   await append(journal, "cases.run.started.v1", { leaseId: "lease-1", model: "qwen3.8-27b-code" });
   await append(journal, "cases.message.started.v1", { messageId: "msg-1", role: "assistant" });
@@ -124,9 +117,7 @@ describe("RunAuditor — Slice 1 checks", () => {
 
   it("flags a started run with zero terminal events (check 4)", async () => {
     const journal = await cleanCompletedRun();
-    const events = (await journal.read(RUN_ID)).filter(
-      (e) => e.type !== "cases.run.completed.v1"
-    );
+    const events = (await journal.read(RUN_ID)).filter((e) => e.type !== "cases.run.completed.v1");
     const report = await auditor(staticJournal(events)).inspectRun(RUN_ID, {
       status: "running",
       terminalReason: null
@@ -167,23 +158,22 @@ describe("RunAuditor — Slice 1 checks", () => {
 
   it("flags a completed message with no start (check 8)", async () => {
     const journal = new InMemoryJournal();
-    await append(
-      journal,
-      "cases.run.requested.v1",
-      {
-        mandate: {
-          userPrompt: "x",
-          model: "m",
-          budget: BUDGET,
-          policyVersion: POLICY,
-          requestedCapabilities: ["model.chat"],
-          constitutionDigest: DIGEST
-        }
+    await append(journal, "cases.run.requested.v1", {
+      mandate: {
+        userPrompt: "x",
+        model: "m",
+        budget: BUDGET,
+        policyVersion: POLICY,
+        requestedCapabilities: ["model.chat"],
+        constitutionDigest: DIGEST
       }
-    );
+    });
     await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
     await append(journal, "cases.run.started.v1", { leaseId: "l" });
-    await append(journal, "cases.message.completed.v1", { messageId: "orphan", finishReason: "stop" });
+    await append(journal, "cases.message.completed.v1", {
+      messageId: "orphan",
+      finishReason: "stop"
+    });
     await append(journal, "cases.run.completed.v1", { terminalReason: "completed" });
     const report = await auditor(journal).inspectRun(RUN_ID);
     expect(report.findings.some((f) => f.code === "message-pairing")).toBe(true);
@@ -191,20 +181,16 @@ describe("RunAuditor — Slice 1 checks", () => {
 
   it("flags cancelled without a preceding cancellation request (check 9)", async () => {
     const journal = new InMemoryJournal();
-    await append(
-      journal,
-      "cases.run.requested.v1",
-      {
-        mandate: {
-          userPrompt: "x",
-          model: "m",
-          budget: BUDGET,
-          policyVersion: POLICY,
-          requestedCapabilities: ["model.chat"],
-          constitutionDigest: DIGEST
-        }
+    await append(journal, "cases.run.requested.v1", {
+      mandate: {
+        userPrompt: "x",
+        model: "m",
+        budget: BUDGET,
+        policyVersion: POLICY,
+        requestedCapabilities: ["model.chat"],
+        constitutionDigest: DIGEST
       }
-    );
+    });
     await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
     await append(journal, "cases.run.started.v1", { leaseId: "l" });
     await append(journal, "cases.run.cancelled.v1", { terminalReason: "cancelled" });
@@ -214,24 +200,23 @@ describe("RunAuditor — Slice 1 checks", () => {
 
   it("flags usage exceeding the admitted budget (check 10)", async () => {
     const journal = new InMemoryJournal();
-    await append(
-      journal,
-      "cases.run.requested.v1",
-      {
-        mandate: {
-          userPrompt: "x",
-          model: "m",
-          budget: { ...BUDGET, maxOutputTokens: 100 },
-          policyVersion: POLICY,
-          requestedCapabilities: ["model.chat"],
-          constitutionDigest: DIGEST
-        }
+    await append(journal, "cases.run.requested.v1", {
+      mandate: {
+        userPrompt: "x",
+        model: "m",
+        budget: { ...BUDGET, maxOutputTokens: 100 },
+        policyVersion: POLICY,
+        requestedCapabilities: ["model.chat"],
+        constitutionDigest: DIGEST
       }
-    );
+    });
     await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
     await append(journal, "cases.run.started.v1", { leaseId: "l" });
     await append(journal, "cases.message.started.v1", { messageId: "m1", role: "assistant" });
-    await append(journal, "cases.message.completed.v1", { messageId: "m1", finishReason: "length" });
+    await append(journal, "cases.message.completed.v1", {
+      messageId: "m1",
+      finishReason: "length"
+    });
     await append(journal, "cases.inference.usage-recorded.v1", {
       usage: { inputTokens: 0, outputTokens: 150 }
     });
@@ -242,20 +227,16 @@ describe("RunAuditor — Slice 1 checks", () => {
 
   it("flags a persisted reasoning payload (check 11, critical)", async () => {
     const journal = new InMemoryJournal();
-    await append(
-      journal,
-      "cases.run.requested.v1",
-      {
-        mandate: {
-          userPrompt: "x",
-          model: "m",
-          budget: BUDGET,
-          policyVersion: POLICY,
-          requestedCapabilities: ["model.chat"],
-          constitutionDigest: DIGEST
-        }
+    await append(journal, "cases.run.requested.v1", {
+      mandate: {
+        userPrompt: "x",
+        model: "m",
+        budget: BUDGET,
+        policyVersion: POLICY,
+        requestedCapabilities: ["model.chat"],
+        constitutionDigest: DIGEST
       }
-    );
+    });
     await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
     await append(journal, "cases.run.started.v1", { leaseId: "l" });
     await append(journal, "cases.inference.usage-recorded.v1", {
@@ -280,19 +261,42 @@ describe("RunAuditor — Slice 1 checks", () => {
 
   it("flags a missing correlation id (check 13)", async () => {
     const journal = new InMemoryJournal();
-    await append(journal, "cases.run.requested.v1", { mandate: { userPrompt: "x" } }, "wrong-correlation");
-    await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } }, "wrong-correlation");
+    await append(
+      journal,
+      "cases.run.requested.v1",
+      { mandate: { userPrompt: "x" } },
+      "wrong-correlation"
+    );
+    await append(
+      journal,
+      "cases.run.admitted.v1",
+      { admissionDecision: { status: "admitted" } },
+      "wrong-correlation"
+    );
     await append(journal, "cases.run.started.v1", { leaseId: "l" }, "wrong-correlation");
-    await append(journal, "cases.run.completed.v1", { terminalReason: "completed" }, "wrong-correlation");
+    await append(
+      journal,
+      "cases.run.completed.v1",
+      { terminalReason: "completed" },
+      "wrong-correlation"
+    );
     const report = await auditor(journal).inspectRun(RUN_ID);
     expect(report.findings.some((f) => f.code === "missing-correlation")).toBe(true);
   });
 
   it("outcomeFor maps severities per the spec table", () => {
     expect(outcomeFor([])).toBe("passed");
-    expect(outcomeFor([{ severity: "info", code: "requested-count", summary: "s" }])).toBe("passed");
-    expect(outcomeFor([{ severity: "warning", code: "requested-count", summary: "s" }])).toBe("passed");
-    expect(outcomeFor([{ severity: "error", code: "requested-count", summary: "s" }])).toBe("degraded");
-    expect(outcomeFor([{ severity: "critical", code: "requested-count", summary: "s" }])).toBe("failed");
+    expect(outcomeFor([{ severity: "info", code: "requested-count", summary: "s" }])).toBe(
+      "passed"
+    );
+    expect(outcomeFor([{ severity: "warning", code: "requested-count", summary: "s" }])).toBe(
+      "passed"
+    );
+    expect(outcomeFor([{ severity: "error", code: "requested-count", summary: "s" }])).toBe(
+      "degraded"
+    );
+    expect(outcomeFor([{ severity: "critical", code: "requested-count", summary: "s" }])).toBe(
+      "failed"
+    );
   });
 });

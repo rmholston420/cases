@@ -25,10 +25,7 @@ export { rebuildProjections } from "./application/run-projection.js";
 export { RunOrchestrator } from "./application/run-orchestrator.js";
 export type { AuditProjection, RunAuditorDeps } from "./application/audit-service.js";
 export { RunAuditor } from "./application/audit-service.js";
-export type {
-  AuditCompletionDeps,
-  AuditCompletionResult
-} from "./application/audit-completion.js";
+export type { AuditCompletionDeps, AuditCompletionResult } from "./application/audit-completion.js";
 export { AuditCompletionService } from "./application/audit-completion.js";
 export type { TerminalAuditPort } from "./application/run-orchestrator.js";
 export {
@@ -46,12 +43,7 @@ export type {
   InferenceResult,
   RunLeasePort
 } from "./ports/inference.js";
-export type {
-  AuditFinding,
-  AuditFindingCode,
-  AuditOutcome,
-  AuditReport
-} from "./domain/audit.js";
+export type { AuditFinding, AuditFindingCode, AuditOutcome, AuditReport } from "./domain/audit.js";
 export {
   AUDIT_FINDING_CODES,
   AUDIT_OUTCOMES,

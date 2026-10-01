@@ -17,7 +17,7 @@ operations an operator actually needs when something goes wrong existed:
    control-plane was live, and no test proving a copy was a self-consistent,
    standalone database.
 2. **No integrity check / recovery.** A tampered or truncated journal was
-   detected by the auditor only *at audit time* — an operator had no command to
+   detected by the auditor only _at audit time_ — an operator had no command to
    sweep every run's chain, see exactly which runs are broken, or restore from
    the last good backup. `package.json` even referenced `scripts/db-recover.ts`
    which did not exist.
@@ -42,7 +42,7 @@ rows), not a live pointer. This is the substrate: it belongs in the
 
 ### 2. Integrity sweep + restore — `scripts/db-recover.ts` (ops tooling)
 
-A standalone CLI that opens the journal file *read-only* (a separate connection;
+A standalone CLI that opens the journal file _read-only_ (a separate connection;
 does not disturb a live control-plane) and runs `verifyAllChains()` — the same
 per-run hash-chain verification the live auditor uses (ADR-0015 convention), so
 there is **one source of truth** for what "integrity" means. Flags:
@@ -71,7 +71,7 @@ terminal), rebuild the orchestrator's read model from the journal:
   (`model`, `policyVersion`, `temperature`, `userPrompt`, `budget`).
 - **Replay** the lane to derive final `status` and, for terminal runs,
   `terminalReason` / `terminalAt` (terminal = `completed` | `failed` |
-  `cancelled`; `audit.completed` is *not* terminal).
+  `cancelled`; `audit.completed` is _not_ terminal).
 - `threadId: null` — **documented limit.** `threadId` lives only in the
   in-memory `Run` aggregate and is never journaled, so a durable projection
   cannot recover it. The GUI shows it as absent rather than fabricating one.

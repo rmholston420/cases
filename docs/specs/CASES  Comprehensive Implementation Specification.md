@@ -13,24 +13,24 @@
 
 ## Document Control
 
-| Field | Value |
-|---|---|
-| System name | CASES |
-| Expanded name | Cybernetic Autonomous Software Engineering System |
-| Specification status | Implementation-ready |
-| Initial deployment | Single-user, loopback-only Linux workstation |
-| Organizational model | Viable System Model (VSM) |
-| Software architecture | Hexagonal modular monolith |
-| Delivery method | End-to-end vertical slices |
-| Initial model | `qwen3.8-27b-code` |
-| Inference endpoint | `http://127.0.0.1:8090` |
-| Existing reserved service | WebUI on port 8080 |
-| Initial capability | Browser prompt → governed streamed inference → durable replay → telemetry → independent audit |
-| Package manager | pnpm workspace |
-| Database | SQLite event journal and rebuildable projections |
-| Browser client | React |
-| Control plane | Fastify |
-| Future isolation runtime | Rootless Podman |
+| Field                     | Value                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| System name               | CASES                                                                                         |
+| Expanded name             | Cybernetic Autonomous Software Engineering System                                             |
+| Specification status      | Implementation-ready                                                                          |
+| Initial deployment        | Single-user, loopback-only Linux workstation                                                  |
+| Organizational model      | Viable System Model (VSM)                                                                     |
+| Software architecture     | Hexagonal modular monolith                                                                    |
+| Delivery method           | End-to-end vertical slices                                                                    |
+| Initial model             | `qwen3.8-27b-code`                                                                            |
+| Inference endpoint        | `http://127.0.0.1:8090`                                                                       |
+| Existing reserved service | WebUI on port 8080                                                                            |
+| Initial capability        | Browser prompt → governed streamed inference → durable replay → telemetry → independent audit |
+| Package manager           | pnpm workspace                                                                                |
+| Database                  | SQLite event journal and rebuildable projections                                              |
+| Browser client            | React                                                                                         |
+| Control plane             | Fastify                                                                                       |
+| Future isolation runtime  | Rootless Podman                                                                               |
 
 The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** define normative implementation requirements.
 
@@ -102,21 +102,21 @@ Do not encode speculative package version numbers into source files. The bootstr
 
 Ports 8080 and 8090 are permanently reserved.
 
-| Port | Owner |
-|---:|---|
-| 8080 | Existing WebUI |
+| Port | Owner                               |
+| ---: | ----------------------------------- |
+| 8080 | Existing WebUI                      |
 | 8090 | Existing llama.cpp inference server |
 
 CASES MUST NOT assume any other hard-coded port is free. The preferred candidate range begins at 8420.
 
-| Purpose | Initial candidate |
-|---|---:|
-| Unified production GUI and API | 8420 |
-| Vite development server | 8421 |
-| Integration-test control plane | 8422 |
-| Optional Prometheus-only listener | 8423 |
-| Optional OTLP gRPC receiver | 8431 |
-| Optional OTLP HTTP receiver | 8432 |
+| Purpose                           | Initial candidate |
+| --------------------------------- | ----------------: |
+| Unified production GUI and API    |              8420 |
+| Vite development server           |              8421 |
+| Integration-test control plane    |              8422 |
+| Optional Prometheus-only listener |              8423 |
+| Optional OTLP gRPC receiver       |              8431 |
+| Optional OTLP HTTP receiver       |              8432 |
 
 ### Port allocation algorithm
 
@@ -224,14 +224,14 @@ CASES control plane
 
 ### VSM responsibilities
 
-| VSM system | CASES responsibility | Slice 1 implementation |
-|---|---|---|
-| S1 Operations | Performs value-producing engineering work | Streamed model-conversation workcell |
-| S2 Coordination | Dampens conflicts and coordinates shared resources | Run lease, sequence allocation, queue, cancellation |
-| S3 Control | Manages present operations, budgets, admission, and resources | Run admission, concurrency, token/time budget |
-| S3* Audit | Independently inspects operational truth | Event continuity, hash chain, state-transition audit |
-| S4 Intelligence | Studies the environment, future options, and adaptation | Model discovery and baseline telemetry |
-| S5 Policy | Maintains identity, values, authority, and balance | Versioned constitution and policy evaluator |
+| VSM system      | CASES responsibility                                          | Slice 1 implementation                               |
+| --------------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| S1 Operations   | Performs value-producing engineering work                     | Streamed model-conversation workcell                 |
+| S2 Coordination | Dampens conflicts and coordinates shared resources            | Run lease, sequence allocation, queue, cancellation  |
+| S3 Control      | Manages present operations, budgets, admission, and resources | Run admission, concurrency, token/time budget        |
+| S3* Audit       | Independently inspects operational truth                      | Event continuity, hash chain, state-transition audit |
+| S4 Intelligence | Studies the environment, future options, and adaptation       | Model discovery and baseline telemetry               |
+| S5 Policy       | Maintains identity, values, authority, and balance            | Versioned constitution and policy evaluator          |
 
 ### Communications
 
@@ -248,14 +248,14 @@ S1 or S3* ──algedonic signal──► S5 + human
 
 Each future S1 workcell is recursively viable:
 
-| Local VSM function | Workcell responsibility |
-|---|---|
-| Local S1 | Inspect, search, edit, build, and test |
-| Local S2 | Sequence actions and prevent local conflicts |
-| Local S3 | Manage context, budget, tools, and capabilities |
-| Local S3* | Verify trace, diff, and test integrity |
-| Local S4 | Replan and evaluate alternative strategies |
-| Local S5 | Preserve task intent, acceptance criteria, and authority |
+| Local VSM function | Workcell responsibility                                  |
+| ------------------ | -------------------------------------------------------- |
+| Local S1           | Inspect, search, edit, build, and test                   |
+| Local S2           | Sequence actions and prevent local conflicts             |
+| Local S3           | Manage context, budget, tools, and capabilities          |
+| Local S3*          | Verify trace, diff, and test integrity                   |
+| Local S4           | Replan and evaluate alternative strategies               |
+| Local S5           | Preserve task intent, acceptance criteria, and authority |
 
 Recursion begins as logical modules in one process. Do not create one microservice or one LLM persona per VSM function.
 
@@ -414,40 +414,40 @@ Do not place code in `packages/` merely because reuse seems likely. Promote code
 
 ## Industry-Standard Interfaces
 
-| Boundary | Standard |
-|---|---|
-| HTTP description | OpenAPI 3.1.x |
-| HTTP errors | RFC 9457 Problem Details |
-| Validation | JSON Schema 2020-12 |
-| Browser event stream | AG-UI 1.0 semantics over SSE |
-| Model provider | Internal inference port with OpenAI-compatible adapter |
-| Future tools | MCP current stable specification |
-| Telemetry | OpenTelemetry and OTLP |
-| Trace propagation | W3C Trace Context |
-| Durable metadata | CloudEvents-compatible envelope |
-| Workcell packaging | OCI |
-| Isolation | Rootless Podman |
-| Time | RFC 3339 UTC |
-| Identifiers | UUIDv7 or equivalent sortable opaque ID |
+| Boundary             | Standard                                               |
+| -------------------- | ------------------------------------------------------ |
+| HTTP description     | OpenAPI 3.1.x                                          |
+| HTTP errors          | RFC 9457 Problem Details                               |
+| Validation           | JSON Schema 2020-12                                    |
+| Browser event stream | AG-UI 1.0 semantics over SSE                           |
+| Model provider       | Internal inference port with OpenAI-compatible adapter |
+| Future tools         | MCP current stable specification                       |
+| Telemetry            | OpenTelemetry and OTLP                                 |
+| Trace propagation    | W3C Trace Context                                      |
+| Durable metadata     | CloudEvents-compatible envelope                        |
+| Workcell packaging   | OCI                                                    |
+| Isolation            | Rootless Podman                                        |
+| Time                 | RFC 3339 UTC                                           |
+| Identifiers          | UUIDv7 or equivalent sortable opaque ID                |
 
 If an official AG-UI package is unavailable or incompatible, commit the official AG-UI schema with source URL, version, license, and checksum, then generate local transport types. Do not invent a private schema and call it AG-UI compliant.
 
 ## Domain Vocabulary
 
-| Term | Meaning |
-|---|---|
-| Run | One authorized CASES operational attempt |
-| Mandate | Immutable task intent, constraints, policy, and budgets |
-| Workcell | An S1 unit performing operational work |
-| Capability | Named authority to perform a class of action |
-| Event | Immutable observation of a domain transition |
-| Projection | Rebuildable query representation derived from events |
-| Evidence | Observable artifact supporting a claim |
-| Finding | An S3* audit result |
-| Algedonic signal | Exceptional alert bypassing normal coordination |
-| Constitution | S5-owned identity, invariants, and reserved powers |
-| Candidate | Proposed output not yet independently verified |
-| Adapter | Technology-specific implementation of a port |
+| Term             | Meaning                                                 |
+| ---------------- | ------------------------------------------------------- |
+| Run              | One authorized CASES operational attempt                |
+| Mandate          | Immutable task intent, constraints, policy, and budgets |
+| Workcell         | An S1 unit performing operational work                  |
+| Capability       | Named authority to perform a class of action            |
+| Event            | Immutable observation of a domain transition            |
+| Projection       | Rebuildable query representation derived from events    |
+| Evidence         | Observable artifact supporting a claim                  |
+| Finding          | An S3* audit result                                     |
+| Algedonic signal | Exceptional alert bypassing normal coordination         |
+| Constitution     | S5-owned identity, invariants, and reserved powers      |
+| Candidate        | Proposed output not yet independently verified          |
+| Adapter          | Technology-specific implementation of a port            |
 
 ## Initial Domain Model
 
@@ -501,10 +501,7 @@ export interface RunBudget {
 export interface InferencePort {
   discover(signal?: AbortSignal): Promise<ModelCapabilities>;
 
-  streamChat(
-    request: ChatRequest,
-    signal: AbortSignal
-  ): AsyncIterable<InferenceEvent>;
+  streamChat(request: ChatRequest, signal: AbortSignal): AsyncIterable<InferenceEvent>;
 }
 
 export interface ChatRequest {
@@ -557,15 +554,9 @@ export interface AlgedonicPort {
 export interface EventJournalPort {
   append(event: DomainEvent): Promise<void>;
 
-  appendExpected(
-    event: DomainEvent,
-    expectedPreviousSequence: number
-  ): Promise<void>;
+  appendExpected(event: DomainEvent, expectedPreviousSequence: number): Promise<void>;
 
-  read(
-    runId: RunId,
-    afterSequence?: number
-  ): AsyncIterable<DomainEvent>;
+  read(runId: RunId, afterSequence?: number): AsyncIterable<DomainEvent>;
 }
 
 export interface RunProjectionPort {
@@ -1323,11 +1314,11 @@ Slice 1 audits verify:
 14. S3* uses a separate application service from the S1 executor.
 15. S3* does not mutate operational history.
 
-| Severity | Meaning |
-|---|---|
-| Info | Observation only |
-| Warning | Non-fatal inconsistency |
-| Error | Run evidence is invalid |
+| Severity | Meaning                                           |
+| -------- | ------------------------------------------------- |
+| Info     | Observation only                                  |
+| Warning  | Non-fatal inconsistency                           |
+| Error    | Run evidence is invalid                           |
 | Critical | System viability or audit integrity is threatened |
 
 Critical findings raise an algedonic event and degrade readiness.
@@ -1563,21 +1554,21 @@ pnpm check
 
 ## GUI Evolution by Slice
 
-| Slice | Operational capability | GUI addition |
-|---:|---|---|
-| 0 | Walking skeleton | System, policy, model, storage, and port status |
-| 1 | Streamed conversation | Conversation, run history, evidence, replay, cancellation |
-| 2 | Register repository read-only | Repository registry and metadata |
-| 3 | Search and context assembly | File tree, search results, context provenance |
-| 4 | Read-only command execution | Command authorization and terminal observations |
-| 5 | Candidate patch generation | Diff viewer and patch provenance |
-| 6 | Independent build/test verification | Test evidence and verifier findings |
-| 7 | Autonomous inspect-edit-test loop | Run graph, budgets, checkpoints, intervention |
-| 8 | Replay and recovery | Timeline, replay, checkpoint, and resume controls |
-| 9 | Evaluation laboratory | Benchmarks, regressions, experiment comparison |
-| 10 | Parallel candidate workcells | Candidate comparison and selection |
-| 11 | Episodic and procedural memory | Memory provenance, confidence, invalidation |
-| 12 | Empirical model routing | Routing decision and quality/cost evidence |
+| Slice | Operational capability              | GUI addition                                              |
+| ----: | ----------------------------------- | --------------------------------------------------------- |
+|     0 | Walking skeleton                    | System, policy, model, storage, and port status           |
+|     1 | Streamed conversation               | Conversation, run history, evidence, replay, cancellation |
+|     2 | Register repository read-only       | Repository registry and metadata                          |
+|     3 | Search and context assembly         | File tree, search results, context provenance             |
+|     4 | Read-only command execution         | Command authorization and terminal observations           |
+|     5 | Candidate patch generation          | Diff viewer and patch provenance                          |
+|     6 | Independent build/test verification | Test evidence and verifier findings                       |
+|     7 | Autonomous inspect-edit-test loop   | Run graph, budgets, checkpoints, intervention             |
+|     8 | Replay and recovery                 | Timeline, replay, checkpoint, and resume controls         |
+|     9 | Evaluation laboratory               | Benchmarks, regressions, experiment comparison            |
+|    10 | Parallel candidate workcells        | Candidate comparison and selection                        |
+|    11 | Episodic and procedural memory      | Memory provenance, confidence, invalidation               |
+|    12 | Empirical model routing             | Routing decision and quality/cost evidence                |
 
 No slice is complete without its browser workflow.
 
@@ -2109,4 +2100,3 @@ The implementation ends after a fully governed, persistent, observable, independ
 ## References
 
 1. [agent-system-discovery.txt](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/57152701/ff7448de-6b1f-419d-ad75-8004f4cfad53/agent-system-discovery.txt?AWSAccessKeyId=ASIA2F3EMEYEQQADT2ZZ&Signature=qDERDy8tkZGWlcSSLuommy3WGxo%3D&x-amz-security-token=IQoJb3JpZ2luX2VjEKX%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLWVhc3QtMSJGMEQCIAsTECUP6wCtLCrQKL9izM1wMfHNRCx6%2BLH8NWm0je5fAiAPmvSmoHgZlrsAKUCPretYgbujUDDeG8X85kxw%2B1Q%2BECrzBAhtEAEaDDY5OTc1MzMwOTcwNSIMw8wdq4v3bBwpDkcVKtAEYB56214EQrG4ihhY%2BRDiTlcsMp4uR25xYhz8V64g6L59x7tlgD3e5AOBYOUjx3aXfUci%2FHBkVjvk6ki8B0I7HpqsrxCz%2B%2BkXo530ryXYq1Rak8mxpOMdqzqAJBXkug5kEo19vy267CrfIPc02evC7raNu267KhwCgt9l2%2FY2VDZI3Pst4XG82ZiFbjQRyuB3uLL%2FI0ZnbcgIH8DiTIBB5z%2F6NbSVwETP2m3kf2MTLCiX0GY9tOQpPWKqDg1LMiFxr3xodobVw8r%2BOI8tTSzBDL%2BAI7Z9VAAh9VUP4kIH3jv280IfY0mNYEKiDNyf1WW2OPtMIl9aEtaxF97b9A0TA2VsM9u2Dx0lnaOeVCtYhihJ7toAjXbgPtrpnI619Q8l4%2FelGoHy5%2FN8jZ%2BIGWxsKc0d2D9EZkDoCRQVbhtxm2uXQDI3IH%2FDwXUw9BGFbXxf60L6Mqk4ZAa6Px79%2Fka5e8jLwLk51LqyuwzWAJaOjQMcfhjinB%2FaPbJbOcsNMwZAzqTCzvDuIsSgFauG9fqOJQCl2lb1SxU1ohGsXvLOF5XDGA57TGclSftQdGCX2F0lJsZBkty16yF4Yc6RfRC3EOBPJptlLO6BBi0AoWKwTcRnJtB6uPgrckHFPPjYpgBC2przp8QddKhpN5bWYdqfaBf2Ghda6FozEhcm8l7cVQifdSNEm0d79cIDqOA4EeRJEPpPKineHCHCPRUa6GDoc3IJA3EC4xeXN%2BLpjJFh5KBeaEo0qQJVYVbCrfca%2Bszy4LjXCxCmVVMng5X8ouR7uDC75fXVBjqZAURq9Zh%2BhGv65kCWSvp6L%2F%2BzVOQhHqJggqQJhBRgSax96gaH93PPnAAYxaoze7uOGgAYyBfQT%2BTqcVcUwjfFU6lO7u7%2FXG1Yc2WwmDYZQ9JEASR7j8jL1sXjsfFVG1fan6xl%2BILMZAi9AItBe2FwVYxKfM3z8LRIGjGggVlALZR8FQFF6QwHHK1JYZx45tuybW%2FWu2Nf5%2B8kag%3D%3D&Expires=1790804110)
-

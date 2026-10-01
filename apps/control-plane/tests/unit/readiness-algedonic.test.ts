@@ -4,9 +4,7 @@ import {
   ReadinessRegistry,
   type ReadinessProbe
 } from "../../src/slices/foundation/adapters/readiness-registry.js";
-import {
-  JournalAlgedonicRaiser
-} from "../../src/slices/foundation/adapters/journal-algedonic-raiser.js";
+import { JournalAlgedonicRaiser } from "../../src/slices/foundation/adapters/journal-algedonic-raiser.js";
 import {
   deriveReadinessState,
   FixedClock,
@@ -140,7 +138,11 @@ describe("G1c-2 journal algedonic raiser", () => {
   it("a journal failure on a critical signal degrades as fallback AND re-throws", async () => {
     const registry = new ReadinessRegistry(healthyProbes());
     const raiser = new JournalAlgedonicRaiser({
-      journal: { append: async () => { throw new Error("disk full"); } },
+      journal: {
+        append: async () => {
+          throw new Error("disk full");
+        }
+      },
       readiness: registry,
       clock: new FixedClock(),
       ids: counterIds(),

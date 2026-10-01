@@ -10,13 +10,8 @@ import {
   ReadinessRegistry,
   type ReadinessProbe
 } from "../../src/slices/foundation/adapters/readiness-registry.js";
-import {
-  JournalAlgedonicRaiser
-} from "../../src/slices/foundation/adapters/journal-algedonic-raiser.js";
-import {
-  READINESS_COMPONENTS,
-  deriveReadinessState
-} from "../../src/slices/foundation/index.js";
+import { JournalAlgedonicRaiser } from "../../src/slices/foundation/adapters/journal-algedonic-raiser.js";
+import { READINESS_COMPONENTS, deriveReadinessState } from "../../src/slices/foundation/index.js";
 
 const RUN_ID = "11111111-1111-7111-8111-111111111111";
 const POLICY = "cases.dev/v1@1.0.0";
@@ -56,22 +51,18 @@ const BUDGET = {
 async function cleanCompletedRun(): Promise<InMemoryJournal> {
   counter = 0;
   const journal = new InMemoryJournal();
-  await append(
-    journal,
-    "cases.run.requested.v1",
-    {
-      mandate: {
-        userPrompt: "Say pong.",
-        model: "qwen3.8-27b-code",
-        budget: BUDGET,
-        policyVersion: POLICY,
-        requestedCapabilities: ["model.chat"],
-        temperature: 0.2,
-        constitutionVersion: "1.0.0",
-        constitutionDigest: DIGEST
-      }
+  await append(journal, "cases.run.requested.v1", {
+    mandate: {
+      userPrompt: "Say pong.",
+      model: "qwen3.8-27b-code",
+      budget: BUDGET,
+      policyVersion: POLICY,
+      requestedCapabilities: ["model.chat"],
+      temperature: 0.2,
+      constitutionVersion: "1.0.0",
+      constitutionDigest: DIGEST
     }
-  );
+  });
   await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
   await append(journal, "cases.run.started.v1", { leaseId: "lease-1", model: "qwen3.8-27b-code" });
   await append(journal, "cases.message.started.v1", { messageId: "msg-1", role: "assistant" });
@@ -88,22 +79,18 @@ async function cleanCompletedRun(): Promise<InMemoryJournal> {
 async function reasoningLeakRun(): Promise<InMemoryJournal> {
   counter = 0;
   const journal = new InMemoryJournal();
-  await append(
-    journal,
-    "cases.run.requested.v1",
-    {
-      mandate: {
-        userPrompt: "Say pong.",
-        model: "qwen3.8-27b-code",
-        budget: BUDGET,
-        policyVersion: POLICY,
-        requestedCapabilities: ["model.chat"],
-        temperature: 0.2,
-        constitutionVersion: "1.0.0",
-        constitutionDigest: DIGEST
-      }
+  await append(journal, "cases.run.requested.v1", {
+    mandate: {
+      userPrompt: "Say pong.",
+      model: "qwen3.8-27b-code",
+      budget: BUDGET,
+      policyVersion: POLICY,
+      requestedCapabilities: ["model.chat"],
+      temperature: 0.2,
+      constitutionVersion: "1.0.0",
+      constitutionDigest: DIGEST
     }
-  );
+  });
   await append(journal, "cases.run.admitted.v1", { admissionDecision: { status: "admitted" } });
   await append(journal, "cases.run.started.v1", { leaseId: "lease-1", model: "qwen3.8-27b-code" });
   await append(journal, "cases.message.started.v1", { messageId: "msg-1", role: "assistant" });
@@ -250,9 +237,7 @@ describe("G1c-3 audit completion", () => {
     });
     let first = true;
     const flakyJournal = {
-      append: (
-        input: Parameters<InMemoryJournal["append"]>[0]
-      ): Promise<StoredEvent<never>> => {
+      append: (input: Parameters<InMemoryJournal["append"]>[0]): Promise<StoredEvent<never>> => {
         // the operational journaling succeeded; the AUDIT lane write fails once
         if (input.type === "cases.audit.finding-raised.v1" && first) {
           first = false;
@@ -270,7 +255,7 @@ describe("G1c-3 audit completion", () => {
       algedonic: raiser,
       clock: new FixedClock(),
       ids: { newId: () => `audit-${++counter}` },
-        policyVersion: () => POLICY
+      policyVersion: () => POLICY
     });
     await expect(service.auditTerminal(RUN_ID, PROJECTION)).rejects.toThrow("disk full");
     // the fallback signal degraded readiness and was journaled on the run lane

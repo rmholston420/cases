@@ -59,7 +59,9 @@ export class ReadinessRegistry implements ReadinessPort {
   }
 
   async components(): Promise<readonly ComponentHealth[]> {
-    const results = await Promise.all(this.probes.map(async (p) => ({ name: p.name, result: await p.probe() })));
+    const results = await Promise.all(
+      this.probes.map(async (p) => ({ name: p.name, result: await p.probe() }))
+    );
     const byName = new Map(results.map((r) => [r.name, r.result]));
     return READINESS_COMPONENTS.map((component) => {
       const probe = byName.get(component);

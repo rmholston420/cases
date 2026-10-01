@@ -52,7 +52,9 @@ export class JournalAlgedonicRaiser {
   async raise(signal: AlgedonicSignal): Promise<void> {
     const runId = signal.runId;
     if (runId === undefined) {
-      throw new Error("JournalAlgedonicRaiser: algedonic signal has no runId (cannot be journaled)");
+      throw new Error(
+        "JournalAlgedonicRaiser: algedonic signal has no runId (cannot be journaled)"
+      );
     }
     const input: DomainEventInput = {
       id: this.deps.ids.newId("event"),

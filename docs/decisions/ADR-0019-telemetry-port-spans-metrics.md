@@ -18,7 +18,7 @@ application code importing `@opentelemetry/*` directly, which the depcruise
 not import `@cases/observability` or any FRAMEWORK package — `import type`
 included).
 
-G4c is staged: **G4c1** = the telemetry *foundation* (the port's span + metric
+G4c is staged: **G4c1** = the telemetry _foundation_ (the port's span + metric
 surface + adapter implementation + live wire test, with **no** orchestrator
 changes yet). G4c2 (orchestrator call-sites) and G4c3 (inference / journal /
 HTTP / SSE / audit) consume this foundation. This ADR records G4c1.
@@ -27,10 +27,10 @@ Two non-obvious facts shaped the design (both verified empirically before
 writing code):
 
 1. **`startActiveSpan` with an async callback ends the span when the promise is
-   *created*, not when it resolves** — so an async span reports ~0 ms duration
+   _created_, not when it resolves** — so an async span reports ~0 ms duration
    and does not parent anything across `await`. The port's span API had to use
    `context.with` + explicit `span.end()`.
-2. **`NodeSDK.shutdown()` disposes its providers but leaves the *global*
+2. **`NodeSDK.shutdown()` disposes its providers but leaves the _global_
    registry populated with the disposed provider.** A second `start()` in the
    same process therefore kept a dead provider and silently dropped every span
    and metric (probe: first SDK start exported 722 bytes to the collector,
@@ -53,7 +53,7 @@ writing code):
    instruments that never throw, and `runInSpan` runs the callback and
    propagates its result or rejection) — the disabled-mode contract.
 
-3. **Adapter backed by the OTel *global* API** (`api.trace.getTracer` /
+3. **Adapter backed by the OTel _global_ API** (`api.trace.getTracer` /
    `api.metrics.getMeter`, the singletons `NodeSDK.start()` registers).
    Reading through the globals keeps the adapter thin and makes the disabled
    path free: with no SDK started, the globals return no-op proxies, so every
@@ -117,14 +117,14 @@ writing code):
   `api.trace.disable()` was added to `shutdown()`.
 - **Adapter integration test** (`tests/integration/otel-observability.test.ts`,
   3 new cases over a real local OTLP HTTP sink):
-  - *parent + nested async spans through the port's `runInSpan`* — decodes the
+  - _parent + nested async spans through the port's `runInSpan`_ — decodes the
     `/v1/traces` JSON and asserts the child's `parentSpanId` equals the parent's
     `spanId`, both share one 32-hex `traceId`, and both sets of attributes are
     present (proves correct parenting + full async duration).
-  - *counter + gauge + histogram through the port's meter* — decodes the
+  - _counter + gauge + histogram through the port's meter_ — decodes the
     `/v1/metrics` JSON and asserts all three `cases_*` names made the wire with
     their attribute keys/values (a real measurement, not an echo).
-  - *port telemetry inert when the SDK is disabled* — `runInSpan` resolves,
+  - _port telemetry inert when the SDK is disabled_ — `runInSpan` resolves,
     meter calls are no-ops (no throw), and a throwing body still rejects.
 - **Gate:** full suite green (183 tests / 25 files, +3), eslint 0, depcruise 0
   violations (63 modules), `pnpm typecheck` clean (all packages + web +

@@ -25,7 +25,7 @@ export const EVENT_TYPES = [
   "cases.run.failed.v1",
   "cases.audit.completed.v1",
   "cases.audit.finding-raised.v1",
-  "cases.algedonic.signal-raised.v1",
+  "cases.algedonic.signal-raised.v1"
 ] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -37,8 +37,7 @@ export const EVENT_DATASCHEMAS: Record<EventType, string> = {
   "cases.run.started.v1": "https://cases.dev/schemas/event-payloads.schema.json#runStarted",
   "cases.inference.connected.v1":
     "https://cases.dev/schemas/event-payloads.schema.json#inferenceConnected",
-  "cases.message.started.v1":
-    "https://cases.dev/schemas/event-payloads.schema.json#messageStarted",
+  "cases.message.started.v1": "https://cases.dev/schemas/event-payloads.schema.json#messageStarted",
   "cases.message.content-appended.v1":
     "https://cases.dev/schemas/event-payloads.schema.json#messageContentAppended",
   "cases.message.completed.v1":
@@ -52,12 +51,11 @@ export const EVENT_DATASCHEMAS: Record<EventType, string> = {
   "cases.run.cancelled.v1": "https://cases.dev/schemas/event-payloads.schema.json#runCancelled",
   "cases.run.completed.v1": "https://cases.dev/schemas/event-payloads.schema.json#runCompleted",
   "cases.run.failed.v1": "https://cases.dev/schemas/event-payloads.schema.json#runFailed",
-  "cases.audit.completed.v1":
-    "https://cases.dev/schemas/event-payloads.schema.json#auditCompleted",
+  "cases.audit.completed.v1": "https://cases.dev/schemas/event-payloads.schema.json#auditCompleted",
   "cases.audit.finding-raised.v1":
     "https://cases.dev/schemas/event-payloads.schema.json#findingRaised",
   "cases.algedonic.signal-raised.v1":
-    "https://cases.dev/schemas/event-payloads.schema.json#algedonicSignalRaised",
+    "https://cases.dev/schemas/event-payloads.schema.json#algedonicSignalRaised"
 };
 
 /** Terminal run reasons (spec §Run state machine). */
@@ -70,7 +68,7 @@ export const RUN_STATUSES = [
   "running",
   "completed",
   "cancelled",
-  "failed",
+  "failed"
 ] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
@@ -82,7 +80,7 @@ export const ALGEDONIC_TRIGGERS = [
   "cancellation_failure",
   "unexpected_external_network_attempt",
   "verifier_worker_disagreement",
-  "sandbox_integrity_failure",
+  "sandbox_integrity_failure"
 ] as const;
 export type AlgedonicTrigger = (typeof ALGEDONIC_TRIGGERS)[number];
 

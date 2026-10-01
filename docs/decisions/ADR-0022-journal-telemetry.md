@@ -28,11 +28,11 @@ Two constraints shape the design:
 1. **No framework deps in the shared package.** `@cases/event-journal` is a
    dependency-free contract (no `@opentelemetry/*`, no `@cases/observability`).
    Adding the SDK there would break the hexagonal boundary (the port package
-   would depend on a framework) and would force *every* consumer of the package
+   would depend on a framework) and would force _every_ consumer of the package
    to carry OTel. So the instrumentation lives **outside** the package.
 2. **Depcruise `core-no-framework`.** A slice's `domain | application | ports`
    may not import `@cases/observability` or any FRAMEWORK package. The adapters
-   layer (`adapters/`) is *not* in that `from` clause, so an adapter may take
+   layer (`adapters/`) is _not_ in that `from` clause, so an adapter may take
    the canonical `Telemetry` type directly — no slice-local mirror is needed
    here (unlike the run orchestrator, which sits in the application layer).
 
@@ -63,11 +63,11 @@ The probe gets `rawJournal` explicitly.
 
 ### Span + metric contract (exact spec names)
 
-| Signal | Kind | Name |
-| --- | --- | --- |
-| append span | span | `cases.journal.append` |
-| append duration | histogram | `cases_journal_append_duration_seconds` (`unit: "s"`) |
-| append failures | counter | `cases_journal_append_failures_total` (`unit: "error"`) |
+| Signal          | Kind      | Name                                                    |
+| --------------- | --------- | ------------------------------------------------------- |
+| append span     | span      | `cases.journal.append`                                  |
+| append duration | histogram | `cases_journal_append_duration_seconds` (`unit: "s"`)   |
+| append failures | counter   | `cases_journal_append_failures_total` (`unit: "error"`) |
 
 Span attributes (allow-listed scalars only — no envelope `data`, no payload):
 `cases.run.id`, `cases.event.type` (the `EventTypeId`), and

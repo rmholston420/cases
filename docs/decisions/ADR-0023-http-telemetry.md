@@ -18,14 +18,14 @@ Two design pressures:
 
 1. **Route template, not raw path.** Emitting `http.route` from the raw URL
    would be unbounded cardinality (every `:runId` is a distinct route). The
-   spec wants the *template*. Fastify 5.12 exposes the matched template at
+   spec wants the _template_. Fastify 5.12 exposes the matched template at
    `request.routeOptions.url` (e.g. `/api/v1/runs/:runId`), which is `undefined`
    for unmatched routes (the notFoundHandler path).
 2. **SSE `hijack()` bypasses `onResponse`.** The SSE stream routes call
    `reply.hijack()`, which detaches the reply from Fastify's response
    lifecycle — so an `onResponse` hook never runs for them, and a span opened
    per-request would leak (never closed) on every stream. The close point must
-   work for *both* normal replies and hijacked ones.
+   work for _both_ normal replies and hijacked ones.
 
 ## Decision
 
@@ -35,12 +35,12 @@ is supplied — the unit-test and shell-only paths):
 
 ```ts
 app.addHook("onRequest", async (request, reply) => {
-  const route = request.routeOptions?.url;      // template | undefined
+  const route = request.routeOptions?.url; // template | undefined
   const runId = (request.params as Record<string, string> | undefined)?.["runId"];
   const span = telemetry.tracer().startSpan("cases.http.request", {
     "http.method": request.method,
     ...(route ? { "http.route": route } : {}),
-    ...(runId ? { "cases.run.id": runId } : {}),
+    ...(runId ? { "cases.run.id": runId } : {})
   });
   reply.raw.on("close", () => {
     span.setAttributes({ "http.response.status_code": reply.statusCode });
@@ -61,7 +61,7 @@ listener per request — the `close` closure captures the span directly, so no
 
 ### Why the hook is `async` (the load-bearing detail)
 
-**A *synchronous* `onRequest` (or `onSend`) hook hangs every real-socket
+**A _synchronous_ `onRequest` (or `onSend`) hook hangs every real-socket
 request in this project.** This was reproduced outside vitest, outside the OTel
 SDK, with a trivial `() => {}` hook: no-hook → 200 in ~18ms; sync `onRequest`
 → hang; **async** `onRequest` → 200 in ~2ms; sync `onSend` → hang; sync
@@ -75,16 +75,16 @@ live-wire test hung.
 
 ### Span attributes (exact spec names)
 
-| Attribute | Source | Always? |
-| --- | --- | --- |
-| span name | literal | `cases.http.request` |
-| `http.method` | `request.method` | yes |
-| `http.route` | `request.routeOptions.url` | only when a route matched |
-| `cases.run.id` | `request.params["runId"]` | only when present |
-| `http.response.status_code` | `reply.statusCode` | on close |
+| Attribute                   | Source                     | Always?                   |
+| --------------------------- | -------------------------- | ------------------------- |
+| span name                   | literal                    | `cases.http.request`      |
+| `http.method`               | `request.method`           | yes                       |
+| `http.route`                | `request.routeOptions.url` | only when a route matched |
+| `cases.run.id`              | `request.params["runId"]`  | only when present         |
+| `http.response.status_code` | `reply.statusCode`         | on close                  |
 
 `http.route` is deliberately omitted for unmatched routes (bounded
-cardinality); the 404 is still spanned. A *handler* 404 (URL matches the
+cardinality); the 404 is still spanned. A _handler_ 404 (URL matches the
 route but the handler throws `RunNotFoundError`) does carry the template,
 because the route matched.
 
@@ -126,7 +126,7 @@ Registered **before** the rate-limit plugin so a `429` response also gets a
 - **`onResponse` hook for the close point.** Rejected: SSE `hijack()` bypasses
   it → leaked spans on every stream.
 - **`reply.raw.on("finish")`.** Rejected: `finish` fires when the response is
-  *sent*, which for a hijacked SSE stream can be ambiguous (the socket is
+  _sent_, which for a hijacked SSE stream can be ambiguous (the socket is
   held open); `close` is the terminal event for both paths.
 - **Instrument each route.** Rejected: scatters across the run/SSE routes; the
   spec asks for one HTTP signal.

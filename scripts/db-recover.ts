@@ -53,8 +53,8 @@ function main(args: string[]): void {
 
   const dbPath = resolve(
     argValue(args, "--db") ??
-      (process.env["CASES_DB_PATH"] ??
-        `${process.cwd()}/var/data/cases-journal.sqlite`)
+      process.env["CASES_DB_PATH"] ??
+      `${process.cwd()}/var/data/cases-journal.sqlite`
   );
 
   function die(message: string, code: number): never {
@@ -124,8 +124,7 @@ function main(args: string[]): void {
 
 // Run the CLI only when executed directly (not when imported by tests).
 const isDirectRun =
-  process.argv[1] !== undefined &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectRun) {
   main(process.argv.slice(2));

@@ -65,13 +65,10 @@ const TERMINAL_EVENT_TYPES = [
 export class RunAuditor {
   constructor(private readonly deps: RunAuditorDeps) {}
 
-  async inspectRun(
-    runId: string,
-    projection?: AuditProjection
-  ): Promise<AuditReport> {
-    const events = (await this.deps.journal.read(runId, 0)).slice().sort(
-      (a, b) => a.sequence - b.sequence
-    );
+  async inspectRun(runId: string, projection?: AuditProjection): Promise<AuditReport> {
+    const events = (await this.deps.journal.read(runId, 0))
+      .slice()
+      .sort((a, b) => a.sequence - b.sequence);
     const findings = [...this.runChecks(events, runId, projection)];
 
     // Checks 5 and 6 (contiguity + hash chain) are integrity threats when
@@ -106,32 +103,57 @@ export class RunAuditor {
     //    journals no requested event (S5 denial precedes run creation).
     if (rejected.length > 0) {
       if (requested.length !== 0) {
-        out.push(this.finding("requested-count", "error",
-          `rejected run has ${requested.length} requested events`));
+        out.push(
+          this.finding(
+            "requested-count",
+            "error",
+            `rejected run has ${requested.length} requested events`
+          )
+        );
       }
     } else if (requested.length !== 1) {
-      out.push(this.finding("requested-count", "error",
-        `run has ${requested.length} requested events (expected 1)`));
+      out.push(
+        this.finding(
+          "requested-count",
+          "error",
+          `run has ${requested.length} requested events (expected 1)`
+        )
+      );
     }
 
     // 2. An admitted run has exactly one admitted event.
     if (admitted.length > 0 || started.length > 0 || projectionWasAdmitted(projection)) {
       if (admitted.length !== 1) {
-        out.push(this.finding("admitted-count", "error",
-          `admitted run has ${admitted.length} admitted events (expected 1)`));
+        out.push(
+          this.finding(
+            "admitted-count",
+            "error",
+            `admitted run has ${admitted.length} admitted events (expected 1)`
+          )
+        );
       }
     }
 
     // 3. A rejected run never starts.
     if (rejected.length > 0 && (started.length > 0 || terminals.length > 0)) {
-      out.push(this.finding("rejected-run-started", "critical",
-        "rejected run has start or terminal events"));
+      out.push(
+        this.finding(
+          "rejected-run-started",
+          "critical",
+          "rejected run has start or terminal events"
+        )
+      );
     }
 
     // 4. A started run has exactly one terminal event.
     if (started.length > 0 && terminals.length !== 1) {
-      out.push(this.finding("terminal-count", "error",
-        `started run has ${terminals.length} terminal events (expected 1)`));
+      out.push(
+        this.finding(
+          "terminal-count",
+          "error",
+          `started run has ${terminals.length} terminal events (expected 1)`
+        )
+      );
     }
 
     // 5. Event sequences are contiguous (1..N, no gaps, no duplicates).
@@ -152,8 +174,13 @@ export class RunAuditor {
       const reqSeq = type("cases.run.cancellation-requested.v1")[0]?.sequence;
       const termSeq = cancelled[0]?.sequence ?? Infinity;
       if (reqSeq === undefined || reqSeq > termSeq) {
-        out.push(this.finding("cancellation-order", "error",
-          "run.cancelled without a preceding cancellation-requested"));
+        out.push(
+          this.finding(
+            "cancellation-order",
+            "error",
+            "run.cancelled without a preceding cancellation-requested"
+          )
+        );
       }
     }
 
@@ -164,8 +191,13 @@ export class RunAuditor {
     //     always discard): no event data may carry a reasoning field.
     for (const e of events) {
       if (hasReasoningPayload(e.data)) {
-        out.push(this.finding("reasoning-persisted", "critical",
-          `event ${e.sequence} (${e.type}) carries a reasoning payload`));
+        out.push(
+          this.finding(
+            "reasoning-persisted",
+            "critical",
+            `event ${e.sequence} (${e.type}) carries a reasoning payload`
+          )
+        );
       }
     }
 
@@ -176,8 +208,13 @@ export class RunAuditor {
     // 13. Every event has the run's correlation ID.
     for (const e of events) {
       if (e.correlationId !== runId || e.correlationId.length === 0) {
-        out.push(this.finding("missing-correlation", "error",
-          `event ${e.sequence} has correlationId "${e.correlationId}" (expected ${runId})`));
+        out.push(
+          this.finding(
+            "missing-correlation",
+            "error",
+            `event ${e.sequence} has correlationId "${e.correlationId}" (expected ${runId})`
+          )
+        );
         break; // one finding is enough — report the first offender.
       }
     }
@@ -191,8 +228,11 @@ export class RunAuditor {
       const actual = events[i]?.sequence;
       if (actual !== expected) {
         return [
-          this.finding("sequence-gap", "critical",
-            `sequence discontinuity at position ${i + 1}: expected ${expected}, got ${actual}`)
+          this.finding(
+            "sequence-gap",
+            "critical",
+            `sequence discontinuity at position ${i + 1}: expected ${expected}, got ${actual}`
+          )
         ];
       }
     }
@@ -204,8 +244,11 @@ export class RunAuditor {
     for (const e of events) {
       if (e.previousHash !== previous) {
         return [
-          this.finding("hash-chain-break", "critical",
-            `event ${e.sequence}: previousHash does not match prior event hash`)
+          this.finding(
+            "hash-chain-break",
+            "critical",
+            `event ${e.sequence}: previousHash does not match prior event hash`
+          )
         ];
       }
       const { previousHash: _p, eventHash: _h, ...envelope } = e;
@@ -233,8 +276,11 @@ export class RunAuditor {
     if (want === undefined) return [];
     if (projection.status !== want.status || projection.terminalReason !== want.reason) {
       return [
-        this.finding("projection-mismatch", "error",
-          `projection ${projection.status}/${projection.terminalReason} disagrees with terminal event ${terminal.type}`)
+        this.finding(
+          "projection-mismatch",
+          "error",
+          `projection ${projection.status}/${projection.terminalReason} disagrees with terminal event ${terminal.type}`
+        )
       ];
     }
     return [];
@@ -251,8 +297,11 @@ export class RunAuditor {
       const messageId = (e.data as { messageId?: string }).messageId;
       if (messageId === undefined || !startedIds.has(messageId)) {
         out.push(
-          this.finding("message-pairing", "error",
-            `message.completed at ${e.sequence} has no matching message.started`)
+          this.finding(
+            "message-pairing",
+            "error",
+            `message.completed at ${e.sequence} has no matching message.started`
+          )
         );
       }
     }
@@ -260,9 +309,11 @@ export class RunAuditor {
   }
 
   private checkBudget(events: readonly StoredEvent[]): AuditFinding[] {
-    const mandate = (events.find((e) => e.type === "cases.run.requested.v1")
-      ?.data as { mandate?: { budget?: { maxOutputTokens?: number } } })
-      ?.mandate;
+    const mandate = (
+      events.find((e) => e.type === "cases.run.requested.v1")?.data as {
+        mandate?: { budget?: { maxOutputTokens?: number } };
+      }
+    )?.mandate;
     const maxOutputTokens = mandate?.budget?.maxOutputTokens;
     if (maxOutputTokens === undefined) {
       return []; // no mandate recorded → check 1 already flags it
@@ -274,38 +325,46 @@ export class RunAuditor {
     }
     if (outputTokens > maxOutputTokens) {
       return [
-        this.finding("usage-over-budget", "error",
-          `recorded output tokens ${outputTokens} exceed admitted budget ${maxOutputTokens}`)
+        this.finding(
+          "usage-over-budget",
+          "error",
+          `recorded output tokens ${outputTokens} exceed admitted budget ${maxOutputTokens}`
+        )
       ];
     }
     return [];
   }
 
-  private checkPolicyVersion(
-    events: readonly StoredEvent[],
-    _runId: string
-  ): AuditFinding[] {
+  private checkPolicyVersion(events: readonly StoredEvent[], _runId: string): AuditFinding[] {
     if (events.length === 0) return [];
     const first = events[0];
     const version = first?.policyVersion;
     for (const e of events) {
       if (e.policyVersion !== version || e.policyVersion.length === 0) {
         return [
-          this.finding("policy-version-mismatch", "error",
-            `event ${e.sequence} has policyVersion "${e.policyVersion}" (expected "${version}")`)
+          this.finding(
+            "policy-version-mismatch",
+            "error",
+            `event ${e.sequence} has policyVersion "${e.policyVersion}" (expected "${version}")`
+          )
         ];
       }
     }
     // The requested mandate must embed the constitution digest.
     const requested = events.find((e) => e.type === "cases.run.requested.v1");
     if (requested !== undefined) {
-      const mandate = (requested.data as {
-        mandate?: { constitutionDigest?: string };
-      }).mandate;
+      const mandate = (
+        requested.data as {
+          mandate?: { constitutionDigest?: string };
+        }
+      ).mandate;
       if (mandate?.constitutionDigest === undefined) {
         return [
-          this.finding("policy-version-mismatch", "error",
-            "requested mandate does not embed the constitution digest")
+          this.finding(
+            "policy-version-mismatch",
+            "error",
+            "requested mandate does not embed the constitution digest"
+          )
         ];
       }
     }
@@ -325,9 +384,7 @@ export class RunAuditor {
 
 function projectionWasAdmitted(projection: AuditProjection | undefined): boolean {
   if (projection === undefined) return false;
-  return ["admitted", "running", "completed", "cancelled", "failed"].includes(
-    projection.status
-  );
+  return ["admitted", "running", "completed", "cancelled", "failed"].includes(projection.status);
 }
 
 /**
@@ -344,6 +401,7 @@ function hasReasoningPayload(value: unknown): boolean {
   }
   return Object.keys(value).some(
     (key) =>
-      key.toLowerCase().includes("reasoning") || hasReasoningPayload((value as Record<string, unknown>)[key])
+      key.toLowerCase().includes("reasoning") ||
+      hasReasoningPayload((value as Record<string, unknown>)[key])
   );
 }

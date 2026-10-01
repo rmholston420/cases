@@ -9,7 +9,7 @@ wiring)
 ## Context
 
 DoD audit gap **G4** flagged that the spec's telemetry obligation was only
-*partially* built: `packages/observability` defines the `ObservabilityPort`
+_partially_ built: `packages/observability` defines the `ObservabilityPort`
 interface and a `NoopObservability`, and its doc comment explicitly promises
 that "the concrete OTel SDK wiring (OTLP exporters, resources, semconv) lives in
 the control plane's platform/telemetry adapter." But that adapter did not
@@ -25,10 +25,10 @@ contract:
 - Traces and metrics export over OTLP-HTTP to a configured collector.
 - Every log record is one JSON line with the fixed shape
   `{ timestamp, level, service, version, message, runId?, correlationId?,
-  traceId?, spanId?, component }`.
+traceId?, spanId?, component }`.
 - Graceful shutdown closes HTTP, journal, **and telemetry** — a telemetry flush
   must not fail the process or the run drain.
-- The application depends on the *port*, never on `@opentelemetry/*` directly.
+- The application depends on the _port_, never on `@opentelemetry/*` directly.
 
 This ADR records the decision for **G4a** (the adapter) and **G4b** (wiring the
 port into the composition root + start). G4c — instrumenting the spec's 11 named
@@ -68,12 +68,12 @@ spans and ~19 `cases_*` metrics across the run lifecycle — is a follow-up.
    OTel span when one is in scope (and never spoofed by a caller). The §S3*
    logging rules (never log API tokens, auth headers, full prompts/responses,
    raw private reasoning, env dumps, or secret-bearing command lines) are the
-   *caller's* responsibility, enforced at the call site.
+   _caller's_ responsibility, enforced at the call site.
 
 5. **Disabled mode is a no-op exporter, still a real logger.** When
    `otelEnabled=false` or `otlpEndpoint` is empty, `start()` skips the exporters
    entirely but the structured logger still works — so the app always logs in the
-   spec shape regardless of telemetry config. The composition root uses the *same*
+   spec shape regardless of telemetry config. The composition root uses the _same_
    adapter in both modes (no branching on a `NoopObservability`), which is why
    `NoopObservability` remains only a test fixture.
 
@@ -87,7 +87,7 @@ spans and ~19 `cases_*` metrics across the run lifecycle — is a follow-up.
 7. **Lifecycle logs migrated to the port.** `start.ts`'s orphan-recovery,
    projection-rebuild, "listening", and shutdown logs now go through
    `root.observability.logger()`. Hono's per-request access log (`logger: true`)
-   is a *separate* concern (request-level, not application lifecycle) and is left
+   is a _separate_ concern (request-level, not application lifecycle) and is left
    in place.
 
 ## Consequences
@@ -111,7 +111,7 @@ spans and ~19 `cases_*` metrics across the run lifecycle — is a follow-up.
   metrics are not yet instrumented; the adapter exports no signals until code
   creates them. That is the next sub-task.
 - `/metrics` (Prometheus pull endpoint) is not yet exposed; the spec lists it in
-  the health-endpoint table. The OTLP-HTTP metric *push* path is wired; a
+  the health-endpoint table. The OTLP-HTTP metric _push_ path is wired; a
   Prometheus scrape endpoint is a separate decision (needs
   `@opentelemetry/exporter-prometheus`, which is not currently a direct dep of
   the control plane).
@@ -136,8 +136,8 @@ spans and ~19 `cases_*` metrics across the run lifecycle — is a follow-up.
 - **Live (real process, real journal):** control plane restarted with this code —
   boot log shows spec-shaped records:
   `{"timestamp":"…","level":"info","service":"cases-control-plane","version":"0.1.0",
-  "message":"CASES projection rebuild: restored run read models from the durable
-  journal","component":"s3-control","count":3}` and the "listening" record.
+"message":"CASES projection rebuild: restored run read models from the durable
+journal","component":"s3-control","count":3}` and the "listening" record.
   `/healthz` → 200, `/api/v1/runs` → 200 (3 restored runs).
 - **Adapter integration test** (`tests/integration/otel-observability.test.ts`):
   stands up a real local OTLP HTTP sink, runs the real `NodeSDK`, and asserts the

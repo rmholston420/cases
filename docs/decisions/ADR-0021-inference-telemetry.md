@@ -30,19 +30,19 @@ The inference lane's spec signals:
 A constraint not present in G4c2: the adapter's OTel **instruments are created
 in its constructor**, and `OtelMeter` captures `api.metrics.getMeter()` at
 instrument-creation time. In `composition.ts` the adapter was constructed
-*before* `await observability.start()` — so instruments built there bind to the
+_before_ `await observability.start()` — so instruments built there bind to the
 **no-op meter proxy** and never record. The spec mandates the ordering ("Open
 Telemetry must initialize before importing instrumented application modules");
 G4c2's orchestrator metrics reach the wire only because the orchestrator is
-constructed *after* `start()`.
+constructed _after_ `start()`.
 
 ## Decision
 
 1. **Reuse the run slice's local port, not a new one.**
    `LlamaCppInferenceAdapter` lives in `slices/run/adapters/` — the same slice
    as `slices/run/ports/telemetry.ts` (the `RunTelemetry` port from ADR-0020).
-   `adapters/` is *not* framework-restricted by depcruise `core-no-framework`
-   (that rule covers only `domain|application|ports`), so it *could* import
+   `adapters/` is _not_ framework-restricted by depcruise `core-no-framework`
+   (that rule covers only `domain|application|ports`), so it _could_ import
    `@cases/observability` — but it does not. For consistency, a single shared
    port, and a shared `NOOP_TELEMETRY` fallback, the adapter takes
    `RunTelemetry` from `../ports/telemetry.js`. The composition root passes
@@ -71,7 +71,7 @@ constructed *after* `start()`.
 5. **Timing uses `performance.now()`, not the `ClockPort`.** TTFT and TPS are
    real-time measurements on a network component that already drives
    `setTimeout` / `AbortSignal.timeout`; OTel histograms want high-resolution
-   wall time. The `ClockPort` invariant governs *run-level domain bookkeeping*
+   wall time. The `ClockPort` invariant governs _run-level domain bookkeeping_
    (the G4c2 `cases_run_duration_seconds`), not adapter-internal timing.
 
 6. **The `gen_ai` usage attributes are set on the stream span, and `prompt_tokens`
@@ -100,7 +100,7 @@ constructed *after* `start()`.
   server, real adapter, real collector), not assumed.
 - TTFT/TPS/token totals are genuine measurements (the test asserts real usage
   values `7`/`5` and a real `traceId`), not echoes.
-- The composition-root ordering change is the *correct* spec-conforming fix,
+- The composition-root ordering change is the _correct_ spec-conforming fix,
   and it also future-proofs any other adapter that creates instruments in its
   constructor.
 - Zero regression: the 10 existing inference unit tests run against the NOOP
@@ -113,7 +113,7 @@ constructed *after* `start()`.
   (`cases.audit.inspect`) + the `cases_journal_*` / `cases_sse_*` metrics. The
   local-port + post-`start()`-construction pattern generalizes directly.
 - **`/metrics` (Prometheus pull) still open** — needs
-  `@opentelemetry/exporter-prometheus`; OTLP-HTTP metric *push* is already
+  `@opentelemetry/exporter-prometheus`; OTLP-HTTP metric _push_ is already
   wired.
 
 ## Alternatives considered

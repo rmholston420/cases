@@ -13,10 +13,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryJournal } from "@cases/event-journal";
 import type { DomainEventInput } from "@cases/event-journal";
 import { rebuildProjections, RunOrchestrator } from "../../src/slices/run/index.js";
-import {
-  FixedClock,
-  SequentialIdGenerator
-} from "../../src/slices/foundation/ports/supporting.js";
+import { FixedClock, SequentialIdGenerator } from "../../src/slices/foundation/ports/supporting.js";
 
 const POLICY = "cases.dev/v1@1.0.0";
 
@@ -78,7 +75,13 @@ async function makeFailed(
   runId: string,
   requestedAt: string
 ): Promise<void> {
-  await append(journal, runId, "cases.run.requested.v1", requestedAt, requestedMandate("qwen3.8-27b"));
+  await append(
+    journal,
+    runId,
+    "cases.run.requested.v1",
+    requestedAt,
+    requestedMandate("qwen3.8-27b")
+  );
   await append(journal, runId, "cases.run.admitted.v1", requestedAt);
   await append(journal, runId, "cases.run.started.v1", requestedAt);
   await append(journal, runId, "cases.run.failed.v1", requestedAt, {

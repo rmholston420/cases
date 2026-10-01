@@ -8,14 +8,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { InMemoryJournal } from "@cases/event-journal";
-import {
-  ORPHAN_RECOVERED_ERROR_CODE,
-  recoverOrphanedRuns
-} from "../../src/slices/run/index.js";
-import {
-  FixedClock,
-  SequentialIdGenerator
-} from "../../src/slices/foundation/ports/supporting.js";
+import { ORPHAN_RECOVERED_ERROR_CODE, recoverOrphanedRuns } from "../../src/slices/run/index.js";
+import { FixedClock, SequentialIdGenerator } from "../../src/slices/foundation/ports/supporting.js";
 import type { DomainEventInput } from "@cases/event-journal";
 
 const POLICY = "cases.dev/v1@1.0.0";
@@ -63,9 +57,7 @@ describe("recoverOrphanedRuns", () => {
 
     const results = await recoverOrphanedRuns(deps(journal));
 
-    expect(results).toEqual([
-      { runId: "run-1", recovered: true }
-    ]);
+    expect(results).toEqual([{ runId: "run-1", recovered: true }]);
     const lane = await journal.read("run-1");
     expect(lane.map((e) => e.type)).toEqual([
       "cases.run.requested.v1",
@@ -92,9 +84,7 @@ describe("recoverOrphanedRuns", () => {
 
     const results = await recoverOrphanedRuns(deps(journal));
 
-    expect(results).toEqual([
-      { runId: "run-1", recovered: false, skipReason: "already-terminal" }
-    ]);
+    expect(results).toEqual([{ runId: "run-1", recovered: false, skipReason: "already-terminal" }]);
     // Lane length unchanged — no second terminal appended.
     expect((await journal.read("run-1")).length).toBe(4);
   });
@@ -108,9 +98,7 @@ describe("recoverOrphanedRuns", () => {
 
     const results = await recoverOrphanedRuns(deps(journal));
 
-    expect(results).toEqual([
-      { runId: "run-1", recovered: false, skipReason: "already-terminal" }
-    ]);
+    expect(results).toEqual([{ runId: "run-1", recovered: false, skipReason: "already-terminal" }]);
   });
 
   it("is idempotent: a second pass recovers nothing", async () => {
@@ -120,9 +108,7 @@ describe("recoverOrphanedRuns", () => {
     await recoverOrphanedRuns(deps(journal));
     const second = await recoverOrphanedRuns(deps(journal));
 
-    expect(second).toEqual([
-      { runId: "run-1", recovered: false, skipReason: "already-terminal" }
-    ]);
+    expect(second).toEqual([{ runId: "run-1", recovered: false, skipReason: "already-terminal" }]);
     expect((await journal.read("run-1")).length).toBe(4);
   });
 

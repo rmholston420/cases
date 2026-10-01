@@ -49,7 +49,7 @@ run rows), not a live pointer, so it is safe to ship off-box.
 
 ### Recommended cadence
 
-Because the file *is* the history, back it up on every meaningful boundary —
+Because the file _is_ the history, back it up on every meaningful boundary —
 at minimum **before a deploy / restart** and **on a schedule** (hourly or per
 release). Keep the last N good copies; they are your restore points.
 
@@ -86,7 +86,7 @@ pnpm db:recover --check --db "$LIVE"
 
 `db:recover` opens the file on a **separate read-only connection**, so it is
 safe to run against a live journal. It reuses
-`SqliteEventJournal.verifyAllChains()` — the *same* per-run verification the
+`SqliteEventJournal.verifyAllChains()` — the _same_ per-run verification the
 live auditor uses — so there is one definition of "integrity".
 
 ### Restoring from a good backup
@@ -103,7 +103,7 @@ pnpm db:recover --check --db "$LIVE"          # re-verify the restored file
 # ... start the plane ...
 ```
 
-> **Why stop first?** The recovery sweep is a read; but *replacing* the file is
+> **Why stop first?** The recovery sweep is a read; but _replacing_ the file is
 > a write and the running plane holds the old file open. Stop → copy → verify →
 > start. There is no cross-process lock; one instance owns the lane.
 
@@ -113,7 +113,7 @@ A run's chain fails verification when any event's stored `eventHash` does not
 match a recomputation from the envelope, or when an event's `previousHash` does
 not link to its predecessor. This is how tampering, truncation, or a partially
 written record surfaces. The auditor raises the corresponding algedonic
-signal for a *live* chain; `db:recover` is the **operator-facing** version.
+signal for a _live_ chain; `db:recover` is the **operator-facing** version.
 
 ---
 
@@ -157,18 +157,18 @@ present in the journal and the audit chain.
 
 ## Quick reference
 
-| Task | Command / API |
-|------|---------------|
-| Online backup | `journal.backup(target)` → `VACUUM INTO`; see §1 |
-| Check journal integrity | `pnpm db:recover --check --db <file>` |
-| Restore from backup | stop plane → `cp <good> <live>` → `--check` → start (see §2) |
-| Restore run history after restart | automatic — projection rebuild at boot (see §3) |
+| Task                              | Command / API                                                |
+| --------------------------------- | ------------------------------------------------------------ |
+| Online backup                     | `journal.backup(target)` → `VACUUM INTO`; see §1             |
+| Check journal integrity           | `pnpm db:recover --check --db <file>`                        |
+| Restore from backup               | stop plane → `cp <good> <live>` → `--check` → start (see §2) |
+| Restore run history after restart | automatic — projection rebuild at boot (see §3)              |
 
 ### Troubleshooting
 
-| Symptom | Likely cause | Action |
-|---------|--------------|--------|
-| `GET /runs` is empty right after restart | projection rebuild found no non-rejected runs (or journal path is wrong) | confirm the journal path; check the boot log for the `projection rebuild: restored N` line |
-| `db:recover --check` lists a broken run | tamper / truncation / partial write | restore from the last good backup (§2) |
-| A run shows as `failed` with `orphan-recovered` after a crash | the plane died mid-run (ADR-0016) | expected — the lane was closed so it is not phantom; see §3 |
-| `readEvents` 404 for a restored id | the id is not in the journal (rejected run, or wrong id) | rejected runs are not projected (§3); verify the id against the journal |
+| Symptom                                                       | Likely cause                                                             | Action                                                                                     |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `GET /runs` is empty right after restart                      | projection rebuild found no non-rejected runs (or journal path is wrong) | confirm the journal path; check the boot log for the `projection rebuild: restored N` line |
+| `db:recover --check` lists a broken run                       | tamper / truncation / partial write                                      | restore from the last good backup (§2)                                                     |
+| A run shows as `failed` with `orphan-recovered` after a crash | the plane died mid-run (ADR-0016)                                        | expected — the lane was closed so it is not phantom; see §3                                |
+| `readEvents` 404 for a restored id                            | the id is not in the journal (rejected run, or wrong id)                 | rejected runs are not projected (§3); verify the id against the journal                    |

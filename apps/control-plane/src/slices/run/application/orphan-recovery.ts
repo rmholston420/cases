@@ -83,8 +83,7 @@ export async function recoverOrphanedRuns(
       time: deps.clock.now(),
       type: "cases.run.failed.v1",
       subject: runId,
-      dataschema:
-        "https://cases.dev/schemas/event-payloads.schema.json#runFailed",
+      dataschema: "https://cases.dev/schemas/event-payloads.schema.json#runFailed",
       correlationId: runId,
       runId,
       // Reuse the lane's own policy version so the recovered event is a

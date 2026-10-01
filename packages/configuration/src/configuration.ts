@@ -73,7 +73,10 @@ export interface ConfigurationLoader {
 }
 
 /** Apply CASES_* environment overrides onto a raw config document. */
-function applyEnvOverrides(doc: Record<string, unknown>, env: Record<string, string | undefined>): void {
+function applyEnvOverrides(
+  doc: Record<string, unknown>,
+  env: Record<string, string | undefined>
+): void {
   const envPort = env["CASES_PORT"];
   if (envPort !== undefined) {
     const n = Number(envPort);
@@ -182,7 +185,8 @@ export class FileConfigurationLoader implements ConfigurationLoader {
     }
 
     const canonical = JSON.stringify(record);
-    const digest = `sha256:${createHash("sha256").update(canonical).digest("hex")}` as `sha256:${string}`;
+    const digest =
+      `sha256:${createHash("sha256").update(canonical).digest("hex")}` as `sha256:${string}`;
 
     return { ...(record as unknown as CasesConfig), digest };
   }

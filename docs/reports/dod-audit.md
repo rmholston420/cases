@@ -6,88 +6,88 @@ at the commit just before this file; evidence is file:line or test-name.
 
 ## Functional (9)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Browser sends a prompt through CASES | PASS | Web composer → `api.createRun` (apps/web/src/lib/api.ts) → `POST /api/v1/runs`; live smoke 8.5/8.8. |
-| 2 | CASES streams real output from port 8090 | PASS | `LlamaCppInferenceAdapter` (llamacpp-inference.ts) → 127.0.0.1:8090; live smokes produce real model text. |
-| 3 | Browser never contacts port 8090 directly | PASS | Web app talks only to :8420 (Vite proxy `/api` → control plane); no 8090 reference in `apps/web/src`. |
-| 4 | Cancellation aborts upstream inference | PASS | `cancel mid-run → 202 … cancelled` (sse-cancel.test.ts); "cancellation wins over adapter error" (run-orchestrator.test.ts); live smoke 8.8 cancel PASS. |
-| 5 | Refresh reconstructs completed runs | PASS | "replays a completed run: full AG-UI frame sequence, no duplicates" (sse-cancel.test.ts); reducer determinism tests (use-run-stream.test.ts); live reload replay PASS (smoke 8.8). |
-| 6 | Active runs obey disconnect policy | PASS | "SSE client disconnect while run is active → run cancelled" (sse-cancel.test.ts); mandate in run domain (run.ts:59). |
-| 7 | Two concurrent runs supported | PASS | "runs two concurrent runs through the real lease table + adapter, promoting a queued third" (run-orchestrator.test.ts). |
-| 8 | Additional runs queue predictably | PASS | "queues at capacity, rejects with QueueFullError when full, and promotes on release" (run-orchestrator.test.ts). |
-| 9 | Model timing and usage visible | PASS | `cases.inference.telemetry` CUSTOM frame (agui-frames.test.ts); EvidencePane renders TTFT/TPS/tokens. |
+| #   | Item                                      | Status | Evidence                                                                                                                                                                           |
+| --- | ----------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Browser sends a prompt through CASES      | PASS   | Web composer → `api.createRun` (apps/web/src/lib/api.ts) → `POST /api/v1/runs`; live smoke 8.5/8.8.                                                                                |
+| 2   | CASES streams real output from port 8090  | PASS   | `LlamaCppInferenceAdapter` (llamacpp-inference.ts) → 127.0.0.1:8090; live smokes produce real model text.                                                                          |
+| 3   | Browser never contacts port 8090 directly | PASS   | Web app talks only to :8420 (Vite proxy `/api` → control plane); no 8090 reference in `apps/web/src`.                                                                              |
+| 4   | Cancellation aborts upstream inference    | PASS   | `cancel mid-run → 202 … cancelled` (sse-cancel.test.ts); "cancellation wins over adapter error" (run-orchestrator.test.ts); live smoke 8.8 cancel PASS.                            |
+| 5   | Refresh reconstructs completed runs       | PASS   | "replays a completed run: full AG-UI frame sequence, no duplicates" (sse-cancel.test.ts); reducer determinism tests (use-run-stream.test.ts); live reload replay PASS (smoke 8.8). |
+| 6   | Active runs obey disconnect policy        | PASS   | "SSE client disconnect while run is active → run cancelled" (sse-cancel.test.ts); mandate in run domain (run.ts:59).                                                               |
+| 7   | Two concurrent runs supported             | PASS   | "runs two concurrent runs through the real lease table + adapter, promoting a queued third" (run-orchestrator.test.ts).                                                            |
+| 8   | Additional runs queue predictably         | PASS   | "queues at capacity, rejects with QueueFullError when full, and promotes on release" (run-orchestrator.test.ts).                                                                   |
+| 9   | Model timing and usage visible            | PASS   | `cases.inference.telemetry` CUSTOM frame (agui-frames.test.ts); EvidencePane renders TTFT/TPS/tokens.                                                                              |
 
 ## Governance (6)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Every run records constitution version and digest | PARTIAL | `policyVersion` recorded on every run (run-orchestrator.ts:120/152; run-aggregate "mandate embeds budget and capabilities"). Constitution *digest* is tracked in system status (system.ts:45) but not on the run row itself. |
-| 2 | Every run receives an S3 admission decision | PASS | `PolicyPort.evaluate` at admission; "denies when policy fails and journals run.rejected" (run-orchestrator.test.ts); 403 test (run-endpoints.test.ts). |
-| 3 | Every active run has an S2 lease | PASS | run-lease-table.test.ts (cap 2, idempotent acquire/release); orchestrator holds lease through the run. |
-| 4 | Every terminal run receives an S3* audit | PASS | `RunOrchestrator` hooks `auditTerminal` after each terminal transition (completed/cancelled/failed, run-orchestrator.ts: `auditTerminalRun`); `AuditCompletionService` journaled `cases.audit.finding-raised.v1` + `cases.audit.completed.v1` on the run's own lane; 15 checks in `RunAuditor` (audit-service.ts); wired end-to-end in composition.ts. Integration: audit-terminal.test.ts (4 cases) + unit: audit-completion.test.ts (5). |
-| 5 | Critical audit failure raises an algedonic event | PASS | `JournalAlgedonicRaiser` (concrete `AlgedonicPort`) journals `cases.algedonic.signal-raised.v1` and degrades readiness for critical signals; finding→trigger mapping in algedonic-signal.ts (justified in ADR-0014); wired in composition.ts. Proven live: corrupted store → `hash-chain-break` (critical) → `event_sequence_corruption` signal + inference readiness degraded (audit-terminal.test.ts). |
-| 6 | Forbidden capabilities remain unavailable | PASS | Policy evaluates the command against the ports manifest (ADR-0009); no shell/fs capability exists to deny — see Security #7. |
+| #   | Item                                              | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | ------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Every run records constitution version and digest | PARTIAL | `policyVersion` recorded on every run (run-orchestrator.ts:120/152; run-aggregate "mandate embeds budget and capabilities"). Constitution _digest_ is tracked in system status (system.ts:45) but not on the run row itself.                                                                                                                                                                                                               |
+| 2   | Every run receives an S3 admission decision       | PASS    | `PolicyPort.evaluate` at admission; "denies when policy fails and journals run.rejected" (run-orchestrator.test.ts); 403 test (run-endpoints.test.ts).                                                                                                                                                                                                                                                                                     |
+| 3   | Every active run has an S2 lease                  | PASS    | run-lease-table.test.ts (cap 2, idempotent acquire/release); orchestrator holds lease through the run.                                                                                                                                                                                                                                                                                                                                     |
+| 4   | Every terminal run receives an S3* audit          | PASS    | `RunOrchestrator` hooks `auditTerminal` after each terminal transition (completed/cancelled/failed, run-orchestrator.ts: `auditTerminalRun`); `AuditCompletionService` journaled `cases.audit.finding-raised.v1` + `cases.audit.completed.v1` on the run's own lane; 15 checks in `RunAuditor` (audit-service.ts); wired end-to-end in composition.ts. Integration: audit-terminal.test.ts (4 cases) + unit: audit-completion.test.ts (5). |
+| 5   | Critical audit failure raises an algedonic event  | PASS    | `JournalAlgedonicRaiser` (concrete `AlgedonicPort`) journals `cases.algedonic.signal-raised.v1` and degrades readiness for critical signals; finding→trigger mapping in algedonic-signal.ts (justified in ADR-0014); wired in composition.ts. Proven live: corrupted store → `hash-chain-break` (critical) → `event_sequence_corruption` signal + inference readiness degraded (audit-terminal.test.ts).                                   |
+| 6   | Forbidden capabilities remain unavailable         | PASS    | Policy evaluates the command against the ports manifest (ADR-0009); no shell/fs capability exists to deny — see Security #7.                                                                                                                                                                                                                                                                                                               |
 
 ## Architecture (5)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Domain/application have no framework imports | PASS | depcruise rules (0 violations, 49 modules); `pnpm test:architecture`. |
-| 2 | Adapters replaceable through ports | PASS | Hexagonal ports per slice (ADR-0003/0004); DI at composition root; tests substitute fakes throughout. |
-| 3 | Slice internals do not leak | PASS | depcruise slice-boundary rules; only `slices/*/index.ts` re-exports. |
-| 4 | All external data validated | PASS | Strict JSON-Schema 2020-12 request validation (run-wire.test.ts, 9 cases incl. unknown-property rejection); config schema validation (cases-config.schema.json); LLM frames type-checked before use. |
-| 5 | Architecture tests pass | PASS | `pnpm test:architecture` green in the 105/105 run. |
+| #   | Item                                         | Status | Evidence                                                                                                                                                                                             |
+| --- | -------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Domain/application have no framework imports | PASS   | depcruise rules (0 violations, 49 modules); `pnpm test:architecture`.                                                                                                                                |
+| 2   | Adapters replaceable through ports           | PASS   | Hexagonal ports per slice (ADR-0003/0004); DI at composition root; tests substitute fakes throughout.                                                                                                |
+| 3   | Slice internals do not leak                  | PASS   | depcruise slice-boundary rules; only `slices/*/index.ts` re-exports.                                                                                                                                 |
+| 4   | All external data validated                  | PASS   | Strict JSON-Schema 2020-12 request validation (run-wire.test.ts, 9 cases incl. unknown-property rejection); config schema validation (cases-config.schema.json); LLM frames type-checked before use. |
+| 5   | Architecture tests pass                      | PASS   | `pnpm test:architecture` green in the 105/105 run.                                                                                                                                                   |
 
 ## Reliability (7)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Event sequences contiguous | PASS | "persists a full lifecycle with a contiguous hash chain" + "rejects an out-of-order sequence with SequenceMismatchError" (sqlite-journal.test.ts). |
-| 2 | Append and projection update atomic | PASS | Transactional append (sqlite.ts:5 "first append for a run creates the run row … transactional"); "projects run lifecycle columns from run events" (sqlite-journal.test.ts). |
-| 3 | Cancellation idempotent | PASS | "cancellation is idempotent (repeat returns no event)" (run-aggregate.test.ts); "cancel of a terminal run → 409" (sse-cancel.test.ts). |
-| 4 | Shutdown handles active requests | PARTIAL | `drainRuns` exercised in all three integration suites; start.ts SIGINT/SIGTERM drain with 15 s bound. No process-level kill test. |
-| 5 | Malformed upstream data → controlled failure | PARTIAL | HTTP 500 → `stream-error` (llamacpp-inference.test.ts); non-JSON SSE lines skipped and bounded by idle timer (llamacpp-inference.ts:275-279). No explicit malformed-SSE test. |
-| 6 | No orphan run remains indefinitely active | PASS | Recovery sweep on journal open: `recoverOrphanedRuns` (orphan-recovery.ts) appends a terminal `cases.run.failed.v1` (`errorCode: "orphan-recovered"`) to every lane with no terminal event, via `appendExpected` (optimistic concurrency), idempotent. ADR-0016. Evidence: orphan-recovery.test.ts (6 unit), orphan-recovery-sqlite.test.ts (real SQLite restart: verifyChain + auditor recomputation validate the extended lane). |
-| 7 | Backup, recovery, projection rebuild documented & tested | PASS | All three primitives present and tested (ADR-0017). **Backup:** `SqliteEventJournal.backup()` via `VACUUM INTO` → standalone self-consistent copy (backup.test.ts, real SQLite). **Recovery:** `scripts/db-recover.ts` — read-only `--check` sweep via `SqliteEventJournal.verifyAllChains()` (same ADR-0015 convention as the auditor), `--restore` from a good backup; 4 unit tests (clean/tampered/garbage/empty). **Projection rebuild:** `rebuildProjections()` + orchestrator `restoreProjections()` seam rebuild the read model from the journal at boot (mandate from `requested`, status replayed, rejected lanes skipped, `threadId: null` documented limit) — 11 unit + 2 integration tests (real SQLite close→reopen→rebuild). |
+| #   | Item                                                     | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | -------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Event sequences contiguous                               | PASS    | "persists a full lifecycle with a contiguous hash chain" + "rejects an out-of-order sequence with SequenceMismatchError" (sqlite-journal.test.ts).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 2   | Append and projection update atomic                      | PASS    | Transactional append (sqlite.ts:5 "first append for a run creates the run row … transactional"); "projects run lifecycle columns from run events" (sqlite-journal.test.ts).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 3   | Cancellation idempotent                                  | PASS    | "cancellation is idempotent (repeat returns no event)" (run-aggregate.test.ts); "cancel of a terminal run → 409" (sse-cancel.test.ts).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 4   | Shutdown handles active requests                         | PARTIAL | `drainRuns` exercised in all three integration suites; start.ts SIGINT/SIGTERM drain with 15 s bound. No process-level kill test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 5   | Malformed upstream data → controlled failure             | PARTIAL | HTTP 500 → `stream-error` (llamacpp-inference.test.ts); non-JSON SSE lines skipped and bounded by idle timer (llamacpp-inference.ts:275-279). No explicit malformed-SSE test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 6   | No orphan run remains indefinitely active                | PASS    | Recovery sweep on journal open: `recoverOrphanedRuns` (orphan-recovery.ts) appends a terminal `cases.run.failed.v1` (`errorCode: "orphan-recovered"`) to every lane with no terminal event, via `appendExpected` (optimistic concurrency), idempotent. ADR-0016. Evidence: orphan-recovery.test.ts (6 unit), orphan-recovery-sqlite.test.ts (real SQLite restart: verifyChain + auditor recomputation validate the extended lane).                                                                                                                                                                                                                                                                                                         |
+| 7   | Backup, recovery, projection rebuild documented & tested | PASS    | All three primitives present and tested (ADR-0017). **Backup:** `SqliteEventJournal.backup()` via `VACUUM INTO` → standalone self-consistent copy (backup.test.ts, real SQLite). **Recovery:** `scripts/db-recover.ts` — read-only `--check` sweep via `SqliteEventJournal.verifyAllChains()` (same ADR-0015 convention as the auditor), `--restore` from a good backup; 4 unit tests (clean/tampered/garbage/empty). **Projection rebuild:** `rebuildProjections()` + orchestrator `restoreProjections()` seam rebuild the read model from the journal at boot (mandate from `requested`, status replayed, rejected lanes skipped, `threadId: null` documented limit) — 11 unit + 2 integration tests (real SQLite close→reopen→rebuild). |
 
 ## Security (8)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Services bind to loopback | PASS | Config schema pins `host` to `^(127\.0\.0\.1|localhost)$` (cases-config.schema.json:23) — env override included; LLM adapter rejects non-loopback base URLs (llamacpp-inference.test.ts). |
-| 2 | Ports 8080/8090 not reused | PASS | var/config/ports.json `reserved`; CASES on 8420/8421/8422/8423/8431/8432. |
-| 3 | Raw private reasoning not persisted | PASS | ADR-0006 strip test asserts no `reasoning_content` in serialized frames/results (llamacpp-inference.test.ts). |
-| 4 | Model output rendered safely | PASS | React text nodes (auto-escaped); no `dangerouslySetInnerHTML` in `apps/web/src`. |
-| 5 | Request limits and timeouts exist | PASS | Rate limit 429 test (http-shell.test.ts); bodyLimit 512 KiB (app.ts:94); connect/idle/run timeouts; prompt 128 KiB cap (run-aggregate.test.ts). |
-| 6 | Security headers present | PASS | "strict CSP, nosniff, restrictive Permissions-Policy" (http-shell.test.ts). |
-| 7 | No shell or filesystem tool in Slice 1 | PASS | No `child_process`/`node:fs`/`exec(` in `apps/control-plane/src/slices/run`. |
-| 8 | Dependency audit: no unreviewed critical finding | GAP | `pnpm audit:deps` script exists; audit not yet run, report not produced. |
+| #   | Item                                             | Status | Evidence                                                                                                                                        |
+| --- | ------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Services bind to loopback                        | PASS   | Config schema pins `host` to `^(127\.0\.0\.1                                                                                                    | localhost)$` (cases-config.schema.json:23) — env override included; LLM adapter rejects non-loopback base URLs (llamacpp-inference.test.ts). |
+| 2   | Ports 8080/8090 not reused                       | PASS   | var/config/ports.json `reserved`; CASES on 8420/8421/8422/8423/8431/8432.                                                                       |
+| 3   | Raw private reasoning not persisted              | PASS   | ADR-0006 strip test asserts no `reasoning_content` in serialized frames/results (llamacpp-inference.test.ts).                                   |
+| 4   | Model output rendered safely                     | PASS   | React text nodes (auto-escaped); no `dangerouslySetInnerHTML` in `apps/web/src`.                                                                |
+| 5   | Request limits and timeouts exist                | PASS   | Rate limit 429 test (http-shell.test.ts); bodyLimit 512 KiB (app.ts:94); connect/idle/run timeouts; prompt 128 KiB cap (run-aggregate.test.ts). |
+| 6   | Security headers present                         | PASS   | "strict CSP, nosniff, restrictive Permissions-Policy" (http-shell.test.ts).                                                                     |
+| 7   | No shell or filesystem tool in Slice 1           | PASS   | No `child_process`/`node:fs`/`exec(` in `apps/control-plane/src/slices/run`.                                                                    |
+| 8   | Dependency audit: no unreviewed critical finding | GAP    | `pnpm audit:deps` script exists; audit not yet run, report not produced.                                                                        |
 
 ## User experience (10)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Desktop and mobile layouts pass | PASS | 3-pane grid; mobile one-column breakpoint (app.css). |
-| 2 | Keyboard-only operation passes | PASS | Native button/input elements; global `:focus-visible` (base.css:93). |
-| 3 | Reduced-motion behavior passes | PASS | `@media (prefers-reduced-motion: reduce)` (base.css:99); boot pulse honors it. |
-| 4 | Focus is visible | PASS | Global focus-visible ring + per-control rules (app.css:195/437). |
-| 5 | Empty/loading/error/cancelling/replay states designed | PASS | 21/21 spec required-state inventory (task 8.7). |
-| 6 | Light and dark pass WCAG AA | PASS | Full token contrast computation; `--fg-faint` (both themes) and dark `--err` fixed to ≥4.5:1 (task 8.7). |
-| 7 | Primary action obvious | PASS | Composer bottom-anchored, auto-focused; "+ New run" in runs pane. |
-| 8 | No raw exception reaches the browser | PASS | RFC 9457 problem titles surfaced (conversation pane); no stack traces rendered. |
+| #   | Item                                                  | Status | Evidence                                                                                                 |
+| --- | ----------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------- |
+| 1   | Desktop and mobile layouts pass                       | PASS   | 3-pane grid; mobile one-column breakpoint (app.css).                                                     |
+| 2   | Keyboard-only operation passes                        | PASS   | Native button/input elements; global `:focus-visible` (base.css:93).                                     |
+| 3   | Reduced-motion behavior passes                        | PASS   | `@media (prefers-reduced-motion: reduce)` (base.css:99); boot pulse honors it.                           |
+| 4   | Focus is visible                                      | PASS   | Global focus-visible ring + per-control rules (app.css:195/437).                                         |
+| 5   | Empty/loading/error/cancelling/replay states designed | PASS   | 21/21 spec required-state inventory (task 8.7).                                                          |
+| 6   | Light and dark pass WCAG AA                           | PASS   | Full token contrast computation; `--fg-faint` (both themes) and dark `--err` fixed to ≥4.5:1 (task 8.7). |
+| 7   | Primary action obvious                                | PASS   | Composer bottom-anchored, auto-focused; "+ New run" in runs pane.                                        |
+| 8   | No raw exception reaches the browser                  | PASS   | RFC 9457 problem titles surfaced (conversation pane); no stack traces rendered.                          |
 
 ## Engineering quality (7)
 
-| # | Item | Status | Evidence |
-|---|------|--------|----------|
-| 1 | `pnpm check` passes | GAP | Fails at `format:check` — 12 prettier-drift files (deferred from earlier phases). Downstream steps not yet re-verified since the inference fix. |
-| 2 | Clean checkout builds reproducibly | PARTIAL | `pnpm build` step exists in `check`; lockfile committed; not yet verified from a clean checkout. |
-| 3 | Lockfile committed | PASS | pnpm-lock.yaml tracked in git. |
-| 4 | OpenAPI validates | PASS | Contract test with `@readme/openapi-parser` (openapi.test.ts, 7 cases). |
-| 5 | Schemas and generated files current | PASS | `scripts/generate-contracts.ts` (G5, ADR-0027) writes `packages/contracts/generated/` (openapi.json + six JSON Schemas) with a path-sorted `manifest.json` `{path, sha256}`; `pnpm contracts:generate --check` enforces currency (live: "current (7 files)"). |
-| 6 | Live model smoke test passes | PASS | `evals/runners/live-smoke.ts` (G5, ADR-0027) — `pnpm smoke:live` runs healthz → llm `/models` → live `POST /runs` + SSE → journal replay; records timing, no speed threshold. Live: 5/5 PASS, real "pong" from qwen3.8-27b-code, 7-frame replay; prints the summary report. |
-| 7 | Docs: setup, operation, backup, recovery, troubleshooting | GAP | No ops documentation exists yet. |
+| #   | Item                                                      | Status  | Evidence                                                                                                                                                                                                                                                                    |
+| --- | --------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `pnpm check` passes                                       | GAP     | Fails at `format:check` — 12 prettier-drift files (deferred from earlier phases). Downstream steps not yet re-verified since the inference fix.                                                                                                                             |
+| 2   | Clean checkout builds reproducibly                        | PARTIAL | `pnpm build` step exists in `check`; lockfile committed; not yet verified from a clean checkout.                                                                                                                                                                            |
+| 3   | Lockfile committed                                        | PASS    | pnpm-lock.yaml tracked in git.                                                                                                                                                                                                                                              |
+| 4   | OpenAPI validates                                         | PASS    | Contract test with `@readme/openapi-parser` (openapi.test.ts, 7 cases).                                                                                                                                                                                                     |
+| 5   | Schemas and generated files current                       | PASS    | `scripts/generate-contracts.ts` (G5, ADR-0027) writes `packages/contracts/generated/` (openapi.json + six JSON Schemas) with a path-sorted `manifest.json` `{path, sha256}`; `pnpm contracts:generate --check` enforces currency (live: "current (7 files)").               |
+| 6   | Live model smoke test passes                              | PASS    | `evals/runners/live-smoke.ts` (G5, ADR-0027) — `pnpm smoke:live` runs healthz → llm `/models` → live `POST /runs` + SSE → journal replay; records timing, no speed threshold. Live: 5/5 PASS, real "pong" from qwen3.8-27b-code, 7-frame replay; prints the summary report. |
+| 7   | Docs: setup, operation, backup, recovery, troubleshooting | GAP     | No ops documentation exists yet.                                                                                                                                                                                                                                            |
 
 ## Gap register (input to task 9.2)
 
@@ -128,9 +128,9 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     `api.trace.disable()`/`api.metrics.disable()` — `NodeSDK.shutdown()` leaves a
     disposed global provider that silently drops all later telemetry (probe: 2nd
     SDK start exported nothing until the global was cleared). Live-proven: parent
-    + nested async spans and counter+gauge+histogram round-trip to a real OTLP
-    sink, decoded (nested `parentSpanId` == parent `spanId`, shared `traceId`).
-    3 integration cases; full gate green. ADR-0019.
+    - nested async spans and counter+gauge+histogram round-trip to a real OTLP
+      sink, decoded (nested `parentSpanId` == parent `spanId`, shared `traceId`).
+      3 integration cases; full gate green. ADR-0019.
   - **G4c2 RESOLVED** (run-orchestrator instrumentation, ADR-0020): the
     orchestrator's four spec spans — `cases.policy.evaluate`,
     `cases.coordination.acquire`, `cases.admission.evaluate`,
@@ -199,7 +199,7 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     The hook is registered before rate-limit so `429`s are spanned, and a
     new `TelemetryTracer.startSpan` returns the open span handle (open across
     two lifecycle points, not an ambient `context.with`). **Key fix:** the
-    hook MUST be `async` — a *synchronous* `onRequest`/`onSend` hook hangs
+    hook MUST be `async` — a _synchronous_ `onRequest`/`onSend` hook hangs
     every real-socket request in this project (reproduced outside vitest and
     outside the OTel SDK with a trivial `() => {}` hook: no-hook 200/~18ms,
     sync `onRequest` hang, async `onRequest` 200/~2ms, sync `onSend` hang,
@@ -242,28 +242,28 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     `createTelemetryAuditor`) wraps the S3* `RunAuditor.inspectRun` at the
     composition seam — the auditor is a pure application-layer service that
     must not import the observability port (`core-no-framework`), so the span
-    + counter are applied one layer up, where the canonical `Telemetry` port is
-    in scope. Wrapping the auditor the composition root injects means every
-    audit pass — the orchestrator's terminal-audit hook included — gets the
-    span in one place. The `cases.audit.inspect` span records `cases.run.id`,
-    the spec's `cases.audit.outcome` (passed | degraded | failed) and the
-    finding count; `cases_audit_findings_total` fires once per finding, broken
-    down on the allow-listed `finding_code` + `finding_severity` plus the run
-    id (run-scoping, matching G4c3b). The counter is built at construction, so
-    the composition root builds the decorator **after** `observability.start()`
-    (ADR-0021 ordering); `createTelemetryAuditor(inner, undefined)` returns the
-    inner auditor unchanged (no NOOP surface to maintain). Live-proven: real
-    `OtelObservability` + `NodeSDK` + OTLP collector + `buildApp`, with the
-    audit stack wired EXACTLY as `composition.ts` does (real `RunAuditor` +
-    decorator + `AuditCompletionService` + real `JournalAlgedonicRaiser` + real
-    `ReadinessRegistry`), driving real runs over the loopback socket — a clean
-    run audits to `outcome = passed` / `findings = 0` with NO counter data
-    point; a run whose admitted output budget is below the tokens the LLM emits
-    raises a REAL `usage-over-budget` (error) finding → `outcome = degraded` /
-    `findings = 1` AND the counter fires once on the wire (broken down on
-    `finding_code` + `finding_severity` + run id); exactly one
-    `cases.audit.inspect` span per audited run (no leaks). 4 integration cases;
-    full gate green (203 tests / 31 files).
+    - counter are applied one layer up, where the canonical `Telemetry` port is
+      in scope. Wrapping the auditor the composition root injects means every
+      audit pass — the orchestrator's terminal-audit hook included — gets the
+      span in one place. The `cases.audit.inspect` span records `cases.run.id`,
+      the spec's `cases.audit.outcome` (passed | degraded | failed) and the
+      finding count; `cases_audit_findings_total` fires once per finding, broken
+      down on the allow-listed `finding_code` + `finding_severity` plus the run
+      id (run-scoping, matching G4c3b). The counter is built at construction, so
+      the composition root builds the decorator **after** `observability.start()`
+      (ADR-0021 ordering); `createTelemetryAuditor(inner, undefined)` returns the
+      inner auditor unchanged (no NOOP surface to maintain). Live-proven: real
+      `OtelObservability` + `NodeSDK` + OTLP collector + `buildApp`, with the
+      audit stack wired EXACTLY as `composition.ts` does (real `RunAuditor` +
+      decorator + `AuditCompletionService` + real `JournalAlgedonicRaiser` + real
+      `ReadinessRegistry`), driving real runs over the loopback socket — a clean
+      run audits to `outcome = passed` / `findings = 0` with NO counter data
+      point; a run whose admitted output budget is below the tokens the LLM emits
+      raises a REAL `usage-over-budget` (error) finding → `outcome = degraded` /
+      `findings = 1` AND the counter fires once on the wire (broken down on
+      `finding_code` + `finding_severity` + run id); exactly one
+      `cases.audit.inspect` span per audited run (no leaks). 4 integration cases;
+      full gate green (203 tests / 31 files).
   - **`/metrics` RESOLVED** (Prometheus pull endpoint, ADR-0026, G4c3f): the
     canonical `@opentelemetry/exporter-prometheus@0.222.0` `PrometheusExporter`
     is a `MetricReader`, so it is registered as a **second** metric reader

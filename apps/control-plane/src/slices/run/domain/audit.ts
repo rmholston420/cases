@@ -87,9 +87,7 @@ export function outcomeFor(findings: readonly AuditFinding[]): AuditOutcome {
  * the check logic is pure and unit-testable; the application layer (see
  * RunAuditor) wires this to the journal.
  */
-export type AuditFindingSink = (
-  finding: AuditFinding
-) => Promise<void>;
+export type AuditFindingSink = (finding: AuditFinding) => Promise<void>;
 
 /** Sanity: FINDING_SEVERITIES order is the severity ranking. */
 export const SEVERITY_ORDER: readonly FindingSeverity[] = FINDING_SEVERITIES;

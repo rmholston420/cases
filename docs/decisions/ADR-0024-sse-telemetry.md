@@ -59,12 +59,11 @@ decrement the active gauge.
 3. **Route wiring (`run-routes.ts`).**
    - On open (right before `writeHead`): `sse.publish()` opens the span and
      `sse.connectionOpen(runId, afterSequence > 0)` bumps the gauge. `afterSequence
-     > 0` is the reconnection signal — the handler only sets it when a
-     `Last-Event-ID` header was supplied and parsed.
+     > 0`is the reconnection signal — the handler only sets it when a`Last-Event-ID` header was supplied and parsed.
    - The `send()` helper counts frames (`framesSent`), so the span records the
      real number of frames this connection emitted.
    - In `closeStream()`: `sse.connectionClose(publishSpan, runId,
-     terminalSeen ? "completed" : "disconnected", framesSent)` ends the span
+terminalSeen ? "completed" : "disconnected", framesSent)` ends the span
      and decrements the gauge. `terminalSeen` distinguishes a clean end from a
      client disconnect.
 

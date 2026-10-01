@@ -18,10 +18,7 @@ import { join } from "node:path";
 import { SqliteEventJournal } from "@cases/event-journal";
 import type { DomainEventInput, EventJournalPort } from "@cases/event-journal";
 import { describe, expect, it } from "vitest";
-import {
-  rebuildProjections,
-  type RunRecord
-} from "../../src/slices/run/index.js";
+import { rebuildProjections, type RunRecord } from "../../src/slices/run/index.js";
 
 const POLICY = "cases.dev/v1@1.0.0";
 
@@ -67,18 +64,16 @@ async function writeCompletedLane(
       temperature: 0.2
     }
   });
-  await appendRunEvent(
-    journal, runId, "cases.run.admitted.v1", requestedAt,
-    { admissionDecision: { status: "admitted" } }
-  );
-  await appendRunEvent(
-    journal, runId, "cases.run.started.v1", requestedAt,
-    { leaseId: `lease-${runId}`, model }
-  );
-  await appendRunEvent(
-    journal, runId, "cases.run.completed.v1", requestedAt,
-    { terminalReason: "completed" }
-  );
+  await appendRunEvent(journal, runId, "cases.run.admitted.v1", requestedAt, {
+    admissionDecision: { status: "admitted" }
+  });
+  await appendRunEvent(journal, runId, "cases.run.started.v1", requestedAt, {
+    leaseId: `lease-${runId}`,
+    model
+  });
+  await appendRunEvent(journal, runId, "cases.run.completed.v1", requestedAt, {
+    terminalReason: "completed"
+  });
 }
 
 /** An orphan-recovered run: requested → admitted → started → failed. */
@@ -103,18 +98,17 @@ async function writeFailedLane(
       temperature: 0.2
     }
   });
-  await appendRunEvent(
-    journal, runId, "cases.run.admitted.v1", requestedAt,
-    { admissionDecision: { status: "admitted" } }
-  );
-  await appendRunEvent(
-    journal, runId, "cases.run.started.v1", requestedAt,
-    { leaseId: `lease-${runId}`, model }
-  );
-  await appendRunEvent(
-    journal, runId, "cases.run.failed.v1", requestedAt,
-    { terminalReason: "failed", errorCode: "orphan-recovered" }
-  );
+  await appendRunEvent(journal, runId, "cases.run.admitted.v1", requestedAt, {
+    admissionDecision: { status: "admitted" }
+  });
+  await appendRunEvent(journal, runId, "cases.run.started.v1", requestedAt, {
+    leaseId: `lease-${runId}`,
+    model
+  });
+  await appendRunEvent(journal, runId, "cases.run.failed.v1", requestedAt, {
+    terminalReason: "failed",
+    errorCode: "orphan-recovered"
+  });
 }
 
 describe("projection rebuild on a real SQLite journal (restart)", () => {

@@ -16,21 +16,11 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  computeEventHash,
-  GENESIS_HASH,
-  SqliteEventJournal
-} from "@cases/event-journal";
+import { computeEventHash, GENESIS_HASH, SqliteEventJournal } from "@cases/event-journal";
 import type { DomainEventInput, EventJournalPort } from "@cases/event-journal";
 import { describe, expect, it } from "vitest";
-import {
-  ORPHAN_RECOVERED_ERROR_CODE,
-  recoverOrphanedRuns
-} from "../../src/slices/run/index.js";
-import {
-  FixedClock,
-  SequentialIdGenerator
-} from "../../src/slices/foundation/ports/supporting.js";
+import { ORPHAN_RECOVERED_ERROR_CODE, recoverOrphanedRuns } from "../../src/slices/run/index.js";
+import { FixedClock, SequentialIdGenerator } from "../../src/slices/foundation/ports/supporting.js";
 
 const POLICY = "cases.dev/v1@1.0.0";
 
@@ -52,8 +42,7 @@ async function appendRunEvent(
     time: "2026-10-01T00:00:00.000Z",
     type,
     subject: runId,
-    dataschema:
-      "https://cases.dev/schemas/event-payloads.schema.json#runRequested",
+    dataschema: "https://cases.dev/schemas/event-payloads.schema.json#runRequested",
     correlationId: runId,
     runId,
     policyVersion: POLICY,
@@ -108,8 +97,8 @@ describe("orphan recovery on a real SQLite journal (restart)", () => {
 
       // The recovered event is a legitimate chain member: the journal's own
       // integrity replay must accept the extended lane.
-      expect(
-        () => (journal as unknown as { verifyChain(r: string): string }).verifyChain(runId)
+      expect(() =>
+        (journal as unknown as { verifyChain(r: string): string }).verifyChain(runId)
       ).not.toThrow();
 
       // …and the auditor's exact recomputation (the convention that caught
@@ -129,9 +118,7 @@ describe("orphan recovery on a real SQLite journal (restart)", () => {
       const journal = makeJournal(file);
       const deps = { journal, clock: new FixedClock(), ids: new SequentialIdGenerator() };
       const results = await recoverOrphanedRuns(deps);
-      expect(results).toEqual([
-        { runId, recovered: false, skipReason: "already-terminal" }
-      ]);
+      expect(results).toEqual([{ runId, recovered: false, skipReason: "already-terminal" }]);
       expect((await journal.read(runId)).length).toBe(4);
       await journal.close();
     }

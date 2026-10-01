@@ -29,13 +29,13 @@ requested | admitted | running | completed
 
 Mapping of spec states onto the committed model used so far:
 
-| Spec state    | Committed model                                      |
-| ------------- | ---------------------------------------------------- |
-| `queued`      | `requested` + in-memory queue position (not durable) |
-| `running`     | `running` (renamed from `started` in this ADR)       |
-| `cancelling`  | `running` + `cancellationRequested` flag             |
-| `rejected`    | `failed` with `terminalReason: "rejected"` (policy)  |
-| others        | 1:1                                                  |
+| Spec state   | Committed model                                      |
+| ------------ | ---------------------------------------------------- |
+| `queued`     | `requested` + in-memory queue position (not durable) |
+| `running`    | `running` (renamed from `started` in this ADR)       |
+| `cancelling` | `running` + `cancellationRequested` flag             |
+| `rejected`   | `failed` with `terminalReason: "rejected"` (policy)  |
+| others       | 1:1                                                  |
 
 Per the spec's conflict rule, the smallest safe adaptation was chosen, and
 human authorization was obtained for this scope decision before changing
@@ -44,7 +44,7 @@ committed contracts.
 ## Decision
 
 1. **Rename** the status value `started` → `running` now (contract, domain,
-   tests). The *event type* `cases.run.started.v1` is unchanged — it is the
+   tests). The _event type_ `cases.run.started.v1` is unchanged — it is the
    spec's own event name and already in the committed payload schemas.
 2. **Keep the queue in-memory** in `RunOrchestrator` for Slice 1. A queued
    run stays `requested` until a lease frees; promotion (oldest queued run
@@ -60,7 +60,7 @@ committed contracts.
 ## Consequences
 
 - No feature loss: queueing, 429 on overflow, cancellation, and rejection
-  are all observable in Slice 1; only their *durability granularity* differs
+  are all observable in Slice 1; only their _durability granularity_ differs
   from the spec until the deferred slice.
 - `RunRecord` must expose queue position so the GUI can render "Run queued"
   without a durable state.

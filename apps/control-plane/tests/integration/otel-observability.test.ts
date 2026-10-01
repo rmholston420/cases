@@ -27,7 +27,11 @@ type Captured = {
   body: Buffer;
 };
 
-async function startCollector(): Promise<{ url: string; stop: () => Promise<void>; seen: Captured[] }> {
+async function startCollector(): Promise<{
+  url: string;
+  stop: () => Promise<void>;
+  seen: Captured[];
+}> {
   const seen: Captured[] = [];
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const chunks: Buffer[] = [];
@@ -52,9 +56,7 @@ async function startCollector(): Promise<{ url: string; stop: () => Promise<void
     url,
     seen,
     stop: () =>
-      new Promise<void>((resolve, reject) =>
-        server.close((err) => (err ? reject(err) : resolve()))
-      )
+      new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())))
   };
 }
 
@@ -74,7 +76,12 @@ describe("OtelObservability (real OTLP sink)", () => {
   function findSpan(
     doc: Record<string, unknown>,
     name: string
-  ): { traceId: string; spanId: string; parentSpanId: string; attrs: Record<string, unknown> } | null {
+  ): {
+    traceId: string;
+    spanId: string;
+    parentSpanId: string;
+    attrs: Record<string, unknown>;
+  } | null {
     const resourceSpans = (doc["resourceSpans"] ?? []) as Record<string, unknown>[];
     for (const rs of resourceSpans) {
       const scopeSpans = (rs["scopeSpans"] ?? []) as Record<string, unknown>[];
@@ -83,7 +90,10 @@ describe("OtelObservability (real OTLP sink)", () => {
         for (const sp of spans) {
           if (sp["name"] === name) {
             const attrs: Record<string, unknown> = {};
-            for (const a of (sp["attributes"] ?? []) as { key: string; value: Record<string, unknown> }[]) {
+            for (const a of (sp["attributes"] ?? []) as {
+              key: string;
+              value: Record<string, unknown>;
+            }[]) {
               const v = a.value;
               attrs[a.key] =
                 v["stringValue"] ?? v["intValue"] ?? v["boolValue"] ?? v["doubleValue"] ?? null;

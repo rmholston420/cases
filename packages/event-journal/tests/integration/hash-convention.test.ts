@@ -57,10 +57,7 @@ function eventsFor(adapter: string): DomainEventInput<Record<string, unknown>>[]
  * sha256 over {previousHash, envelope} where the envelope EXCLUDES
  * previousHash and eventHash.
  */
-async function expectAuditorValidChain(
-  journal: EventJournalPort,
-  runId: string
-): Promise<void> {
+async function expectAuditorValidChain(journal: EventJournalPort, runId: string): Promise<void> {
   // The auditor imports computeEventHash + GENESIS_HASH and runs exactly
   // this loop; import here so the test and the auditor share one source of
   // truth for the recomputation.
@@ -104,8 +101,8 @@ describe("journal hash convention ↔ auditor recomputation", () => {
     const runId = "run-sqlite-verify";
     for (const input of eventsFor("sqlite-verify")) await journal.append(input);
     // The journal's own integrity replay must pass on its own writes.
-    expect(
-      () => (journal as unknown as { verifyChain(r: string): string }).verifyChain(runId)
+    expect(() =>
+      (journal as unknown as { verifyChain(r: string): string }).verifyChain(runId)
     ).not.toThrow();
     await journal.close();
   });

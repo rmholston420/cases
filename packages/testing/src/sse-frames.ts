@@ -30,7 +30,11 @@ export function frame(f: SseFrame, eol: "\n" | "\r\n" = "\n"): string {
  * Re-slice concatenated frames into chunks of `chunkSize` bytes.
  * `offset` shifts the cut points so frames split at varied boundaries.
  */
-export function fragmentFrames(frames: readonly SseFrame[], chunkSize: number, offset = 0): string[] {
+export function fragmentFrames(
+  frames: readonly SseFrame[],
+  chunkSize: number,
+  offset = 0
+): string[] {
   const all = frames.map((f) => frame(f)).join("");
   const chunks: string[] = [];
   let pos = 0;

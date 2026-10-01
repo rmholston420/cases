@@ -16,12 +16,12 @@ ADR-0005 (AG-UI SSE transport — the smoke's stream/replay frames), ADR-0016
 The root `package.json` already declared four scripts, each pointing at a file that
 did not exist:
 
-| npm script            | referenced file               | status before |
-|-----------------------|-------------------------------|---------------|
-| `dev`                 | `scripts/dev-server.ts`       | **missing**   |
-| `migrate`             | `scripts/migrate.ts`          | **missing**   |
-| `contracts:generate`  | `scripts/generate-contracts.ts` | **missing** |
-| `smoke:live`          | `evals/runners/live-smoke.ts` | **missing** (`evals/` tree absent) |
+| npm script           | referenced file                 | status before                      |
+| -------------------- | ------------------------------- | ---------------------------------- |
+| `dev`                | `scripts/dev-server.ts`         | **missing**                        |
+| `migrate`            | `scripts/migrate.ts`            | **missing**                        |
+| `contracts:generate` | `scripts/generate-contracts.ts` | **missing**                        |
+| `smoke:live`         | `evals/runners/live-smoke.ts`   | **missing** (`evals/` tree absent) |
 
 So every one of those commands crashed on a cold checkout. The spec names the
 capability behind each (§Port allocation: control plane + Vite dev server; §SQLite
@@ -96,11 +96,11 @@ generated files are current" DoD line:
   `generated/schemas/` (the runtime still reads the originals; `generated/` is the
   audited, checksummed snapshot the DoD names).
 - Writes `generated/manifest.json`: `{ openapiVersion, apiVersion, files:
-  [{ path, sha256 }] }` — a deterministic (path-sorted) digest of every generated
+[{ path, sha256 }] }` — a deterministic (path-sorted) digest of every generated
   file.
 - **`--check`** — recomputes and compares against the committed files; exit 0 when
   current, exit 1 listing any that drifted/are missing. CI runs `--check`; `pnpm
-  contracts:generate` writes.
+contracts:generate` writes.
 
 ### 4. `evals/runners/live-smoke.ts` — `pnpm smoke:live` (new `evals/` tree)
 
@@ -143,7 +143,7 @@ gate covers it (it was previously type-checked by no tsconfig).
   in the journal package (`CORE_SCHEMA`); re-typing it would drift. `CORE_SCHEMA` is
   now exported from `@cases/event-journal` and is the single source of truth; the
   script only adds the bookkeeping table + checksum.
-- **Have `contracts:generate` *derive* the schemas from the OpenAPI doc.** Rejected —
+- **Have `contracts:generate` _derive_ the schemas from the OpenAPI doc.** Rejected —
   the six schemas are hand-authored contract sources (they validate the runtime);
   deriving them from the doc would invert authority and they are not currently
   `$ref`s of the OpenAPI doc. The generator's job is to snapshot + checksum what the
@@ -175,7 +175,7 @@ gate covers it (it was previously type-checked by no tsconfig).
     reported `current (7 files)`; `manifest.json` parsed with 7 `sha256` entries.
   - `pnpm smoke:live` against the running stack: `PASS healthz`, `PASS llm /models`
     (1 model: qwen3.8-27b-code), `PASS POST /runs` (run …running), `PASS SSE run
-    stream` (`RUN_FINISHED`, real content `"pong"`), `PASS journal replay` (7 frames
+stream` (`RUN_FINISHED`, real content `"pong"`), `PASS journal replay` (7 frames
     replayed, text reconstructed) — **5/5 PASS, exit 0**.
   - `pnpm dev` (run with the stack already holding :8420/:8421): spawned both
     children, `[web]`-prefixed streaming, the web child hit EADDRINUSE → crash

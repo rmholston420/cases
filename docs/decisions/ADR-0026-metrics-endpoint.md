@@ -14,9 +14,9 @@ config, `OTEL_ENABLED=false`, yields a present-but-empty `/metrics`).
 
 The observability spec's API surface (line 855) requires a `GET /metrics`
 endpoint that serves a live Prometheus exposition, and the env config
-defines `CASES_METRICS_PATH=/metrics`. OTLP-HTTP metric *push* is already
+defines `CASES_METRICS_PATH=/metrics`. OTLP-HTTP metric _push_ is already
 wired (ADR-0018: `OTLPMetricExporter` under a `PeriodicExportingMetricReader`),
-but the *pull* endpoint — the thing a Prometheus scraper or `curl /metrics`
+but the _pull_ endpoint — the thing a Prometheus scraper or `curl /metrics`
 exercises — was absent.
 
 The canonical OpenTelemetry mechanism for this is
@@ -52,6 +52,7 @@ Two facts from the 0.222.0 source shape the design:
    `node:http`-typed handler cannot be named on `ObservabilityPort` without
    pulling a Node dependency into the framework layer. Instead the port declares
    a structural, node-free type:
+
    ```ts
    /** The raw HTTP response the handler writes the exposition to. */
    export interface HttpServerResponse {
@@ -65,6 +66,7 @@ Two facts from the 0.222.0 source shape the design:
      | ((request: unknown, response: HttpServerResponse) => void)
      | undefined;
    ```
+
    The `request` parameter is `unknown` (OTel ignores it, so the route passes
    `request.raw` through honestly without a `node:http` cast in the port).
    `NoopObservability.metricsHandler()` returns `undefined`. The single

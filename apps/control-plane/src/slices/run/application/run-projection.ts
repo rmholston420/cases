@@ -82,8 +82,7 @@ export async function rebuildProjections(
     if (requested === undefined) continue;
     const mandate = asRequestedMandate(requested.data);
     const model = typeof mandate?.model === "string" ? mandate.model : "";
-    const policyVersion =
-      typeof mandate?.policyVersion === "string" ? mandate.policyVersion : "";
+    const policyVersion = typeof mandate?.policyVersion === "string" ? mandate.policyVersion : "";
     if (model.length === 0) continue;
 
     // Replay: apply each lifecycle event in order; the terminal event (if

@@ -26,11 +26,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { InMemoryJournal } from "@cases/event-journal";
-import type {
-  DomainEventInput,
-  EventJournalPort,
-  StoredEvent
-} from "@cases/event-journal";
+import type { DomainEventInput, EventJournalPort, StoredEvent } from "@cases/event-journal";
 import {
   ALGEDONIC_TRIGGERS_V1,
   allow,
@@ -55,10 +51,7 @@ import {
   type RunLeasePort,
   type TerminalAuditPort
 } from "../../src/slices/run/index.js";
-import {
-  FixedClock,
-  SequentialIdGenerator
-} from "../../src/slices/foundation/ports/supporting.js";
+import { FixedClock, SequentialIdGenerator } from "../../src/slices/foundation/ports/supporting.js";
 import type { PolicyPort } from "../../src/slices/foundation/ports/governance.js";
 
 const AUDIT_EVENT_TYPES = [
@@ -174,10 +167,7 @@ class CorruptingJournal implements EventJournalPort {
   async append<T>(input: DomainEventInput<T>): Promise<StoredEvent<T>> {
     return this.inner.append(input);
   }
-  async appendExpected<T>(
-    input: DomainEventInput<T>,
-    expected: number
-  ): Promise<StoredEvent<T>> {
+  async appendExpected<T>(input: DomainEventInput<T>, expected: number): Promise<StoredEvent<T>> {
     // The orchestrator journals every event through appendExpected (not
     // append) — that is the path the corruption must intercept.
     const stored = await this.inner.appendExpected(input, expected);
@@ -293,9 +283,7 @@ describe("RunOrchestrator × S3* terminal audit (wiring)", () => {
     const events = await inner.read(runId);
     // Check 15 at the wiring level: the operational prefix is EXACTLY the
     // mandated sequence — nothing reordered, rewritten, or dropped.
-    expect(events.slice(0, 9).map((e) => e.type)).toEqual([
-      ...OPERATIONAL_COMPLETION_SEQUENCE
-    ]);
+    expect(events.slice(0, 9).map((e) => e.type)).toEqual([...OPERATIONAL_COMPLETION_SEQUENCE]);
     // The audit appended exactly one new event: completed(passed).
     const auditEvents = events.filter((e) =>
       (AUDIT_EVENT_TYPES as readonly string[]).includes(e.type)
@@ -323,9 +311,7 @@ describe("RunOrchestrator × S3* terminal audit (wiring)", () => {
     const events = await inner.read(runId);
     // Operational history still complete (the corruption is in the HASH,
     // not the envelope) — check 15 holds.
-    expect(events.slice(0, 9).map((e) => e.type)).toEqual([
-      ...OPERATIONAL_COMPLETION_SEQUENCE
-    ]);
+    expect(events.slice(0, 9).map((e) => e.type)).toEqual([...OPERATIONAL_COMPLETION_SEQUENCE]);
 
     // Exactly one critical finding (hash-chain break): the audit chain
     // journaled it, recorded the failed outcome, and raised the signal.

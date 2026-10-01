@@ -72,9 +72,7 @@ export class SequenceMismatchError extends JournalError {
     readonly expected: number,
     readonly actual: number
   ) {
-    super(
-      `sequence mismatch for run ${runId}: expected previous ${expected}, actual ${actual}`
-    );
+    super(`sequence mismatch for run ${runId}: expected previous ${expected}, actual ${actual}`);
   }
 }
 

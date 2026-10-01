@@ -4,5 +4,11 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["scripts", "evals/runners", "vitest.workspace.ts", "vitest.shared.ts", "eslint.config.js"]
+  "include": [
+    "scripts",
+    "evals/runners",
+    "vitest.workspace.ts",
+    "vitest.shared.ts",
+    "eslint.config.js"
+  ]
 }

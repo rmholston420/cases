@@ -205,13 +205,7 @@
     "runMandate": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "userPrompt",
-        "model",
-        "budget",
-        "policyVersion",
-        "requestedCapabilities"
-      ],
+      "required": ["userPrompt", "model", "budget", "policyVersion", "requestedCapabilities"],
       "properties": {
         "userPrompt": { "type": "string", "minLength": 1, "maxLength": 131072 },
         "model": { "type": "string", "minLength": 1 },

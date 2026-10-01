@@ -2,6 +2,6 @@ export type {
   Constitution,
   ConstitutionInfo,
   ConstitutionInvariant,
-  ConstitutionLoader,
+  ConstitutionLoader
 } from "./constitution.js";
 export { ConstitutionError, FileConstitutionLoader } from "./constitution.js";

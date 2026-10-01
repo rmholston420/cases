@@ -5,6 +5,6 @@ export type {
   LlmConfig,
   ObservabilityConfig,
   ReasoningPolicy,
-  RunsConfig,
+  RunsConfig
 } from "./configuration.js";
 export { ConfigurationError, FileConfigurationLoader } from "./configuration.js";

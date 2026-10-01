@@ -32,8 +32,7 @@ async function appendRunEvent(
     time: "2026-10-01T00:00:00.000Z",
     type,
     subject: runId,
-    dataschema:
-      "https://cases.dev/schemas/event-payloads.schema.json#runRequested",
+    dataschema: "https://cases.dev/schemas/event-payloads.schema.json#runRequested",
     correlationId: runId,
     runId,
     policyVersion: POLICY,
@@ -75,7 +74,9 @@ describe("sweepJournal (db-recover)", () => {
     // Tamper on disk: edit the stored envelope without re-hashing.
     const raw = new DatabaseSync(file);
     raw
-      .prepare("UPDATE events SET data_json = ? WHERE run_id = ? AND event_type = 'cases.run.requested.v1'")
+      .prepare(
+        "UPDATE events SET data_json = ? WHERE run_id = ? AND event_type = 'cases.run.requested.v1'"
+      )
       .run(JSON.stringify({ __tampered: true }), "run-tampered");
     raw.close();
 

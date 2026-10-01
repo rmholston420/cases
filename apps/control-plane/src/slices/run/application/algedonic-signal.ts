@@ -12,7 +12,10 @@
  * foundation trigger ids); a domain module would need a cross-slice
  * domain import, which the architecture rules forbid.
  */
-import type { AlgedonicSignal, AlgedonicSeverity } from "../../../slices/foundation/domain/policy.js";
+import type {
+  AlgedonicSignal,
+  AlgedonicSeverity
+} from "../../../slices/foundation/domain/policy.js";
 import type { ALGEDONIC_TRIGGERS_V1 } from "../../../slices/foundation/domain/policy.js";
 import type { AuditFinding } from "../domain/audit.js";
 
@@ -29,10 +32,7 @@ export type AlgedonicTriggerId = (typeof ALGEDONIC_TRIGGERS_V1)[number];
  * an unclassifiable integrity threat must be surfaced under the
  * "the audit record itself is suspect" trigger, never silenced.
  */
-export const FINDING_CODE_TO_TRIGGER: Record<
-  AuditFinding["code"],
-  AlgedonicTriggerId
-> = {
+export const FINDING_CODE_TO_TRIGGER: Record<AuditFinding["code"], AlgedonicTriggerId> = {
   "requested-count": "audit_journal_failure",
   "admitted-count": "audit_journal_failure",
   "rejected-run-started": "policy_bypass_attempt",
@@ -54,9 +54,7 @@ export const FINDING_CODE_TO_TRIGGER: Record<
  * `audit_journal_failure` — a conservative trigger that means "the audit
  * record itself needs a human", not a guess about the underlying cause.
  */
-export function triggerForFindingCode(
-  code: AuditFinding["code"]
-): AlgedonicTriggerId {
+export function triggerForFindingCode(code: AuditFinding["code"]): AlgedonicTriggerId {
   return FINDING_CODE_TO_TRIGGER[code] ?? "audit_journal_failure";
 }
 

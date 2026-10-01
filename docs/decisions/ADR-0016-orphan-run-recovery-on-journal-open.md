@@ -14,7 +14,7 @@ the durable journal keeps a lane that never reaches a terminal event
 Consequences left unaddressed:
 
 1. **G3's projection rebuild** (project the journal back into an API read model)
-   would surface a run that is *permanently* non-terminal — the GUI shows a run
+   would surface a run that is _permanently_ non-terminal — the GUI shows a run
    spinning forever.
 2. Any consumer that derives "active run" from the journal (watchers, the
    readiness probe's run lane) sees the same phantom.
@@ -25,7 +25,7 @@ Consequences left unaddressed:
 The API read path itself is unaffected by design: `getRunRecord` is backed by an
 in-memory `Map` in the orchestrator, so after restart the API simply 404s for
 those run ids (they never reappear as "active" in the GUI). The defect is in the
-*journal*, the system of record.
+_journal_, the system of record.
 
 ## Decision
 
@@ -38,8 +38,8 @@ recovery sweep:
 2. For each run whose lane **contains no terminal event**, append one terminal
    event: `cases.run.failed.v1` with
    `data: { terminalReason: "failed", errorCode: "orphan-recovered",
-   recovered: true, recoveredNote: "closed on journal open: no terminal event
-   recorded" }`.
+recovered: true, recoveredNote: "closed on journal open: no terminal event
+recorded" }`.
 3. The append goes through `journal.appendExpected(expected=lastSequence)`, so
    the sweep can never silently clobber a lane a still-live writer extended
    between enumeration and write (optimistic concurrency; a `SequenceConflictError`
@@ -55,8 +55,8 @@ recovery sweep:
 6. Recovered run ids are exposed on the composition root
    (`recoveredOrphans: readonly string[]`) and logged at startup.
 
-Terminal detection scans the *whole* lane, not just the last event:
-`cases.audit.completed.v1` legitimately lands *after* `cases.run.completed.v1`
+Terminal detection scans the _whole_ lane, not just the last event:
+`cases.audit.completed.v1` legitimately lands _after_ `cases.run.completed.v1`
 (G1c), so "last event is non-terminal" is not equivalent to "run is non-terminal".
 
 ## Consequences

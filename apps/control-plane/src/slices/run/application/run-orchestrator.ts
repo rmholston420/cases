@@ -550,9 +550,7 @@ export class RunOrchestrator {
     const live = [...this.runs.values()].map((run) => this.toRecord(run));
     // Restored (journal-rebuilt) terminal runs, excluding any id that now
     // has a live aggregate (a live run supersedes its restored record).
-    const restored = [...this.restored.values()].filter(
-      (record) => !this.runs.has(record.id)
-    );
+    const restored = [...this.restored.values()].filter((record) => !this.runs.has(record.id));
     const records = [...live, ...restored];
     return records.sort((a, b) => (a.requestedAt < b.requestedAt ? 1 : -1));
   }
@@ -706,7 +704,9 @@ export class RunOrchestrator {
       // failures and re-threw; this only catches hook-level surprises.
       // One human-safe diagnostic line (the application layer has no
       // logger port; the message never carries raw reasoning or stacks).
-      console.error(`[cases] terminal audit hook error for run ${run.id}: ${safeSummary(error) ?? "unknown"}`);
+      console.error(
+        `[cases] terminal audit hook error for run ${run.id}: ${safeSummary(error) ?? "unknown"}`
+      );
     }
   }
 }

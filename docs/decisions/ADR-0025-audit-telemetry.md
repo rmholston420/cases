@@ -53,7 +53,7 @@ place, with no per-call-site instrumentation.
    before the SDK is live).
 
 3. **Inert when telemetry is absent.** `createTelemetryAuditor(inner,
-   undefined)` returns the inner auditor **unchanged** — no NOOP surface to
+undefined)` returns the inner auditor **unchanged** — no NOOP surface to
    maintain, so shell / unit paths run the byte-for-byte same audit code the
    operational tests already exercise.
 

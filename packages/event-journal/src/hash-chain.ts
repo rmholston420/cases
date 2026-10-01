@@ -38,10 +38,7 @@ export function sha256Hex(input: string | Buffer): string {
 }
 
 /** Compute an event hash from the previous hash and the stored envelope. */
-export function computeEventHash(
-  previousHash: string,
-  event: Record<string, unknown>
-): string {
+export function computeEventHash(previousHash: string, event: Record<string, unknown>): string {
   const { eventHash: _ignored, ...envelope } = event;
   return sha256Hex(canonicalJson({ previousHash, envelope }));
 }

@@ -34,11 +34,7 @@ import type { AlgedonicPort } from "../../foundation/ports/governance.js";
 import type { AlgedonicSignal } from "../../foundation/domain/policy.js";
 import type { ClockPort, IdGeneratorPort } from "../../foundation/ports/supporting.js";
 import { algedonicSignalForFinding } from "./algedonic-signal.js";
-import {
-  type AuditFinding,
-  type AuditReport,
-  severityRank
-} from "../domain/audit.js";
+import { type AuditFinding, type AuditReport, severityRank } from "../domain/audit.js";
 import type { RunAuditor } from "./audit-service.js";
 
 const FINDING_RAISED_DATASCHEMA =
@@ -123,10 +119,7 @@ export class AuditCompletionService {
     return { report, criticalRaised: raised.length > 0 };
   }
 
-  private findingRaisedEvent(
-    runId: string,
-    finding: AuditFinding
-  ): DomainEventInput {
+  private findingRaisedEvent(runId: string, finding: AuditFinding): DomainEventInput {
     return {
       id: this.deps.ids.newId("event"),
       time: this.deps.clock.now(),

@@ -26,8 +26,7 @@ function appendRunEvent(
     time: "2026-10-01T00:00:00.000Z",
     type,
     subject: runId,
-    dataschema:
-      "https://cases.dev/schemas/event-payloads.schema.json#runRequested",
+    dataschema: "https://cases.dev/schemas/event-payloads.schema.json#runRequested",
     correlationId: runId,
     runId,
     policyVersion: POLICY,
