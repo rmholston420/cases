@@ -120,6 +120,145 @@
   filter: brightness(1.08);
 }
 
+/* ── Runs pane (task 8.4) ──────────────────────────────────────────── */
+.pane-runs {
+  display: flex;
+  flex-direction: column;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gap);
+}
+
+.pane-head h2 {
+  margin: 0;
+}
+
+.newrun {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--gap);
+}
+
+.newrun-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
+.newrun-input {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 64px;
+}
+
+.newrun-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.newrun-error {
+  margin: 0;
+  color: var(--err);
+  font-size: 14px;
+}
+
+.runlist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+  min-height: 0;
+}
+
+.runitem {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "status id"
+    "meta meta";
+  gap: 2px 8px;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--surface-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--fg);
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.runitem:hover {
+  background: var(--surface-2);
+}
+
+.runitem--selected {
+  background: var(--surface-2);
+  border-color: var(--accent-dim);
+}
+
+.runitem-status {
+  grid-area: status;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.runitem-status--running {
+  color: var(--info);
+}
+
+.runitem-status--completed {
+  color: var(--ok);
+}
+
+.runitem-status--failed {
+  color: var(--err);
+}
+
+.runitem-status--cancelled {
+  color: var(--warn);
+}
+
+.runitem-status--requested,
+.runitem-status--admitted {
+  color: var(--fg-dim);
+}
+
+.runitem-id {
+  grid-area: id;
+  font-size: 13px;
+  color: var(--fg-dim);
+}
+
+.runitem-meta {
+  grid-area: meta;
+  font-size: 12px;
+  color: var(--fg-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.runlist-error {
+  color: var(--err);
+}
+
 /* Mobile: one column; runs/evidence become drawers (task 8.4). */
 @media (max-width: 720px) {
   .app-descriptor {

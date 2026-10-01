@@ -79,6 +79,12 @@ export const api = {
     return request<RunRecord>(`/runs/${encodeURIComponent(runId)}`);
   },
 
+  /**
+   * POST /runs (spec §Run request). The wire shape is
+   * `{messages: [{id, role: "user", content}], threadId?, configuration?}` —
+   * the client assembles the required single user message; the server
+   * validates it against run-request.schema.json (422 on mismatch).
+   */
   createRun(
     body: {
       userPrompt: string;
@@ -89,7 +95,29 @@ export const api = {
     },
     signal?: AbortSignal
   ): Promise<CreateRunResponse> {
-    const init: RequestInit = { method: "POST", body: JSON.stringify(body) };
+    const wire: {
+      messages: { id: string; role: "user"; content: string }[];
+      threadId?: string;
+      configuration?: {
+        model?: string;
+        temperature?: number;
+        maxOutputTokens?: number;
+      };
+    } = { messages: [{ id: "m-1", role: "user", content: body.userPrompt }] };
+    if (body.threadId !== undefined && body.threadId !== null) {
+      wire.threadId = body.threadId;
+    }
+    const configuration: {
+      model?: string;
+      temperature?: number;
+      maxOutputTokens?: number;
+    } = {};
+    if (body.model !== undefined && body.model !== null) configuration.model = body.model;
+    if (body.temperature !== undefined) configuration.temperature = body.temperature;
+    if (body.maxOutputTokens !== undefined) configuration.maxOutputTokens = body.maxOutputTokens;
+    if (Object.keys(configuration).length > 0) wire.configuration = configuration;
+
+    const init: RequestInit = { method: "POST", body: JSON.stringify(wire) };
     if (signal !== undefined) init.signal = signal;
     return request<CreateRunResponse>("/runs", init);
   },

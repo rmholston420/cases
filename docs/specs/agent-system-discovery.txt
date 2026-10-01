@@ -1,0 +1,2017 @@
+AGENT SYSTEM DISCOVERY
+Generated: 2026-09-30T14:56:39-04:00
+Source: /home/rmholston/agent-system-discovery-20260930-145620
+
+
+================================================================
+FILE: containers/docker.txt
+================================================================
+$ command -v docker >/dev/null && docker version 2>&1; echo; command -v docker >/dev/null && docker info 2>&1 | head -n 150
+
+Client: Docker Engine - Community
+ Version:           29.6.2
+ API version:       1.55
+ Go version:        go1.26.5
+ Git commit:        dfc4efb
+ Built:             Thu Jul 16 16:12:23 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server:
+ Engine:
+  Version:          29.8.0
+  API version:      1.56 (minimum version 1.40)
+  Go version:       go1.26.7
+  Git commit:       3ce5872
+  Built:            Fri Sep 11 09:11:43 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.3.4
+  GitCommit:        db8809540e1a7a9da5d518876894933ff55692ab
+ runc:
+  Version:          1.5.1
+  GitCommit:        
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+
+Client: Docker Engine - Community
+ Version:    29.6.2
+ Context:    default
+ Debug Mode: false
+ Plugins:
+  buildx: Docker Buildx (Docker Inc.)
+    Version:  v0.35.0
+    Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+  compose: Docker Compose (Docker Inc.)
+    Version:  v5.3.1
+    Path:     /usr/libexec/docker/cli-plugins/docker-compose
+
+Server:
+ Containers: 31
+  Running: 2
+  Paused: 0
+  Stopped: 29
+ Images: 49
+ Server Version: 29.8.0
+ Storage Driver: overlay2
+  Backing Filesystem: extfs
+  Supports d_type: true
+  Using metacopy: false
+  Native Overlay Diff: true
+  userxattr: false
+ Logging Driver: json-file
+ Cgroup Driver: systemd
+ Cgroup Version: 2
+ Plugins:
+  Volume: local
+  Network: bridge host ipvlan macvlan null overlay
+  Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+ CDI spec directories:
+  /etc/cdi
+  /run/cdi
+ Discovered Devices:
+  cdi: nvidia.com/gpu=0
+  cdi: nvidia.com/gpu=GPU-4894b346-f516-d096-2807-282bd9c8fd8a
+  cdi: nvidia.com/gpu=GPU-aadfd29e-9959-e8b4-3493-06259343c390
+  cdi: nvidia.com/gpu=all
+ Swarm: inactive
+ Runtimes: io.containerd.runc.v2 nvidia runc
+ Default Runtime: runc
+ Init Binary: docker-init
+ containerd version: db8809540e1a7a9da5d518876894933ff55692ab
+ runc version: 
+ init version: de40ad0
+ Security Options:
+  apparmor
+   Profile: default
+  seccomp
+   Profile: builtin
+  cgroupns
+ Kernel Version: 7.0.0-30-generic
+ Operating System: Ubuntu Core 24
+ OSType: linux
+ Architecture: x86_64
+ CPUs: 24
+ Total Memory: 124.9GiB
+ Name: Collosus
+ ID: c59e6627-cb37-41de-9b64-f3d7060d21ab
+ Docker Root Dir: /var/snap/docker/common/var-lib-docker
+ Debug Mode: false
+ Experimental: false
+ Insecure Registries:
+  ::1/128
+  127.0.0.0/8
+ Live Restore Enabled: false
+ Firewall Backend: iptables
+  EnableUserlandProxy: true
+  UserlandProxyPath: /snap/docker/3613/bin/docker-proxy
+
+
+
+================================================================
+FILE: containers/podman-info.txt
+================================================================
+$ command -v podman >/dev/null && podman info --debug
+
+host:
+  arch: amd64
+  buildahVersion: 1.42.1
+  cgroupControllers:
+  - cpu
+  - memory
+  - pids
+  cgroupManager: systemd
+  cgroupVersion: v2
+  conmon:
+    package: conmon_2.1.13+ds1-2_amd64
+    path: /usr/bin/conmon
+    version: 'conmon version 2.1.13, commit: unknown'
+  cpuUtilization:
+    idlePercent: 97.4
+    systemPercent: 0.61
+    userPercent: 1.99
+  cpus: 24
+  databaseBackend: sqlite
+  distribution:
+    codename: resolute
+    distribution: ubuntu
+    version: "26.04"
+  eventLogger: journald
+  freeLocks: 2011
+  hostname: Collosus
+  idMappings:
+    gidmap:
+    - container_id: 0
+      host_id: 1000
+      size: 1
+    - container_id: 1
+      host_id: 100000
+      size: 65536
+    uidmap:
+    - container_id: 0
+      host_id: 1000
+      size: 1
+    - container_id: 1
+      host_id: 100000
+      size: 65536
+  kernel: 7.0.0-30-generic
+  linkmode: dynamic
+  logDriver: journald
+  memFree: 25799049216
+  memTotal: 134120013824
+  networkBackend: netavark
+  networkBackendInfo:
+    backend: netavark
+    dns:
+      package: aardvark-dns_1.16.0-3_amd64
+      path: /usr/lib/podman/aardvark-dns
+      version: aardvark-dns 1.16.0
+    package: netavark_1.16.1-3.1_amd64
+    path: /usr/lib/podman/netavark
+    version: netavark 1.16.1
+  ociRuntime:
+    name: runc
+    package: containerd.io_2.2.6-1~ubuntu.25.10~questing_amd64
+    path: /usr/bin/runc
+    version: |-
+      runc version 1.3.6
+      commit: v1.3.6-0-g491b69ba
+      spec: 1.2.1
+      go: go1.25.12
+      libseccomp: 2.6.0
+  os: linux
+  pasta:
+    executable: /usr/bin/pasta
+    package: passt_0.0~git20260120.386b5f5-1_amd64
+    version: |
+      pasta 0.0~git20260120.386b5f5-1
+      Copyright Red Hat
+      GNU General Public License, version 2 or later
+        <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>
+      This is free software: you are free to change and redistribute it.
+      There is NO WARRANTY, to the extent permitted by law.
+  remoteSocket:
+    exists: true
+    path: /run/user/1000/podman/podman.sock
+  rootlessNetworkCmd: pasta
+  security:
+    apparmorEnabled: false
+    capabilities: CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_FOWNER,CAP_FSETID,CAP_KILL,CAP_NET_BIND_SERVICE,CAP_SETFCAP,CAP_SETGID,CAP_SETPCAP,CAP_SETUID,CAP_SYS_CHROOT
+    rootless: true
+    seccompEnabled: true
+    seccompProfilePath: /usr/share/containers/seccomp.json
+    selinuxEnabled: false
+  serviceIsRemote: false
+  slirp4netns:
+    executable: /usr/bin/slirp4netns
+    package: slirp4netns_1.3.3-1_amd64
+    version: |-
+      slirp4netns version 1.3.3
+      commit: 944fa94090e1fd1312232cbc0e6b43585553d824
+      libslirp: 4.9.1
+      SLIRP_CONFIG_VERSION_MAX: 5
+      libseccomp: 2.6.0
+  swapFree: 160336916480
+  swapTotal: 161061269504
+  uptime: 110h 27m 15.00s (Approximately 4.58 days)
+  variant: ""
+plugins:
+  authorization: null
+  log:
+  - k8s-file
+  - none
+  - passthrough
+  - journald
+  network:
+  - bridge
+  - macvlan
+  - ipvlan
+  volume:
+  - local
+registries:
+  search:
+  - docker.io
+  - quay.io
+  - ghcr.io
+store:
+  configFile: /home/rmholston/.config/containers/storage.conf
+  containerStore:
+    number: 9
+    paused: 0
+    running: 0
+    stopped: 9
+  graphDriverName: overlay
+  graphOptions: {}
+  graphRoot: /home/rmholston/.local/share/containers/storage
+  graphRootAllocated: 2010547585024
+  graphRootUsed: 1515022278656
+  graphStatus:
+    Backing Filesystem: extfs
+    Native Overlay Diff: "true"
+    Supports d_type: "true"
+    Supports shifting: "false"
+    Supports volatile: "true"
+    Using metacopy: "false"
+  imageCopyTmpDir: /var/tmp
+  imageStore:
+    number: 39
+  runRoot: /run/user/1000/containers
+  transientStore: false
+  volumePath: /home/rmholston/.local/share/containers/storage/volumes
+version:
+  APIVersion: 5.7.0
+  BuildOrigin: Ubuntu
+  Built: 1771860932
+  BuiltTime: Mon Feb 23 10:35:32 2026
+  GitCommit: ""
+  GoVersion: go1.25.0
+  Os: linux
+  OsArch: linux/amd64
+  Version: 5.7.0
+
+
+
+================================================================
+FILE: containers/podman-storage.txt
+================================================================
+$ command -v podman >/dev/null && podman system df; echo; command -v podman >/dev/null && podman ps --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+
+Error: failed to get root file system size of container 33037f80a69fc6c1a2c93b2835a8146417829ec1671486dadbfdb5f10a260796: determining size of layer with ID "98bcfb39fbe79b3dbcb764440e371fde15f4d939cf45ac610fa725c51a8a8800": faccessat /home/rmholston/.local/share/containers/storage/overlay/98bcfb39fbe79b3dbcb764440e371fde15f4d939cf45ac610fa725c51a8a8800: no such file or directory
+
+CONTAINER ID  NAMES       IMAGE       STATUS      PORTS
+
+
+================================================================
+FILE: containers/podman-version.txt
+================================================================
+$ command -v podman >/dev/null && podman version
+
+Client:        Podman Engine
+Version:       5.7.0
+API Version:   5.7.0
+Go Version:    go1.25.0
+Built:         Mon Feb 23 10:35:32 2026
+Build Origin:  Ubuntu
+OS/Arch:       linux/amd64
+
+
+================================================================
+FILE: desktop/browsers.txt
+================================================================
+$ 
+for browser in firefox chromium chromium-browser google-chrome google-chrome-stable brave-browser; do
+  if command -v "$browser" >/dev/null 2>&1; then
+    printf "%-24s " "$browser"
+    "$browser" --version 2>&1 | head -n 1
+  fi
+done
+
+firefox                  [2529589] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+chromium                 Chromium 153.0.8010.52 built on Ubuntu 26.04.1 LTS
+google-chrome            Google Chrome 154.0.8037.57 
+google-chrome-stable     Google Chrome 154.0.8037.57 
+
+
+================================================================
+FILE: desktop/session.txt
+================================================================
+$ printf "XDG_SESSION_TYPE=%s\nXDG_CURRENT_DESKTOP=%s\nDESKTOP_SESSION=%s\nWAYLAND_DISPLAY=%s\nDISPLAY=%s\n" "${XDG_SESSION_TYPE-}" "${XDG_CURRENT_DESKTOP-}" "${DESKTOP_SESSION-}" "${WAYLAND_DISPLAY-}" "${DISPLAY-}"; echo; loginctl show-session "${XDG_SESSION_ID-}" 2>/dev/null | grep -E "^(Type|Class|Remote|State|Desktop|Name)="
+
+XDG_SESSION_TYPE=wayland
+XDG_CURRENT_DESKTOP=KDE
+DESKTOP_SESSION=plasma
+WAYLAND_DISPLAY=wayland-0
+DISPLAY=:0
+
+Name=rmholston
+Remote=no
+Desktop=KDE
+Type=wayland
+Class=user
+State=active
+
+
+================================================================
+FILE: development/git-config-safe.txt
+================================================================
+$ git --version; echo; git config --global --get init.defaultBranch 2>/dev/null; git config --global --get core.autocrlf 2>/dev/null; git config --global --get commit.gpgsign 2>/dev/null; git config --global --get user.signingkey 2>/dev/null | sed "s/./*/g"
+
+git version 2.53.0
+
+
+
+================================================================
+FILE: development/node.txt
+================================================================
+$ node --version 2>&1; npm --version 2>&1; corepack --version 2>&1; pnpm --version 2>&1; bun --version 2>&1
+
+v22.22.1
+9.2.0
+0.24.0
+11.18.0
+bash: line 1: bun: command not found
+
+
+================================================================
+FILE: development/packages.txt
+================================================================
+$ dpkg-query -W -f="${Package}\t${Version}\n" 2>/dev/null | grep -Ei "python3|nodejs|npm|podman|docker|nvidia|cuda|sqlite|postgres|redis|git|cmake|clang|gcc|rust|golang" | sort | head -n 500
+
+
+
+================================================================
+FILE: development/python.txt
+================================================================
+$ python3 --version; python3 -m pip --version 2>&1; python3 -m pip list --format=columns 2>&1 | head -n 300
+
+Python 3.14.4
+pip 25.1.1 from /usr/lib/python3/dist-packages/pip (python 3.14)
+Package                 Version         Editable project location
+----------------------- --------------- ------------------------------------
+aiofiles                25.1.0
+aiogram                 3.30.0
+aiohappyeyeballs        2.7.1
+aiohttp                 3.14.3
+aiosignal               1.4.0
+aiosqlite               0.22.1
+alembic                 1.18.4
+annotated-doc           0.0.5
+annotated-types         0.8.0
+anyio                   4.11.0
+argcomplete             3.6.3
+asn1crypto              1.5.1
+attrs                   26.1.0
+audioop-lts             0.2.2
+autocommand             2.2.2
+av                      18.1.0
+babel                   2.17.0
+bcc                     0.35.0
+bcrypt                  5.0.0
+blinker                 1.9.0
+Brlapi                  0.8.6
+build                   1.4.0
+CacheControl            0.14.3
+certifi                 2026.1.4
+chardet                 5.2.0
+chess                   1.11.2
+cleo                    2.2.1
+click                   8.4.2
+colorlog                6.12.0
+command-not-found       0.3
+coverage                7.15.4
+crcmod                  1.7
+crit                    4.2
+cryptography            46.0.5
+ctranslate2             4.8.1
+cuda-bindings           13.3.1
+cuda-pathfinder         1.7.0
+cuda-toolkit            13.0.3.0
+cupshelpers             1.0
+dasbus                  1.7
+dbus-python             1.4.0
+distlib                 0.4.0
+distro                  1.9.0
+distro-info             1.15
+docopt                  0.6.2
+docutils                0.22.4
+dulwich                 1.1.0
+edge-tts                7.2.8
+fastapi                 0.141.1
+faster-whisper          1.2.1
+fastimport              0.9.14
+fastjsonschema          2.21.1
+filelock                3.20.3
+findpython              0.7.1
+flatbuffers             25.12.19
+frozenlist              1.8.0
+fsspec                  2026.7.0
+ghp-import              2.1.0
+gpg                     2.0.0
+greenlet                3.3.2
+gyp-next                0.16.2
+h11                     0.16.0
+hf-xet                  1.6.0
+hidapi                  0.15.0
+html5lib-modern         1.2
+httpcore                1.0.9
+httpcore2               2.12.0
+httplib2                0.22.0
+httptools               0.8.0
+httpx                   0.28.1
+httpx2                  2.12.0
+huggingface_hub         1.27.0
+idna                    3.19
+inflect                 7.5.0
+iniconfig               2.1.0
+installer               0.7.0
+jaraco.classes          3.4.0
+jaraco.context          6.0.1
+jaraco.functools        4.1.0
+jaraco.text             4.0.0
+jeepney                 0.9.0
+Jinja2                  3.1.6
+jiter                   0.16.0
+joblib                  1.5.2
+keyring                 25.7.0
+language-selector       0.1
+launchpadlib            2.1.0
+lazr.restfulclient      0.14.6
+lazr.uri                1.0.6
+libvirt-python          12.0.0
+linkify-it-py           2.0.3
+liquidctl               1.16.0
+livereload              2.7.1
+llvmlite                0.49.0
+louis                   3.36.0
+lunr                    0.8.0
+magic-filter            1.0.12
+Mako                    1.3.10.dev0
+Markdown                3.10.2
+markdown-it-py          3.0.0
+MarkupSafe              3.0.3
+mdurl                   0.1.2
+mechanize               0.4.10
+mercurial               7.2
+mergedeep               1.3.4
+mkdocs                  1.6.1
+mkdocs-get-deps         0.2.0
+more-itertools          10.8.0
+mpmath                  1.3.0
+msgpack                 1.1.2
+multidict               6.7.1
+mutagen                 1.47.0
+netaddr                 1.3.0
+netifaces               0.11.0
+networkx                3.6.1
+nltk                    3.9.2
+numba                   0.67.0
+numpy                   2.3.5
+nvidia-cublas           13.1.1.3
+nvidia-cuda-cupti       13.0.85
+nvidia-cuda-nvrtc       13.0.88
+nvidia-cuda-runtime     13.0.96
+nvidia-cudnn-cu13       9.20.0.48
+nvidia-cufft            12.0.0.61
+nvidia-cufile           1.15.1.6
+nvidia-curand           10.4.0.35
+nvidia-cusolver         12.0.4.66
+nvidia-cusparse         12.6.3.3
+nvidia-cusparselt-cu13  0.8.1
+nvidia-ml-py            13.610.43
+nvidia-nccl-cu13        2.29.7
+nvidia-nvjitlink        13.3.33
+nvidia-nvshmem-cu13     3.4.5
+nvidia-nvtx             13.0.85
+oauthlib                3.3.1
+olefile                 0.47
+onnxruntime             1.29.0
+openai                  3.3.1
+openai-whisper          20250625
+packaging               26.0
+pathspec                1.0.4
+pbs-installer           2026.1.27
+pexpect                 4.9.0
+pillow                  12.1.1
+pip                     25.1.1
+pipx                    1.8.0
+pkginfo                 1.12.1.2
+platformdirs            4.9.4
+pluggy                  1.6.0
+poetry                  2.3.2
+poetry-core             2.3.1
+propcache               0.5.2
+protobuf                7.36.0
+psutil                  7.1.0
+ptyprocess              0.7.0
+pyasyncore              1.0.2
+pycairo                 1.27.0
+pycriu                  4.2
+pycryptodomex           3.20.0
+pycups                  2.0.4
+pydantic                2.13.4
+pydantic_core           2.46.4
+pydub                   0.25.1
+Pygments                2.19.2
+PyGObject               3.56.2
+pyinotify               0.9.6
+PyJWT                   2.10.1
+pylibacl                0.7.2
+pynvml                  13.0.1
+pyparsing               3.3.2
+pyproject_hooks         1.2.0
+PyQt6                   6.10.2
+PyQt6_sip               13.11.0
+pytest                  9.0.2
+pytest-asyncio          1.4.0
+pytest-cov              7.1.0
+python-apt              3.1.0+ubuntu1.1
+python-dateutil         2.9.0
+python-debian           1.0.1+ubuntu2
+python-dotenv           1.2.3
+python-multipart        0.0.32
+pyusb                   1.3.1
+pyxattr                 0.8.1
+pyxdg                   0.28
+PyYAML                  6.0.3
+pyyaml_env_tag          1.1
+RapidFuzz               3.12.2
+regex                   2025.9.18
+requests                2.32.5
+requests-toolbelt       1.0.0
+respx                   0.23.1
+rich                    13.9.4
+roman-numerals          4.1.0
+screen-resolution-extra 0.0.0
+SecretStorage           3.5.0
+sentry-sdk              2.22.0
+setproctitle            1.3.7
+setuptools              78.1.1
+shellingham             1.5.4
+smbus                   1.1.post2
+sniffio                 1.3.1
+SQLAlchemy              2.0.45
+sshsig                  0.2.2
+starlette               1.6.0
+sympy                   1.14.0
+systemd-python          235
+tabulate                0.10.0
+tektos-ultima           0.1.0           /home/rmholston/dev/tektos-ultima-v1
+tiktoken                0.14.0
+tokenizers              0.23.1
+tomlkit                 0.13.3
+torch                   2.13.0
+tornado                 6.5.4
+tqdm                    4.67.3
+triton                  3.7.1
+trove-classifiers       2025.11.14.15
+truststore              0.10.4
+typeguard               4.4.4
+typing_extensions       4.15.0
+typing-inspection       0.4.4
+ubuntu-drivers-common   0.0.0
+ubuntu-pro-client       8001
+uc-micro-py             1.0.3
+ufw                     0.36.2
+unattended-upgrades     0.1
+urllib3                 2.6.3
+usb-creator             0.3.16
+userpath                1.9.2
+uvicorn                 0.38.0
+uvloop                  0.22.1
+virtualenv              20.36.1
+wadllib                 2.0.0
+watchdog                6.0.0
+watchfiles              1.2.0
+webencodings            0.5.1
+websockets              15.0.1
+wheel                   0.46.3
+wsproto                 1.3.2
+xdg                     5
+xkit                    0.0.0
+yarl                    1.24.5
+yt-dlp                  2026.8.19
+zipp                    3.23.0
+zstandard               0.25.0
+
+
+================================================================
+FILE: development/toolchains.txt
+================================================================
+$ 
+for cmd in \
+  git python3 python pipx uv poetry rye \
+  node npm pnpm yarn bun deno \
+  gcc g++ clang cmake ninja make \
+  rustc cargo go java javac \
+  curl jq sqlite3 psql redis-server \
+  podman docker docker-compose; do
+
+  printf "\n===== %s =====\n" "$cmd"
+
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "NOT INSTALLED"
+    continue
+  fi
+
+  path="$(command -v "$cmd")"
+  echo "$path"
+
+  CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    timeout --signal=TERM --kill-after=2s 5s \
+    "$path" --version </dev/null 2>&1 |
+    head -n 8
+
+  status="${PIPESTATUS[0]}"
+  echo "STATUS: $status"
+
+  if [ "$status" -eq 124 ]; then
+    echo "VERSION CHECK TIMED OUT"
+  elif [ "$status" -ne 0 ]; then
+    CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+      timeout --signal=TERM --kill-after=2s 5s \
+      "$path" version </dev/null 2>&1 |
+      head -n 8 || true
+  fi
+done
+
+
+===== git =====
+/usr/bin/git
+git version 2.53.0
+STATUS: 0
+
+===== python3 =====
+/usr/bin/python3
+Python 3.14.4
+STATUS: 0
+
+===== python =====
+/usr/bin/python
+Python 3.14.4
+STATUS: 0
+
+===== pipx =====
+/usr/bin/pipx
+1.8.0
+STATUS: 0
+
+===== uv =====
+/home/rmholston/.local/bin/uv
+uv 0.12.2 (x86_64-unknown-linux-gnu)
+STATUS: 0
+
+===== poetry =====
+/usr/bin/poetry
+Poetry (version 2.3.2)
+STATUS: 0
+
+===== rye =====
+NOT INSTALLED
+
+===== node =====
+/usr/bin/node
+v22.22.1
+STATUS: 0
+
+===== npm =====
+/usr/bin/npm
+9.2.0
+STATUS: 0
+
+===== pnpm =====
+/home/rmholston/.nvm/versions/node/v24.16.0/bin/pnpm
+11.18.0
+STATUS: 0
+
+===== yarn =====
+/home/rmholston/.nvm/versions/node/v24.16.0/bin/yarn
+1.22.22
+STATUS: 0
+
+===== bun =====
+NOT INSTALLED
+
+===== deno =====
+NOT INSTALLED
+
+===== gcc =====
+/usr/bin/gcc
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+STATUS: 0
+
+===== g++ =====
+/usr/bin/g++
+g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+STATUS: 0
+
+===== clang =====
+NOT INSTALLED
+
+===== cmake =====
+/usr/bin/cmake
+cmake version 4.2.3
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+STATUS: 0
+
+===== ninja =====
+/usr/bin/ninja
+1.13.2
+STATUS: 0
+
+===== make =====
+/usr/bin/make
+GNU Make 4.4.1
+Built for x86_64-pc-linux-gnu
+Copyright (C) 1988-2023 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+STATUS: 0
+
+===== rustc =====
+NOT INSTALLED
+
+===== cargo =====
+NOT INSTALLED
+
+===== go =====
+NOT INSTALLED
+
+===== java =====
+/usr/bin/java
+openjdk 25.0.4.1 2026-08-18
+OpenJDK Runtime Environment (build 25.0.4.1+1-1-26.04.4-Ubuntu)
+OpenJDK 64-Bit Server VM (build 25.0.4.1+1-1-26.04.4-Ubuntu, mixed mode, sharing)
+STATUS: 0
+
+===== javac =====
+NOT INSTALLED
+
+===== curl =====
+/usr/bin/curl
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+Release-Date: 2026-01-07, security patched: 8.18.0-1ubuntu2.7
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+STATUS: 0
+
+===== jq =====
+/usr/bin/jq
+jq-1.8.1
+STATUS: 0
+
+===== sqlite3 =====
+/usr/bin/sqlite3
+3.46.1 2024-08-13 09:16:08 c9c2ab54ba1f5f46360f1b4f35d849cd3f080e6fc2b6c60e91b16c63f69aalt1 (64-bit)
+STATUS: 0
+
+===== psql =====
+/usr/bin/psql
+psql (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)
+STATUS: 0
+
+===== redis-server =====
+/usr/bin/redis-server
+Redis server v=8.0.5 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9729964261b8fc0f
+STATUS: 0
+
+===== podman =====
+/usr/bin/podman
+podman version 5.7.0
+STATUS: 0
+
+===== docker =====
+/usr/bin/docker
+Docker version 29.6.2, build dfc4efb
+STATUS: 0
+
+===== docker-compose =====
+/snap/bin/docker-compose
+Docker Compose version v5.5.1
+STATUS: 0
+
+
+================================================================
+FILE: gpu/cuda.txt
+================================================================
+$ command -v nvcc >/dev/null && nvcc --version; echo; command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=driver_version --format=csv,noheader
+
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Fri_May_08_10:53:34_AM_PDT_2026
+Cuda compilation tools, release 13.2, V13.2.86
+Build cuda_13.2.r13.2/compiler.37953736_0
+
+615.71.09
+
+
+================================================================
+FILE: gpu/nvidia-detailed.txt
+================================================================
+$ command -v nvidia-smi >/dev/null && nvidia-smi -q -d PERFORMANCE,POWER,CLOCK,TEMPERATURE,MEMORY,UTILIZATION
+
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Wed Sep 30 14:56:23 2026
+Driver Version                                         : 615.71.09 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+CUDA Version                                           : 13.4 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
+KMD Version                                            : 615.71.09
+CUDA UMD Version                                       : 13.4
+
+Attached GPUs                                          : 1
+GPU 00000000:01:00.0
+    Performance State                                  : P5
+    Clocks Event Reasons
+        Idle                                           : Not Active
+        Applications Clocks Setting                    : Not Active
+        SW Power Cap                                   : Not Active
+        HW Slowdown                                    : Not Active
+            HW Thermal Slowdown                        : Not Active
+            HW Power Brake Slowdown                    : Not Active
+        Sync Boost                                     : Not Active
+        SW Thermal Slowdown                            : Not Active
+        Display Clock Setting                          : Not Active
+        Board Limit                                    : Not Active
+        Reliability                                    : Active
+    Clocks Event Reasons Counters
+        SW Power Capping                               : 39891408751 us
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : 0 us
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    FB Memory Usage
+        Total                                          : 32607 MiB
+        Reserved                                       : 408 MiB
+        Used                                           : 29385 MiB
+        Free                                           : 2815 MiB
+    BAR1 Memory Usage
+        Total                                          : 32768 MiB
+        Used                                           : 43 MiB
+        Free                                           : 32725 MiB
+    Conf Compute Protected Memory Usage
+        Total                                          : 0 MiB
+        Used                                           : 0 MiB
+        Free                                           : 0 MiB
+    Utilization
+        GPU                                            : 1 %
+        Memory                                         : 5 %
+        Encoder                                        : 0 %
+        Decoder                                        : 0 %
+        JPEG                                           : 0 %
+        OFA                                            : 0 %
+    GPU Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 4 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    Memory Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 7 %
+        Min                                            : 1 %
+        Avg                                            : 3 %
+    ENC Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    DEC Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    JPG Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    OFA Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    Temperature
+        GPU Current Temp                               : 31 C
+        GPU Current Max Temp                           : N/A
+        GPU Current T.Limit Temp                       : 58 C
+        GPU Shutdown T.Limit Temp Specification        : -5 C
+        GPU Slowdown T.Limit Temp Specification        : -2 C
+        GPU Max Operating T.Limit Temp Specification   : 0 C
+        GPU Target Temperature Specification           : N/A
+        Memory Current Temp                            : N/A
+        Memory Max Operating T.Limit Temp Specification: N/A
+    GPU Power Readings
+        Average Power Draw                             : 34.46 W
+        Instantaneous Power Draw                       : 43.04 W
+        GPU Ceiling Power Limit
+            Current Power Limit                        : 400.00 W
+            Requested Power Limit                      : 400.00 W
+            Default Power Limit                        : 600.00 W
+        GPU Base Power
+            Current Base Power                         : N/A
+            Requested Base Power                       : N/A
+            Default Base Power                         : N/A
+            Adaptive TGP Adjusted Base Power           : N/A
+        Min Power Limit                                : 400.00 W
+        Max Power Limit                                : 600.00 W
+    Power Samples
+        Duration                                       : 2.36 sec
+        Number of Samples                              : 119
+        Max                                            : 64.73 W
+        Min                                            : 19.60 W
+        Avg                                            : 43.49 W
+    GPU Memory Power Readings 
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+    Module Power Readings
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+        Current Power Limit                            : N/A
+        Requested Power Limit                          : N/A
+        Default Power Limit                            : N/A
+        Min Power Limit                                : N/A
+        Max Power Limit                                : N/A
+    EDPp Multiplier                                    : N/A
+    Clocks
+        Graphics                                       : 2497 MHz
+        SM                                             : 2497 MHz
+        Memory                                         : 810 MHz
+        Video                                          : 2122 MHz
+    Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Default Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 3135 MHz
+        SM                                             : 3135 MHz
+        Memory                                         : 14001 MHz
+        Video                                          : 3090 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : N/A
+    SM Clock Samples
+        Duration                                       : N/A
+        Number of Samples                              : N/A
+        Max                                            : N/A
+        Min                                            : N/A
+        Avg                                            : N/A
+    Memory Clock Samples
+        Duration                                       : N/A
+        Number of Samples                              : N/A
+        Max                                            : N/A
+        Min                                            : N/A
+        Avg                                            : N/A
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+    DLA Clocks
+        Engine                                         : N/A
+        Max Engine                                     : N/A
+
+
+
+================================================================
+FILE: gpu/nvidia-processes.txt
+================================================================
+$ command -v nvidia-smi >/dev/null && nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv
+
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-4894b346-f516-d096-2807-282bd9c8fd8a, 3118, /home/rmholston/llama.cpp/build/bin/llama-server, 26280 MiB
+GPU-4894b346-f516-d096-2807-282bd9c8fd8a, 3127, /home/rmholston/dev/kosmos-lms/.venv/bin/python, 1074 MiB
+GPU-4894b346-f516-d096-2807-282bd9c8fd8a, 2289550, /home/rmholston/.hermes/hermes-agent/venv/bin/python3, 742 MiB
+GPU-4894b346-f516-d096-2807-282bd9c8fd8a, 2493581, /opt/google/chrome/chrome --type=gpu-process --gpu-recent-crash-count=0 --ozone-platform=wayland --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=2493530 --enable-crash-reporter=? --change-stack-guard-on-fork=enable --gpu-preferences=YAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAASAAAAAAAAAABAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAMAAAAAQAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --shared-files --metrics-shmem-handle=4?i?12322333563928990587?13069701929100987858?262144 --field-trial-handle=3?i?17379129915840126529?13018519353291304318?262144 --enable-features=WebBluetooth?WebBluetoothConfirmPairingSupport?WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7?i?7397241910501027329?16669484510117585867?4 --trace-process-track-uuid=3190708988185955192, 281 MiB
+
+
+================================================================
+FILE: gpu/nvidia-query.txt
+================================================================
+$ command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=index,uuid,name,pci.bus_id,driver_version,vbios_version,memory.total,memory.used,memory.free,utilization.gpu,utilization.memory,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.sm,clocks.current.memory,pstate --format=csv
+
+index, uuid, name, pci.bus_id, driver_version, vbios_version, memory.total [MiB], memory.used [MiB], memory.free [MiB], utilization.gpu [%], utilization.memory [%], temperature.gpu, power.draw [W], power.limit [W], clocks.current.graphics [MHz], clocks.current.sm [MHz], clocks.current.memory [MHz], pstate
+0, GPU-4894b346-f516-d096-2807-282bd9c8fd8a, NVIDIA GeForce RTX 5090, 00000000:01:00.0, 615.71.09, 98.02.2E.40.E1, 32607 MiB, 29314 MiB, 2887 MiB, 2 %, 3 %, 32, 50.68 W, 400.00 W, 2497 MHz, 2497 MHz, 810 MHz, P5
+
+
+================================================================
+FILE: gpu/nvidia-summary.txt
+================================================================
+$ command -v nvidia-smi >/dev/null && nvidia-smi
+
+Wed Sep 30 14:56:22 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 615.71.09              KMD Version: 615.71.09     CUDA UMD Version: 13.4     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 5090        On  |   00000000:01:00.0  On |                  N/A |
+|  0%   32C    P5             52W /  400W |   29314MiB /  32607MiB |      1%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            3118      C   ...ma.cpp/build/bin/llama-server      26280MiB |
+|    0   N/A  N/A            3127      C   ...v/kosmos-lms/.venv/bin/python       1074MiB |
+|    0   N/A  N/A            9755      G   /usr/bin/ksecretd                         6MiB |
+|    0   N/A  N/A           10137      G   /usr/bin/kwin_wayland                   185MiB |
+|    0   N/A  N/A           10245      G   /usr/bin/Xwayland                         8MiB |
+|    0   N/A  N/A           10311      G   /usr/bin/ksmserver                        6MiB |
+|    0   N/A  N/A           10313      G   /usr/bin/kded6                            6MiB |
+|    0   N/A  N/A           10334      G   /usr/bin/plasmashell                    111MiB |
+|    0   N/A  N/A           10413      G   /usr/bin/kaccess                          6MiB |
+|    0   N/A  N/A           10414      G   ...it-kde-authentication-agent-1          6MiB |
+|    0   N/A  N/A           10716      G   /usr/bin/kdeconnectd                      6MiB |
+|    0   N/A  N/A           10738      G   ...-gnu/libexec/DiscoverNotifier          6MiB |
+|    0   N/A  N/A           10865      G   ...ibexec/xdg-desktop-portal-kde          6MiB |
+|    0   N/A  N/A           10935      G   ...e/rmholston/Telegram/Telegram         24MiB |
+|    0   N/A  N/A           10945      G   /usr/bin/konsole                          6MiB |
+|    0   N/A  N/A           10947      G   /usr/bin/plasma-systemmonitor            22MiB |
+|    0   N/A  N/A           10972      G   ...breoffice/program/soffice.bin          6MiB |
+|    0   N/A  N/A           11885      G   /usr/bin/kwalletd6                        6MiB |
+|    0   N/A  N/A           12183      G   ...release/linux-unpacked/Hermes        214MiB |
+|    0   N/A  N/A         2289550      C   ...hermes-agent/venv/bin/python3        742MiB |
+|    0   N/A  N/A         2493523      G   /opt/google/chrome/chrome                 6MiB |
+|    0   N/A  N/A         2493581    C+G   ...rack-uuid=3190708988185955192        209MiB |
++-----------------------------------------------------------------------------------------+
+
+
+================================================================
+FILE: gpu/nvidia-topology.txt
+================================================================
+$ command -v nvidia-smi >/dev/null && nvidia-smi topo -m
+
+	[4mGPU0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	0-23	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+
+================================================================
+FILE: inference/health.txt
+================================================================
+URL: http://127.0.0.1:8090/health
+
+HTTP/1.1 200 OK
+Server: llama.cpp
+Access-Control-Allow-Origin: 
+Content-Type: application/json; charset=utf-8
+Content-Length: 15
+Keep-Alive: timeout=5, max=100
+
+{"status":"ok"}
+
+================================================================
+FILE: inference/http-probe.txt
+================================================================
+$ curl --noproxy '*' -v --connect-timeout 3 --max-time 10 'http://127.0.0.1:8090/health'
+
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0*   Trying 127.0.0.1:8090...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8090) from 127.0.0.1 port 33184 
+* using HTTP/1.x
+> GET /health HTTP/1.1
+> Host: 127.0.0.1:8090
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Server: llama.cpp
+< Access-Control-Allow-Origin: 
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 15
+< Keep-Alive: timeout=5, max=100
+< 
+{ [15 bytes data]
+100     15 100     15   0      0  31315      0                              0100     15 100     15   0      0  26929      0                              0100     15 100     15   0      0  24115      0                              0
+* Connection #0 to host 127.0.0.1:8090 left intact
+{"status":"ok"}
+
+================================================================
+FILE: inference/models.txt
+================================================================
+URL: http://127.0.0.1:8090/v1/models
+
+HTTP/1.1 200 OK
+Server: llama.cpp
+Access-Control-Allow-Origin: 
+Content-Type: application/json; charset=utf-8
+Content-Length: 622
+Keep-Alive: timeout=5, max=100
+
+{"models":[{"name":"qwen3.8-27b-code","model":"qwen3.8-27b-code","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"qwen3.8-27b-code","aliases":["qwen3.8-27b-code"],"tags":[],"object":"model","created":1790794583,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":98304,"n_ctx_train":262144,"n_embd":5120,"n_params":27320697856,"size":17761542144,"ftype":"Q4_K - Medium"}}]}
+
+================================================================
+FILE: inference/process-3118/executable-stat.txt
+================================================================
+  File: /home/rmholston/llama.cpp/build/bin/llama-server
+  size: 17904     	Blocks: 40         IO Block: 4096   regular file
+Device: 252,0	Inode: 45094233    Links: 1
+Access: (0775/-rwxrwxr-x)  Uid: ( 1000/rmholston)   Gid: ( 1000/rmholston)
+Access: 2026-09-30 14:46:19.312949253 -0400
+Modify: 2026-08-19 08:15:52.638240625 -0400
+Change: 2026-08-19 08:15:52.638256796 -0400
+ Birth: 2026-08-19 08:15:52.561400009 -0400
+
+
+================================================================
+FILE: inference/process-3118/executable-version.txt
+================================================================
+version: 0.1.2-dev (build 10509, commit fe8156f78)
+built with GNU 15.2.0 for Linux x86_64
+
+
+================================================================
+FILE: inference/process-3118/identity.txt
+================================================================
+PID: 3118
+Executable: /home/rmholston/llama.cpp/build/bin/llama-server
+Working directory: /home/rmholston/dev/openhands-ext-v1
+
+Command line:
+/home/rmholston/llama.cpp/build/bin/llama-server --model /home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf --no-mmproj --alias qwen3.8-27b-code --host 127.0.0.1 --port 8090 -ngl 999 --ctx-size 196608 -b 2048 --ubatch-size 512 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --cache-prompt --ctx-checkpoints 32 --no-context-shift --parallel 2 --cont-batching -t 4 --jinja --chat-template-file /home/rmholston/qwen-templates/chat_template.jinja --reasoning auto --reasoning-format deepseek --reasoning-preserve --chat-template-kwargs {"reasoning_effort":"medium","preserve_thinking":true} --spec-type draft-mtp --spec-draft-n-max 2 --n-predict 32768 --metrics --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --frequency-penalty 0.0 
+
+
+================================================================
+FILE: inference/process-3118/model-files.txt
+================================================================
+Model argument: /home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf
+Resolved path: /home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf
+Size bytes: 17772537440
+Modified ns: 1787140677549401643
+Mode: 0o100664
+
+
+
+================================================================
+FILE: inference/process-3118/runtime.txt
+================================================================
+Name:	llama-server
+Umask:	0002
+State:	S (sleeping)
+Tgid:	3118
+Ngid:	0
+Pid:	3118
+PPid:	2715
+TracerPid:	0
+Uid:	1000	1000	1000	1000
+Gid:	1000	1000	1000	1000
+FDSize:	64
+Groups:	4 24 27 30 44 46 108 115 985 986 991 992 1000 1004 
+NStgid:	3118
+NSpid:	3118
+NSpgid:	3118
+NSsid:	3118
+Kthread:	0
+VmPeak:	202161936 kB
+VmSize:	196412680 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	25232080 kB
+VmRSS:	19492584 kB
+RssAnon:	18210908 kB
+RssFile:	  902588 kB
+RssShmem:	  379088 kB
+VmData:	19743904 kB
+VmStk:	     148 kB
+VmExe:	       4 kB
+VmLib:	  609360 kB
+VmPTE:	   39004 kB
+VmSwap:	       0 kB
+HugetlbPages:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	32
+SigQ:	0/474846
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000001000
+SigCgt:	0000000100004002
+CapInh:	0000000800000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	thread vulnerable
+SpeculationIndirectBranch:	conditional enabled
+Cpus_allowed:	ffffff
+Cpus_allowed_list:	0-23
+Mems_allowed:	00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3799491
+nonvoluntary_ctxt_switches:	687659
+x86_Thread_features:	
+x86_Thread_features_locked:	
+
+Cgroup:
+0::/user.slice/user-1000.slice/user@1000.service/app.slice/llama-server-8090.service
+
+Limits:
+Limit                     Soft Limit           Hard Limit           Units     
+Max cpu time              unlimited            unlimited            seconds   
+Max file size             unlimited            unlimited            bytes     
+Max data size             unlimited            unlimited            bytes     
+Max stack size            8388608              unlimited            bytes     
+Max core file size        unlimited            unlimited            bytes     
+Max resident set          unlimited            unlimited            bytes     
+Max processes             474846               474846               processes 
+Max open files            1024                 524288               files     
+Max locked memory         8388608              8388608              bytes     
+Max address space         unlimited            unlimited            bytes     
+Max file locks            unlimited            unlimited            locks     
+Max pending signals       474846               474846               signals   
+Max msgqueue size         819200               819200               bytes     
+Max nice priority         0                    0                    
+Max realtime priority     0                    0                    
+Max realtime timeout      unlimited            unlimited            us        
+
+
+================================================================
+FILE: inference/process-3118/systemd-status.txt
+================================================================
+● llama-server-8090.service - llama.cpp inference server (Qwen3.8-27B coding agent, primary)
+     Loaded: loaded (/home/rmholston/.config/systemd/user/llama-server-8090.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-09-26 00:29:35 EDT; 4 days ago
+ Invocation: 0ba757865ba748eb8faca4f2a5dca196
+   Main PID: 3118 (llama-server)
+      Tasks: 32 (limit: 142453)
+     Memory: 34.5G (peak: 40G)
+        CPU: 13h 5min 2.059s
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/llama-server-8090.service
+             └─3118 /home/rmholston/llama.cpp/build/bin/llama-server --model /home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf --no-mmproj --alias qwen3.8-27b-code --host 127.0.0.1 --port 8090 -ngl 999 --ctx-size 196608 -b 2048 --ubatch-size 512 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --cache-prompt --ctx-checkpoints 32 --no-context-shift --parallel 2 --cont-batching -t 4 --jinja --chat-template-file /home/rmholston/qwen-templates/chat_template.jinja --reasoning auto --reasoning-format deepseek --reasoning-preserve --chat-template-kwargs "{\"reasoning_effort\":\"medium\",\"preserve_thinking\":true}" --spec-type draft-mtp --spec-draft-n-max 2 --n-predict 32768 --metrics --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --frequency-penalty 0.0
+
+Sep 30 14:46:22 Collosus llama-server[3118]: 6616.46.472.729 I slot print_timing: id  1 | task 1138863 | draft acceptance = 0.90000 (    9 accepted /    10 generated), mean len =  2.80
+Sep 30 14:46:22 Collosus llama-server[3118]: 6616.46.472.753 I slot      release: id  1 | task 1138863 | stop processing: n_tokens = 31, truncated = 0
+Sep 30 14:54:56 Collosus llama-server[3118]: 6625.20.528.692 I slot get_availabl: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.516
+Sep 30 14:54:56 Collosus llama-server[3118]: 6625.20.528.767 I slot launch_slot_: id  1 | task 1138872 | processing task, is_child = 0
+Sep 30 14:54:57 Collosus llama-server[3118]: 6625.20.754.460 I slot print_timing: id  1 | task 1138872 | prompt eval time =     104.38 ms /     4 tokens (   26.09 ms per token,    38.32 tokens per second)
+Sep 30 14:54:57 Collosus llama-server[3118]: 6625.20.754.462 I slot print_timing: id  1 | task 1138872 |        eval time =     118.91 ms /    16 tokens (    7.93 ms per token,   126.15 tokens per second)
+Sep 30 14:54:57 Collosus llama-server[3118]: 6625.20.754.463 I slot print_timing: id  1 | task 1138872 |       total time =     223.28 ms /    20 tokens
+Sep 30 14:54:57 Collosus llama-server[3118]: 6625.20.754.463 I slot print_timing: id  1 | task 1138872 |    graphs reused =    1102818
+Sep 30 14:54:57 Collosus llama-server[3118]: 6625.20.754.465 I slot print_timing: id  1 | task 1138872 | draft acceptance = 0.90000 (    9 accepted /    10 generated), mean len =  2.80
+Sep 30 14:54:57 Collosus llama-server[3118]: 6625.20.754.483 I slot      release: id  1 | task 1138872 | stop processing: n_tokens = 31, truncated = 0
+
+● user@1000.service - User Manager for UID 1000
+     Loaded: loaded (/usr/lib/systemd/system/user@.service; static)
+    Drop-In: /usr/lib/systemd/system/user@.service.d
+             └─10-login-barrier.conf, timeout.conf
+     Active: active (running) since Sat 2026-09-26 00:29:35 EDT; 4 days ago
+ Invocation: e156cb5af00e48719cc3e3c55d26f8d3
+       Docs: man:user@.service(5)
+   Main PID: 2715 (systemd)
+     Status: "Ready."
+      Tasks: 1607
+     Memory: 88.3G (peak: 104.3G, swap: 690.7M, swap peak: 3.9G)
+        CPU: 2d 20h 6min 1.342s
+     CGroup: /user.slice/user-1000.slice/user@1000.service
+             ├─app.slice
+             │ ├─app-com.google.Chrome-2493523.scope
+             │ │ ├─2493523 /opt/google/chrome/chrome
+             │ │ └─2494079 "/opt/google/chrome/chrome --type=utility --utility-sub-type=audio.mojom.AudioService --lang=en-US --service-sandbox-type=none --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,6291925136333504320,17054908105399719185,524288 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709007863834021"
+             │ ├─app-dropbox@autostart.service
+             │ │ └─2142727 /home/rmholston/.dropbox-dist/dropbox-lnx.x86_64-272.4.3798/dropbox
+             │ ├─app-geoclue\x2ddemo\x2dagent@autostart.service
+             │ │ └─10736 /usr/libexec/geoclue-2.0/demos/agent
+             │ ├─app-google\x2dchrome@edefb272ffc145a48c2afb2b90c27f84.service
+             │ │ ├─2493527 cat
+             │ │ ├─2493528 cat
+             │ │ ├─2493530 /opt/google/chrome/chrome_crashpad_handler --monitor-self --monitor-self-annotation=ptype=crashpad-handler "--database=/home/rmholston/.config/google-chrome/Crash Reports" --url=https://clients2.google.com/cr/report --annotation=channel= "--annotation=lsb-release=Ubuntu 26.04.1 LTS" --annotation=plat=Linux --annotation=prod=Chrome_Linux --annotation=ver=154.0.8037.57 --initial-client-fd=5 --shared-client-connection
+             │ │ ├─2493532 /opt/google/chrome/chrome_crashpad_handler --no-periodic-tasks --monitor-self-annotation=ptype=crashpad-handler "--database=/home/rmholston/.config/google-chrome/Crash Reports" --url=https://clients2.google.com/cr/report --annotation=channel= "--annotation=lsb-release=Ubuntu 26.04.1 LTS" --annotation=plat=Linux --annotation=prod=Chrome_Linux --annotation=ver=154.0.8037.57 --initial-client-fd=4 --shared-client-connection
+             │ │ ├─2493546 "/opt/google/chrome/chrome --type=zygote --no-zygote-sandbox --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable"
+             │ │ ├─2493547 "/opt/google/chrome/chrome --type=zygote --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable"
+             │ │ ├─2493549 "/opt/google/chrome/chrome --type=zygote --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable"
+             │ │ ├─2493581 "/opt/google/chrome/chrome --type=gpu-process --gpu-recent-crash-count=0 --ozone-platform=wayland --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --gpu-preferences=YAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAASAAAAAAAAAABAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAMAAAAAQAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --shared-files --metrics-shmem-handle=4,i,12322333563928990587,13069701929100987858,262144 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708988185955192"
+             │ │ ├─2493583 "/opt/google/chrome/chrome --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,5676430788607198151,12881961942601867647,524288 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708989122997041"
+             │ │ ├─2493598 "/opt/google/chrome/chrome --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=utility --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,141861323935092957,3263194526270738038,524288 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708990060038890"
+             │ │ ├─2493617 "/opt/google/chrome/chrome --type=renderer --top-chrome-webui --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=5 --launch-time-ticks=390631051982 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,17149832147672277885,14702204760641241646,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708990997080739"
+             │ │ ├─2493756 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=9 --launch-time-ticks=390631274075 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,15350746067573772423,16791691345888052098,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708994745248135"
+             │ │ ├─2493834 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=13 --launch-time-ticks=390633093599 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,15062676818646499100,2401571652899958660,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708998493415531"
+             │ │ ├─2493842 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=14 --launch-time-ticks=390633097448 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,6234939167805990053,4019076132499517880,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190708999430457380"
+             │ │ ├─2493843 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=15 --launch-time-ticks=390633099214 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,16339743654732983723,8122775559461966854,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709000367499229"
+             │ │ ├─2493871 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=18 --launch-time-ticks=390633178109 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,12979330878851890271,17743896552787566004,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709003178624776"
+             │ │ ├─2493910 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=19 --launch-time-ticks=390633356871 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,5011385728694567197,4384002125899369707,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709004115666625"
+             │ │ ├─2494000 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=16 --launch-time-ticks=390635132148 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,10757994541584195238,12229576550027743578,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709001304541078"
+             │ │ ├─2494036 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=20 --launch-time-ticks=390637396152 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,1953312103620143067,11565040379416139082,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709005052708474"
+             │ │ ├─2503542 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=46 --launch-time-ticks=393018342395 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,8680045229224202304,8924802344949916456,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709029415796548"
+             │ │ └─2522490 "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=2493530 --enable-crash-reporter=, --extension-process --change-stack-guard-on-fork=enable --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=58 --launch-time-ticks=397129065320 --shared-files=v8_context_snapshot_data:100 --metrics-shmem-handle=4,i,3870459787483650669,3377238506606488867,1572864 --field-trial-handle=3,i,17379129915840126529,13018519353291304318,262144 --enable-features=WebBluetooth,WebBluetoothConfirmPairingSupport,WebBluetoothNewPermissionsBackend --variations-seed-version=20260930-010033.584000-production --pseudonymization-salt-handle=7,i,7397241910501027329,16669484510117585867,4 --trace-process-track-uuid=3190709040660298736"
+             │ ├─app-hermes@c65a75c69f7745da995936b8f68c8ad2.service
+             │ │ ├─10943 /home/rmholston/.hermes/hermes-agent/venv/bin/python /home/rmholston/.hermes/hermes-agent/hermes desktop
+             │ │ ├─12072 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote --no-zygote-sandbox
+             │ │ ├─12073 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/chrome-sandbox /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote
+             │ │ ├─12074 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote
+             │ │ ├─12076 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote
+             │ │ ├─12167 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/chrome_crashpad_handler --monitor-self-annotation=ptype=crashpad-handler --no-rate-limit --no-upload-gzip --database=/home/rmholston/.config/Hermes/Crashpad --annotation=_productName=Hermes --annotation=_version=0.17.6 "--annotation=lsb-release=Ubuntu 26.04.1 LTS" --annotation=plat=Linux --annotation=prod=Electron --annotation=ver=40.10.2 --initial-client-fd=42 --shared-client-connection
+             │ │ ├─12183 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote --no-zygote-sandbox
+             │ │ ├─12197 /proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=12167 --enable-crash-reporter=874056e2-a94a-4c59-a335-99701c5c6707,no_channel --user-data-dir=/home/rmholston/.config/Hermes --standard-schemes=hermes-media --secure-schemes=hermes-media --fetch-schemes=hermes-media --streaming-schemes=hermes-media --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,12251435073017268877,12878580626422336694,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708989122997041 --enable-logging=file --log-file=/home/rmholston/.hermes/logs/desktop-chromium.log --log-level=2
+             │ │ ├─12591 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote --no-zygote-sandbox
+             │ │ └─12881 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes --type=zygote
+             │ ├─app-indicator\x2dsensors@autostart.service
+             │ │ ├─10710 /usr/bin/indicator-sensors
+             │ │ ├─11473 bwrap --unshare-all --die-with-parent --chdir / --ro-bind /usr /usr --dev /dev --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /nix/store /nix/store --tmpfs /tmp-home --tmpfs /tmp-run --clearenv --setenv HOME /tmp-home --setenv XDG_RUNTIME_DIR /tmp-run --setenv XDG_RUNTIME_DIR /run/user/1000 --symlink /usr/lib /lib --symlink /usr/lib32 /lib32 --symlink /usr/lib64 /lib64 --seccomp 24 /usr/libexec/glycin-loaders/2+/glycin-image-rs --dbus-fd 23
+             │ │ ├─11475 bwrap --unshare-all --die-with-parent --chdir / --ro-bind /usr /usr --dev /dev --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /nix/store /nix/store --tmpfs /tmp-home --tmpfs /tmp-run --clearenv --setenv HOME /tmp-home --setenv XDG_RUNTIME_DIR /tmp-run --setenv XDG_RUNTIME_DIR /run/user/1000 --symlink /usr/lib /lib --symlink /usr/lib32 /lib32 --symlink /usr/lib64 /lib64 --seccomp 24 /usr/libexec/glycin-loaders/2+/glycin-image-rs --dbus-fd 23
+             │ │ └─11476 /usr/libexec/glycin-loaders/2+/glycin-image-rs --dbus-fd 23
+             │ ├─app-libreoffice\x2dstartcenter@c5f88138fe1a4f08ae1eb3c173de2013.service
+             │ │ ├─10944 /usr/lib/libreoffice/program/oosplash
+             │ │ └─10972 /usr/lib/libreoffice/program/soffice.bin --splash-pipe=5
+             │ ├─app-nvidia\x2dsettings@35f4c77e1e8c4f56b67e1aa4fb06f3ee.service
+             │ │ └─14747 /usr/bin/nvidia-settings
+             │ ├─app-org.chromium.Chromium-12059.scope
+             │ │ ├─  12059 /home/rmholston/.hermes/hermes-agent/apps/desktop/release/linux-unpacked/Hermes
+             │ │ ├─  13358 /home/rmholston/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main serve --host 127.0.0.1 --port 0
+             │ │ ├─  13426 /proc/self/exe --type=utility --utility-sub-type=audio.mojom.AudioService --lang=en-US --service-sandbox-type=none --render-node-override=/dev/dri/renderD129 --crashpad-handler-pid=12167 --enable-crash-reporter=874056e2-a94a-4c59-a335-99701c5c6707,no_channel --user-data-dir=/home/rmholston/.config/Hermes --standard-schemes=hermes-media --secure-schemes=hermes-media --fetch-schemes=hermes-media --streaming-schemes=hermes-media --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,12251435073017268877,12878580626422336694,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708990997080739 --enable-logging=file --log-file=/home/rmholston/.hermes/logs/desktop-chromium.log --log-level=2
+             │ │ └─1089424 .venv/bin/python -m uvicorn kernel.app:app --host 127.0.0.1 --port 8000
+             │ ├─app-org.kde.discover.notifier@autostart.service
+             │ │ └─10738 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20
+             │ ├─app-org.kde.kdeconnect.daemon@autostart.service
+             │ │ └─10716 /usr/bin/kdeconnectd
+             │ ├─app-org.kde.konsole-10945.scope
+             │ │ ├─main.scope
+             │ │ │ └─10945 /usr/bin/konsole
+             │ │ ├─tab(11070).scope
+             │ │ │ └─11070 /bin/bash
+             │ │ ├─tab(22071).scope
+             │ │ │ └─22071 /bin/bash
+             │ │ ├─tab(22390).scope
+             │ │ │ └─22390 /bin/bash
+             │ │ └─tab(2518940).scope
+             │ │   ├─2518940 /bin/bash
+             │ │   ├─2527236 timeout --signal=INT --kill-after=10s 8m /home/rmholston/collect-agent-system-info.sh
+             │ │   ├─2527237 bash /home/rmholston/collect-agent-system-info.sh
+             │ │   ├─2528360 bash /home/rmholston/collect-agent-system-info.sh
+             │ │   ├─2528361 bash /home/rmholston/collect-agent-system-info.sh
+             │ │   ├─2528363 sed -E -e "s/((api[-_]?key|access[-_]?token|auth[-_]?token|password|passwd|secret)(=|:|[[:space:]]+))[^[:space:]\",]+/\\1<REDACTED>/Ig" -e "s/(Authorization:[[:space:]]*(Bearer|Basic)[[:space:]]+)[^[:space:]]+/\\1<REDACTED>/Ig" -e "s/(--(api[-_]?key|token|password|secret)(=|[[:space:]]+))[^[:space:]]+/\\1<REDACTED>/Ig"
+             │ │   └─2528364 systemctl --no-pager status 3118
+             │ ├─app-org.kde.plasma\x2dsystemmonitor@cf92fd940c1d4b1aaf00869ad39b5873.service
+             │ │ ├─10947 /usr/bin/plasma-systemmonitor
+             │ │ └─11512 /usr/lib/x86_64-linux-gnu/libexec/ksysguard/ksgrd_network_helper
+             │ ├─app-psensor@autostart.service
+             │ │ └─10721 /usr/bin/psensor
+             │ ├─dconf.service
+             │ │ └─10362 /usr/libexec/dconf-service
+             │ ├─drkonqi-coredump-launcher@1-396635-2493326_2529072-0.service
+             │ │ └─2493443 /usr/lib/x86_64-linux-gnu/libexec/drkonqi-coredump-launcher
+             │ ├─hermes-gateway-great-lakes-news.service
+             │ │ └─3123 /home/rmholston/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main --profile great-lakes-news gateway run
+             │ ├─hermes-gateway.service
+             │ │ └─7054 /home/rmholston/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run
+             │ ├─hermes-hindsight.service
+             │ │ ├─2289550 /home/rmholston/.hermes/hermes-agent/venv/bin/python3 /home/rmholston/.hermes/hermes-agent/venv/bin/hindsight-api --port 9177 --log-level info
+             │ │ ├─2289647 /home/rmholston/.pg0/installation/18.1.0/bin/postgres -D /home/rmholston/.pg0/instances/hindsight/data -F -p 5433 -c log_filename=postgresql-%Y-%m-%d.log -c log_rotation_size=100MB -c shared_buffers=256MB -c log_rotation_age=1d -c log_timezone=UTC -c max_parallel_maintenance_workers=4 -c timezone=UTC -c logging_collector=on -c log_directory=log -c maintenance_work_mem=512MB -c work_mem=64MB -c effective_cache_size=1GB
+             │ │ ├─2289648 "postgres: logger "
+             │ │ ├─2289649 "postgres: io worker 0"
+             │ │ ├─2289650 "postgres: io worker 1"
+             │ │ ├─2289651 "postgres: io worker 2"
+             │ │ ├─2289652 "postgres: checkpointer "
+             │ │ ├─2289653 "postgres: background writer "
+             │ │ ├─2289655 "postgres: walwriter "
+             │ │ ├─2289656 "postgres: autovacuum launcher "
+             │ │ ├─2289657 "postgres: logical replication launcher "
+             │ │ └─2511628 "postgres: hindsight hindsight 127.0.0.1(34640) idle"
+             │ ├─hermes-qwen-ha.service
+             │ │ └─3126 /usr/bin/python3 /home/rmholston/.local/lib/hermes-qwen-ha/proxy.py
+             │ ├─kosmos-hindsight.service
+             │ │ └─3127 /home/rmholston/dev/kosmos-lms/.venv/bin/python /home/rmholston/dev/kosmos-lms/.venv/bin/hindsight-api --port 9178 --log-level info
+             │ ├─kosmos-qdrant.service
+             │ │ └─3128 /home/rmholston/opt/kosmos/qdrant/qdrant --config-path /home/rmholston/opt/kosmos/qdrant/config.yaml
+             │ ├─llama-embedder-8091.service
+             │ │ └─3129 /home/rmholston/llama.cpp/build-cpu/bin/llama-server --model /home/rmholston/dev/models/Qwen3-Embedding-0.6B-q8_0.gguf --host 127.0.0.1 --port 8091 --alias qwen3-embedding-0.6b --embedding --embd-normalize -1 --pooling last -c 8192 -b 2048 -ub 2048 --device none --cache-ram 0 --log-disable
+             │ ├─llama-server-8090.service
+             │ │ └─3118 /home/rmholston/llama.cpp/build/bin/llama-server --model /home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf --no-mmproj --alias qwen3.8-27b-code --host 127.0.0.1 --port 8090 -ngl 999 --ctx-size 196608 -b 2048 --ubatch-size 512 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --cache-prompt --ctx-checkpoints 32 --no-context-shift --parallel 2 --cont-batching -t 4 --jinja --chat-template-file /home/rmholston/qwen-templates/chat_template.jinja --reasoning auto --reasoning-format deepseek --reasoning-preserve --chat-template-kwargs "{\"reasoning_effort\":\"medium\",\"preserve_thinking\":true}" --spec-type draft-mtp --spec-draft-n-max 2 --n-predict 32768 --metrics --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --frequency-penalty 0.0
+             │ ├─llama-server-8092.service
+             │ │ └─3120 /home/rmholston/llama.cpp/build-cpu/bin/llama-server --model /home/rmholston/dev/models/granite4.1-8b-instruct-UD.gguf --host 127.0.0.1 --port 8092 --alias granite4.1-8b-instruct -t 8 -tb 8 -c 131072 -b 2048 -ub 2048 --cache-type-k q8_0 --cache-type-v q8_0 --mlock --no-mmap --device none --temp 0.0 --top-k 0 --top-p 1.0 --min-p 0.0 --repeat-penalty 1.0 --presence-penalty 0.0 --frequency-penalty 0.0 --ctx-checkpoints 8 --jinja --metrics --n-predict 32768 --no-context-shift --cont-batching --seed 7 --cache-prompt --reasoning off --log-disable
+             │ ├─llama-server-8094.service
+             │ │ └─3130 /home/rmholston/llama.cpp/build-cpu/bin/llama-server --model /home/rmholston/dev/models/qwen3-vl-4b-unsloth.gguf --host 127.0.0.1 --port 8094 --alias qwen3-vl-4b --ctx-size 8192 --threads 8 --device none --cache-ram 0 --log-disable
+             │ ├─mpris-proxy.service
+             │ │ └─3142 /usr/bin/mpris-proxy
+             │ ├─obex.service
+             │ │ └─10491 /usr/libexec/bluetooth/obexd
+             │ ├─ollama.service
+             │ │ └─3132 /usr/local/bin/ollama serve
+             │ ├─openclaw-gateway.service
+             │ │ └─3133 /home/rmholston/.nvm/versions/node/v24.16.0/bin/node /home/rmholston/.nvm/versions/node/v24.16.0/lib/node_modules/openclaw/dist/index.js gateway --port 18789
+             │ ├─ssh-agent.service
+             │ │ └─10126 /usr/bin/ssh-agent -D
+             │ └─xdg-desktop-portal-gtk.service
+             │   └─10837 /usr/libexec/xdg-desktop-portal-gtk
+             ├─background.slice
+             │ ├─kde-baloo.service
+             │ │ ├─  10142 /usr/lib/x86_64-linux-gnu/libexec/kf6/baloo_file
+             │ │ └─2528048 /usr/lib/x86_64-linux-gnu/libexec/kf6/baloo_file_extractor
+             │ ├─kunifiedpush-distributor.service
+             │ │ └─10731 /usr/bin/kunifiedpush-distributor
+             │ ├─plasma-gmenudbusmenuproxy.service
+             │ │ └─10412 /usr/bin/gmenudbusmenuproxy
+             │ ├─plasma-kaccess.service
+             │ │ └─10413 /usr/bin/kaccess
+             │ ├─plasma-kactivitymanagerd.service
+             │ │ └─10356 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+             │ ├─plasma-ksystemstats.service
+             │ │ ├─10432 /usr/bin/ksystemstats
+             │ │ └─11024 /usr/bin/nvidia-smi dmon -d 2 -s pucm
+             │ ├─plasma-polkit-agent.service
+             │ │ └─10414 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
+             │ ├─plasma-powerdevil.service
+             │ │ └─10415 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+             │ └─plasma-xembedsniproxy.service
+             │   └─10417 /usr/bin/xembedsniproxy
+             ├─init.scope
+             │ ├─2715 /usr/lib/systemd/systemd --user
+             │ └─2744 "(sd-pam)"
+             ├─session.slice
+             │ ├─at-spi-dbus-bus.service
+             │ │ ├─10289 /usr/libexec/at-spi-bus-launcher
+             │ │ ├─10301 /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 11 --address=unix:path=/run/user/1000/at-spi/bus_0
+             │ │ └─10306 /usr/libexec/at-spi2-registryd --use-gnome-session
+             │ ├─dbus.service
+             │ │ ├─ 3122 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+             │ │ ├─10935 /home/rmholston/Telegram/Telegram
+             │ │ └─11885 /usr/bin/kwalletd6
+             │ ├─filter-chain.service
+             │ │ └─3146 /usr/bin/pipewire -c filter-chain.conf
+             │ ├─gvfs-daemon.service
+             │ │ └─10136 /usr/libexec/gvfsd
+             │ ├─gvfs-metadata.service
+             │ │ └─10915 /usr/libexec/gvfsd-metadata
+             │ ├─pipewire-pulse.service
+             │ │ └─3147 /usr/bin/pipewire-pulse
+             │ ├─pipewire.service
+             │ │ └─3135 /usr/bin/pipewire
+             │ ├─plasma-kded6.service
+             │ │ ├─10313 /usr/bin/kded6
+             │ │ └─10453 /usr/bin/xsettingsd
+             │ ├─plasma-ksmserver.service
+             │ │ └─10311 /usr/bin/ksmserver
+             │ ├─plasma-kwin_wayland.service
+             │ │ ├─10125 /usr/bin/kwin_wayland_wrapper --xwayland
+             │ │ ├─10137 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 --xwayland-xauthority /run/user/1000/xauth_VmSBUj --xwayland
+             │ │ └─10245 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_VmSBUj -listenfd 8 -listenfd 9 -displayfd 88 -wm 93 -rootless -enable-ei-portal
+             │ ├─plasma-plasmashell.service
+             │ │ ├─  10334 /usr/bin/plasmashell --no-respawn
+             │ │ └─2528046 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/tags.so tags "" local:/run/user/1000/plasmashelleGJtfM.227.kioworker.socket
+             │ ├─plasma-xdg-desktop-portal-kde.service
+             │ │ ├─  10865 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+             │ │ ├─2527046 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/tags.so tags "" local:/run/user/1000/xdg-desktop-portal-kdeUjLKuh.110.kioworker.socket
+             │ │ ├─2527063 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/thumbnail.so thumbnail "" local:/run/user/1000/xdg-desktop-portal-kdemvRVPB.116.kioworker.socket
+             │ │ ├─2527065 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/thumbnail.so thumbnail "" local:/run/user/1000/xdg-desktop-portal-kdewYCnlg.117.kioworker.socket
+             │ │ ├─2527067 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/thumbnail.so thumbnail "" local:/run/user/1000/xdg-desktop-portal-kdeVvPbki.118.kioworker.socket
+             │ │ ├─2527069 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/thumbnail.so thumbnail "" local:/run/user/1000/xdg-desktop-portal-kdeEuJYin.119.kioworker.socket
+             │ │ └─2527071 /usr/lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/thumbnail.so thumbnail "" local:/run/user/1000/xdg-desktop-portal-kdeyUkggh.120.kioworker.socket
+             │ ├─wireplumber.service
+             │ │ └─3143 /usr/bin/wireplumber
+             │ ├─xdg-desktop-portal.service
+             │ │ └─10735 /usr/libexec/xdg-desktop-portal
+             │ ├─xdg-document-portal.service
+             │ │ ├─10794 /usr/libexec/xdg-document-portal
+             │ │ └─10826 fusermount3 -o rw,nosuid,nodev,fsname=portal,auto_unmount,subtype=portal -- /run/user/1000/doc
+             │ └─xdg-permission-store.service
+             │   └─10769 /usr/libexec/xdg-permission-store
+             └─user.slice
+               └─podman-pause-0fdddf96.scope
+                 └─2521733 catatonit -P
+
+Sep 30 14:56:23 Collosus im-config[2528113]:   Set IM_CONFIG_CURRENT_DESKTOP <- XDG_CURRENT_DESKTOP='KDE'
+Sep 30 14:56:23 Collosus im-config[2528175]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='wayland' UID=1000 PID=2528119 PPID=2528117
+Sep 30 14:56:23 Collosus im-config[2528176]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Sep 30 14:56:23 Collosus im-config[2528178]:   Set IM_CONFIG_CURRENT_DESKTOP <- XDG_CURRENT_DESKTOP='KDE'
+Sep 30 14:56:23 Collosus im-config[2528240]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='wayland' UID=1000 PID=2528184 PPID=2528182
+Sep 30 14:56:23 Collosus im-config[2528241]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Sep 30 14:56:23 Collosus im-config[2528243]:   Set IM_CONFIG_CURRENT_DESKTOP <- XDG_CURRENT_DESKTOP='KDE'
+Sep 30 14:56:23 Collosus im-config[2528307]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='wayland' UID=1000 PID=2528251 PPID=2528249
+Sep 30 14:56:23 Collosus im-config[2528308]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Sep 30 14:56:23 Collosus im-config[2528310]:   Set IM_CONFIG_CURRENT_DESKTOP <- XDG_CURRENT_DESKTOP='KDE'
+
+
+================================================================
+FILE: inference/props.txt
+================================================================
+URL: http://127.0.0.1:8090/props
+
+HTTP/1.1 200 OK
+Server: llama.cpp
+Access-Control-Allow-Origin: 
+Content-Type: application/json; charset=utf-8
+Content-Length: 38194
+Keep-Alive: timeout=5, max=100
+
+{"default_generation_settings":{"params":{"seed":4294967295,"temperature":1.0,"dynatemp_range":0.0,"dynatemp_exponent":1.0,"top_k":20,"top_p":0.949999988079071,"min_p":0.0,"top_n_sigma":-1.0,"xtc_probability":0.0,"xtc_threshold":0.10000000149011612,"typical_p":1.0,"repeat_last_n":64,"repeat_penalty":1.0,"presence_penalty":0.0,"frequency_penalty":0.0,"dry_multiplier":0.0,"dry_base":1.75,"dry_allowed_length":2,"dry_penalty_last_n":64,"mirostat":0,"mirostat_tau":5.0,"mirostat_eta":0.10000000149011612,"adaptive_target":-1.0,"adaptive_decay":0.8999999761581421,"max_tokens":-1,"n_predict":-1,"n_keep":0,"n_discard":0,"ignore_eos":false,"stream":false,"n_probs":0,"min_keep":0,"chat_format":"Content-only","reasoning_format":"none","reasoning_in_content":false,"generation_prompt":"","samplers":["penalties","dry","top_n_sigma","top_k","typ_p","top_p","min_p","xtc","temperature"],"speculative.types":"none","timings_per_token":false,"post_sampling_probs":false,"backend_sampling":false,"lora":[]},"n_ctx":98304},"total_slots":2,"model_alias":"qwen3.8-27b-code","model_ftype":"Q4_K - Medium","model_path":"/home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf","modalities":{"vision":false,"video":false,"audio":false},"media_marker":"<__media_eXQFlwV3huBCIur5nuGXWUvZgIGLBIDb__>","endpoint_slots":true,"endpoint_props":false,"endpoint_metrics":true,"ui":true,"ui_settings":{},"chat_template":"{%- set template_version = \"qwen3.8-llamacpp-agentic-v17\" %}\n{%- set think_on_tool_failure = think_on_tool_failure if think_on_tool_failure is defined else false %}\n{%- set repeat_nudge_after = repeat_nudge_after if repeat_nudge_after is defined else 6 %}\n{%- set pingpong_nudge_after = pingpong_nudge_after if pingpong_nudge_after is defined else 4 %}\n{%- set warn_vanished_tools = warn_vanished_tools if warn_vanished_tools is defined else true %}\n{%- set mutating_tools = mutating_tools if mutating_tools is defined else 'write edit multiedit patch apply_patch str_replace str_replace_editor str_replace_based_edit_tool write_file write_to_file replace_in_file replace_file_content apply_diff insert_content search_and_replace search_replace edit_file builtin_edit_existing_file create_file create_new_file builtin_create_new_file create replace text_editor notebookedit fs_write move_file create_directory reapply delete delete_file move rename mkdir bash terminal shell exec execute_code execute_command execute_bash run_shell_command run_terminal_command run_terminal_cmd run_command todo todowrite memory skill_manage delegate_task send_message cronjob process use_aws browser_click browser_type browser_press browser_scroll browser_navigate browser_action' %}\n{%- set read_tools = read_tools if read_tools is defined else 'read read_file read_text_file read_multiple_files cat grep glob list ls search view fetch webfetch web_fetch websearch web_search web_search_exa rg ripgrep find find_file list_files list_directory list_dir glob_files codebase_search file_search head tail tree' %}\n{%- set _tool_format = tool_call_format if tool_call_format is defined else 'xml' %}\n{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- set add_vision_id = add_vision_id if add_vision_id is defined else false %}\n{%- set enable_thinking = enable_thinking if enable_thinking is defined else true %}\n{%- set auto_disable_thinking_with_tools = auto_disable_thinking_with_tools if auto_disable_thinking_with_tools is defined else false %}\n{%- set _preserve_thinking = preserve_thinking if preserve_thinking is defined else (preserve_reasoning if preserve_reasoning is defined else true) %}\n{%- set max_tool_arg_chars = max_tool_arg_chars if max_tool_arg_chars is defined else 0 %}\n{%- set max_tool_response_chars = max_tool_response_chars if max_tool_response_chars is defined else 0 %}\n{%- set _has_tools = (tools is defined and tools and tools is iterable and tools is not mapping) %}\n{%- set ns_skill = namespace(loader=false) %}\n{%- set ns_deleg = namespace(name='') %}\n{%- set ns_state = namespace(thinking=enable_thinking) %}\n{%- set _effort_raw = reasoning_effort if reasoning_effort is defined else 'medium' %}\n{%- if _effort_raw == 'high' or _effort_raw == 'xhigh' %}\n    {%- set _reasoning_effort = 'xhigh' %}\n{%- elif _effort_raw == 'low' %}\n    {%- set _reasoning_effort = 'low' %}\n{%- else %}\n    {%- set _reasoning_effort = 'medium' %}\n{%- endif %}\n{%- set _reasoning_instructions = '' %}\n{%- if auto_disable_thinking_with_tools and _has_tools %}\n    {%- set ns_state.thinking = false %}\n{%- endif %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if item is mapping %}\n                {%- if item.type == 'image' or 'image' in item or 'image_url' in item %}\n                    {%- if is_system_content %}\n                        {{- raise_exception('System message cannot contain images.') }}\n                    {%- endif %}\n                    {%- if do_vision_count %}\n                        {%- set image_count.value = image_count.value + 1 %}\n                    {%- endif %}\n                    {%- if add_vision_id %}\n                        {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                    {%- endif %}\n                    {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n                {%- elif item.type == 'video' or 'video' in item %}\n                    {%- if is_system_content %}\n                        {{- raise_exception('System message cannot contain videos.') }}\n                    {%- endif %}\n                    {%- if do_vision_count %}\n                        {%- set video_count.value = video_count.value + 1 %}\n                    {%- endif %}\n                    {%- if add_vision_id %}\n                        {{- 'Video ' ~ video_count.value ~ ': ' }}\n                    {%- endif %}\n                    {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n                {%- elif 'text' in item %}\n                    {{- item.text }}\n                {%- else %}\n                    {{- raise_exception('Unexpected item type in content.') }}\n                {%- endif %}\n            {%- else %}\n                {{- item | string }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- set ns_sys = namespace(count=0) %}\n{%- for message in messages %}\n    {%- if ns_sys.count == loop.index0 and (message.role == 'system' or message.role == 'developer') %}\n        {%- set ns_sys.count = ns_sys.count + 1 %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns_sys.count > 0 %}\n    {%- set _sys_msgs = messages[:ns_sys.count] %}\n    {%- set _sys_msg = messages[0] %}\n    {%- set _msgs = messages[ns_sys.count:] %}\n{%- else %}\n    {%- set _sys_msgs = [] %}\n    {%- set _sys_msg = none %}\n    {%- set _msgs = messages %}\n{%- endif %}\n{%- set _sc = '' %}\n{%- if _sys_msg is not none %}\n    {%- set ns_sc = namespace(text='') %}\n    {%- for m in _sys_msgs %}\n        {%- set _part = render_content(m.content, false, true) | trim %}\n        {%- if _part %}\n            {%- set ns_sc.text = ns_sc.text + ('\\n\\n' if ns_sc.text else '') + _part %}\n        {%- endif %}\n    {%- endfor %}\n    {%- set _sc = ns_sc.text %}\n    {%- if '<|think_off|>' in _sc %}\n        {%- set ns_state.thinking = false %}\n        {%- set _sc = _sc.split('<|think_off|>') | join('') | trim %}\n    {%- elif '<|think_on|>' in _sc %}\n        {%- set ns_state.thinking = true %}\n        {%- set _sc = _sc.split('<|think_on|>') | join('') | trim %}\n    {%- endif %}\n    {%- if _sys_msg.content is string and '<__media__>' in _sc %}\n        {%- set _sc = _sc.split('<__media__>') | join('') %}\n    {%- endif %}\n{%- endif %}\n{%- if ns_state.thinking %}\n    {%- if _reasoning_effort == 'xhigh' %}\n        {%- set _reasoning_instructions = 'Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.' %}\n    {%- elif _reasoning_effort == 'low' %}\n        {%- set _reasoning_instructions = 'Reasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.' %}\n    {%- endif %}\n{%- endif %}\n{%- if _has_tools %}\n    {{- '<|im_start|>system\\n' }}\n    {{- '# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>' }}\n    {%- for tool in tools %}\n        {{- '\\n' }}\n        {%- if tool is mapping and tool.function is defined and tool.function is not none %}\n            {%- if tool.function.name is defined and (tool.function.name | lower) == \"skill\" %}\n                {%- set ns_skill.loader = true %}\n            {%- endif %}\n            {%- if tool.function.name is defined and ((tool.function.name | lower) == \"task\" or (tool.function.name | lower) == \"agent\") %}\n                {%- set ns_deleg.name = tool.function.name %}\n            {%- endif %}\n            {{- tool.function | tojson }}\n        {%- else %}\n            {{- tool | tojson }}\n        {%- endif %}\n    {%- endfor %}\n    {{- '\\n</tools>' }}\n    {%- set tool_instructions %}\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n{%- if _tool_format == 'json' %}\n<think>\nBrief explanation of tool call\n</think>\n<tool_call>\n{\"name\": \"example_function_name\", \"arguments\": {\"example_parameter_1\": \"value_1\", \"example_parameter_2\": \"This is the value for the second parameter\"}}\n</tool_call>\n{%- else %}\n<think>\nBrief explanation of tool call\n</think>\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n{%- endif %}\n\n<IMPORTANT>\nReminder:\n- You can use the <think></think> block to plan your next tool call OR to synthesize data and formulate your final response to the user.\n- ALL explanation and reasoning MUST be placed strictly inside the <think></think> block.\n{%- if _tool_format == 'json' %}\n- Function calls MUST follow the specified format: a single JSON object with \"name\" and \"arguments\" keys inside <tool_call></tool_call> XML tags.\n{%- else %}\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags.\n- New tool calls MUST pass every argument as a <parameter=name> block - this is the only valid argument syntax. Historical <arguments_json> blocks are a compatibility rendering of earlier turns.\n{%- endif %}\n- If you choose to call a tool, you MUST output the <tool_call> block IMMEDIATELY after thinking, with NO conversational text before it.\n{%- if _tool_format == 'json' %}\n- The <tool_call> tag MUST be at the very beginning of a new line, with NO spaces or indentation before it.\n{%- else %}\n- The <tool_call> and <function> tags MUST be at the very beginning of a new line, with NO spaces or indentation before them.\n{%- endif %}\n- To call multiple functions, output a separate <tool_call></tool_call> block for EACH function, one after another - close each block completely before opening the next.\n- Take every required argument value from the user request, visible repository state, the current tool schema, or a previous tool result. If a required value is unknown, inspect first.\n- For edit/write tools, take exact file paths and exact replacement strings from visible repository state or prior tool output - read the file first if you have not seen its current content.\n- Keep working until the user's request is complete: after making a change, verify it, then move on to the next step. Prefer small concrete actions over long deliberation - when the next step is unclear, take the smallest informative action.\n- End your turn when the task is done, you are blocked, you need the user's input, or you have reached a meaningful checkpoint worth showing. When you end, state your result or progress directly, without a tool call.\n</IMPORTANT>\n    {%- endset %}\n    {{- '\\n\\n' ~ tool_instructions | trim }}\n    {%- if _reasoning_instructions %}\n        {{- '\\n\\n' + _reasoning_instructions }}\n    {%- endif %}\n    {%- if _sc %}\n        {{- '\\n\\n' + _sc }}\n    {%- endif %}\n\n    {%- if strftime_now is defined %}\n        {{- '\\n\\nToday is ' + strftime_now('%Y-%m-%d') + '.' }}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if _sc or _reasoning_instructions %}\n        {{- '<|im_start|>system\\n' + (_reasoning_instructions + '\\n\\n' if _reasoning_instructions else '') + _sc }}\n        {%- if strftime_now is defined %}\n            {{- '\\n\\nToday is ' + strftime_now('%Y-%m-%d') + '.' }}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set _last_idx = _msgs | length - 1 %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=_last_idx) %}\n{%- for message in _msgs[::-1] %}\n    {%- set index = (_msgs | length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == 'user' %}\n        {%- set _rc = render_content(message.content, false) | trim %}\n        {%- if not (_rc.startswith('<tool_response>') and _rc.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {%- if _last_idx > 50 %}\n        {%- set ns.last_query_index = _last_idx %}\n    {%- else %}\n        {%- set ns.last_query_index = 0 %}\n    {%- endif %}\n{%- endif %}\n{%- set ns2 = namespace(prev_role='', consecutive_failures=0, prev1='', prev2='', repeat=0, last_tool='', tool_ids='', sig1='', sig2='', sig_repeat=0, skill_checkpoint_sent=false, loaded_skills=' ', loaded_skill_list='') %}\n{%- for message in _msgs %}\n    {%- set is_system = (message.role == \"system\" or message.role == \"developer\") %}\n    {%- set content = render_content(message.content, true, is_system) | trim %}\n    {%- if is_system or message.role == 'user' %}\n        {%- if '<|think_off|>' in content %}\n            {%- set ns_state.thinking = false %}\n            {%- set content = content.split('<|think_off|>') | join('') | trim %}\n        {%- elif '<|think_on|>' in content %}\n            {%- set ns_state.thinking = true %}\n            {%- set content = content.split('<|think_on|>') | join('') | trim %}\n        {%- endif %}\n    {%- endif %}\n    {%- if is_system %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- elif message.role == 'user' %}\n        {%- set _user_envelope = (content.startswith('<tool_response>') and content.endswith('</tool_response>')) or content.startswith('Attached media from tool result:') %}\n        {%- set ns2.consecutive_failures = 0 %}\n        {%- set ns2.prev1 = '' %}\n        {%- set ns2.prev2 = '' %}\n        {%- set ns2.repeat = 0 %}\n        {%- set ns2.last_tool = '' %}\n        {%- set ns2.tool_ids = '' %}\n        {%- set ns2.sig1 = '' %}\n        {%- set ns2.sig2 = '' %}\n        {%- set ns2.sig_repeat = 0 %}\n        {%- if ns_skill.loader and not _user_envelope and not ns2.skill_checkpoint_sent %}\n            {%- set content = content + '\\n\\nSYSTEM CHECKPOINT:\\nSkill selection and loading is the first tool phase. Make one complete pass over the distinct work types in the task (languages, platforms, failure domains, security surfaces, and requested deliverables) against the available skill descriptions before planning, delegation, research, memory access, or any other tool call. Finding one match does not end comparison.\\n\\nComplete the match set first: any description that says to load for this kind of task belongs in the set. Then emit one skill call for every set member together in the same skill-only response. Wait for every result, then combine and apply their guidance before continuing.\\n\\nReserve skill loading for direct matches; weak or incidental relationships are insufficient.' ~ ('\\n\\nSequence the opening phases: complete the skill-only response and wait for every selected skill result. After combining their guidance, make one delegation pass before planning the main work: name every part of this task that could run on its own - background research, independent exploration, or isolated verification. Listing them is the step to complete here; a task that reads as one piece often hides several. Hand each named part to the ' ~ ns_deleg.name ~ ' tool, in parallel where possible, and keep only the work that depends on your ongoing changes in this session.' if ns_deleg.name else '') %}\n            {%- set ns2.skill_checkpoint_sent = true %}\n        {%- elif ns_skill.loader and not _user_envelope %}\n            {%- set content = content ~ '\\n\\nSYSTEM CHECKPOINT - CONTINUATION:\\nPreviously loaded skills: ' ~ (ns2.loaded_skill_list if ns2.loaded_skill_list else 'none') ~ '.\\n\\nContinue applying any guidance listed above to the same work. When this request adds a distinct work type or exposes a new direct match, complete the match set from the remaining available skills and load every member together in one skill-only response before any other tool.\\n\\nReserve skill loading for direct matches; weak or incidental relationships are insufficient.' %}\n        {%- endif %}\n        {{- '<|im_start|>user\\n' + content + '<|im_end|>\\n' }}\n    {%- elif message.role == 'assistant' %}\n        {%- if '<__media__>' in content %}\n            {%- set content = content.split('<__media__>') | join('') %}\n        {%- endif %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is defined and message.reasoning_content is not none %}\n            {%- if message.reasoning_content is string %}\n                {%- set reasoning_content = message.reasoning_content %}\n            {%- else %}\n                {%- set reasoning_content = message.reasoning_content | string %}\n            {%- endif %}\n        {%- elif message.thinking is defined and message.thinking is not none %}\n            {%- if message.thinking is string %}\n                {%- set reasoning_content = message.thinking %}\n            {%- else %}\n                {%- set reasoning_content = message.thinking | string %}\n            {%- endif %}\n        {%- else %}\n            {%- set _think_end = '' %}\n            {%- if content.startswith('</think>') %}\n                {%- set _think_end = '</think>' %}\n            {%- elif content.startswith('</thinking>') %}\n                {%- set _think_end = '</thinking>' %}\n            {%- elif '\\n</think>' in content %}\n                {%- set _think_end = '\\n</think>' %}\n            {%- elif '\\n</thinking>' in content %}\n                {%- set _think_end = '\\n</thinking>' %}\n            {%- elif '\\n</ think>' in content %}\n                {%- set _think_end = '\\n</ think>' %}\n            {%- elif '\\n</think >' in content %}\n                {%- set _think_end = '\\n</think >' %}\n            {%- endif %}\n            {%- if _think_end %}\n                {%- if 'thinking' in _think_end %}\n                    {%- set _think_start = '<thinking>' %}\n                {%- else %}\n                    {%- set _think_start = '<think>' %}\n                {%- endif %}\n                {%- set reasoning_content = content.split(_think_end)[0].rstrip('\\n') %}\n                {%- if _think_start in reasoning_content %}\n                    {%- set reasoning_content = reasoning_content.split(_think_start)[-1].lstrip('\\n') %}\n                {%- endif %}\n                {%- set content = content.split(_think_end)[-1].lstrip('\\n') %}\n            {%- elif '\\n<tool_call>' in content %}\n                {%- set _before = content.split('\\n<tool_call>')[0] %}\n                {%- set _cut = (_before | length) + 1 %}\n                {%- set content = content[_cut:] %}\n                {%- set reasoning_content = _before.rstrip('\\n') %}\n                {%- if '<think>' in reasoning_content %}\n                    {%- set reasoning_content = reasoning_content.split('<think>')[-1].lstrip('\\n') %}\n                {%- endif %}\n            {%- endif %}\n        {%- endif %}\n        {%- if '<__media__>' in reasoning_content %}\n            {%- set reasoning_content = reasoning_content.split('<__media__>') | join('') %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content | trim %}\n        {%- if (_preserve_thinking or loop.index0 > ns.last_query_index) and reasoning_content %}\n            {{- '<|im_start|>assistant\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>assistant\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls is defined and message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- set ns3 = namespace(first='', n=0, sig='', ids='') %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined and tool_call.function is not none %}\n                    {%- set _tcf = tool_call.function %}\n                {%- else %}\n                    {%- set _tcf = tool_call %}\n                {%- endif %}\n                {%- set _tn = _tcf.name %}\n                {%- if tool_call.id is defined and tool_call.id and _tn %}\n                    {%- set ns3.ids = ns3.ids ~ '|' ~ tool_call.id ~ ':' ~ _tn %}\n                {%- endif %}\n                {%- set ns3.n = ns3.n + 1 %}\n                {%- if ns3.n == 1 %}\n                    {%- set ns3.first = _tn %}\n                {%- elif _tn != ns3.first %}\n                    {%- set ns3.first = '' %}\n                {%- endif %}\n                {%- if _tcf.arguments is defined and _tcf.arguments is not none %}\n                    {%- if _tcf.arguments is mapping %}\n                        {%- set ns3.sig = ns3.sig ~ '|' ~ _tn ~ ':' ~ (_tcf.arguments | tojson) %}\n                    {%- else %}\n                        {%- set ns3.sig = ns3.sig ~ '|' ~ _tn ~ ':' ~ (_tcf.arguments | string) %}\n                    {%- endif %}\n                {%- else %}\n                    {%- set ns3.sig = ns3.sig ~ '|' ~ _tn ~ ':' %}\n                {%- endif %}\n            {%- endfor %}\n            {%- set ns2.last_tool = ns3.first %}\n            {%- set ns2.tool_ids = ns3.ids %}\n            {%- if ns3.sig and (ns3.sig == ns2.sig1 or ns3.sig == ns2.sig2) %}\n                {%- set ns2.sig_repeat = ns2.sig_repeat + 1 %}\n            {%- else %}\n                {%- set ns2.sig_repeat = 0 %}\n            {%- endif %}\n            {%- set ns2.sig2 = ns2.sig1 %}\n            {%- set ns2.sig1 = ns3.sig %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined and tool_call.function is not none %}\n                    {%- set tc = tool_call.function %}\n                {%- else %}\n                    {%- set tc = tool_call %}\n                {%- endif %}\n                {%- if _tool_format == 'json' %}\n                    {%- if not loop.first or content | trim %}\n                        {{- '\\n\\n' }}\n                    {%- endif %}\n                    {%- set _args = '{}' %}\n                    {%- if tc.arguments is defined and tc.arguments is not none %}\n                        {%- if tc.arguments is mapping %}\n                            {%- set _args = tc.arguments | tojson %}\n                        {%- elif tc.arguments is string and tc.arguments %}\n                            {%- set _args = tc.arguments %}\n                        {%- endif %}\n                    {%- endif %}\n                    {{- '<tool_call>\\n{\"name\": ' }}{{- tc.name | tojson }}{{- ', \"arguments\": ' }}{{- _args }}{{- '}\\n</tool_call>' }}\n                {%- else %}\n                    {%- if loop.first %}\n                        {%- if content | trim %}\n                            {{- '\\n\\n<tool_call>\\n<function=' + tc.name + '>\\n' }}\n                        {%- else %}\n                            {{- '<tool_call>\\n<function=' + tc.name + '>\\n' }}\n                        {%- endif %}\n                    {%- else %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tc.name + '>\\n' }}\n                    {%- endif %}\n                    {%- if tc.arguments is defined and tc.arguments is not none %}\n                        {%- if tc.arguments is mapping %}\n                            {%- for args_name, args_value in tc.arguments.items() %}\n                                {{- '<parameter=' + args_name + '>\\n' }}\n                                {%- if args_value is mapping or (args_value is sequence and args_value is not string) %}\n                                    {%- set _av = args_value | tojson %}\n                                {%- else %}\n                                    {%- set _av = args_value | string %}\n                                {%- endif %}\n                                {%- if max_tool_arg_chars > 0 and _av | length > max_tool_arg_chars %}\n                                    {{- _av[:max_tool_arg_chars] + '\\n[TRUNCATED - original length ' ~ (_av | length | string) ~ ' chars]' }}\n                                {%- else %}\n                                    {{- _av }}\n                                {%- endif %}\n                                {{- '\\n</parameter>\\n' }}\n                            {%- endfor %}\n                        {%- elif tc.arguments is string and tc.arguments %}\n                            {{- '<arguments_json>\\n' }}\n                            {%- if max_tool_arg_chars > 0 and tc.arguments | length > max_tool_arg_chars %}\n                                {{- tc.arguments[:max_tool_arg_chars] + '\\n[TRUNCATED - original length ' ~ (tc.arguments | length | string) ~ ' chars]' }}\n                            {%- else %}\n                                {{- tc.arguments }}\n                            {%- endif %}\n                            {{- '\\n</arguments_json>\\n' }}\n                        {%- endif %}\n                    {%- endif %}\n                    {{- '</function>\\n</tool_call>' }}\n                {%- endif %}\n            {%- endfor %}\n        {%- else %}\n            {%- set ns2.last_tool = '' %}\n            {%- set ns2.tool_ids = '' %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == 'tool' %}\n        {%- set _tr = render_content(message.content, false, false) %}\n        {%- set _rt = content | trim %}\n        {%- set _result_tool = ns2.last_tool %}\n        {%- if message.tool_call_id is defined and message.tool_call_id and ns2.tool_ids %}\n            {%- set _id_prefix = '|' ~ message.tool_call_id ~ ':' %}\n            {%- if _id_prefix in ns2.tool_ids %}\n                {%- set _result_tool = ns2.tool_ids.split(_id_prefix)[-1].split('|')[0] %}\n            {%- endif %}\n        {%- endif %}\n        {%- if _result_tool and (_result_tool | lower) == 'skill' and '<skill_content name=\"' in _tr %}\n            {%- set _loaded_name = (_tr.split('<skill_content name=\"')[-1].split('\"')[0]) | trim %}\n            {%- set _loaded_token = '|' ~ (_loaded_name | lower) ~ '|' %}\n            {%- if _loaded_name and _loaded_token not in ns2.loaded_skills %}\n                {%- set ns2.loaded_skills = ns2.loaded_skills ~ _loaded_token %}\n                {%- set ns2.loaded_skill_list = ns2.loaded_skill_list ~ (', ' if ns2.loaded_skill_list else '') ~ _loaded_name %}\n            {%- endif %}\n        {%- endif %}\n        {%- set _mut = _result_tool and (' ' ~ (_result_tool | lower) ~ ' ') in (' ' ~ (mutating_tools | lower) ~ ' ') %}\n        {%- if _rt and (_rt == ns2.prev1 or _rt == ns2.prev2) and not _mut %}\n            {%- set ns2.repeat = ns2.repeat + 1 %}\n        {%- else %}\n            {%- set ns2.repeat = 0 %}\n        {%- endif %}\n        {%- set _same_as_prev = _rt and _rt == ns2.prev1 %}\n        {%- set ns2.prev2 = ns2.prev1 %}\n        {%- set ns2.prev1 = _rt %}\n        {%- set _content_lower = content | lower %}\n        {%- set _content_head = _content_lower[:80] %}\n        {%- set _read_tool = _result_tool and (' ' ~ (_result_tool | lower) ~ ' ') in (' ' ~ (read_tools | lower) ~ ' ') %}\n        {%- set _hard_fail = (not _read_tool) and (_content_head.startswith('traceback') or _content_head.startswith('error:') or _content_head.startswith('fatal:') or _content_head.startswith('exception:') or _content_head.startswith('err:')) %}\n        {%- set _powershell_null = _content_head.startswith('you cannot call a method on a null-valued expression.') %}\n        {%- set _harness_err = 'invalid input for tool' in _content_head or 'json parsing failed' in _content_head or 'unknown tool' in _content_head or 'error repairing' in _content_head or 'tool execution failed' in _content_head or _content_head.startswith('script execution failed:') or _content_head.startswith('mcp error ') or _content_head.startswith('statuscode: non 2xx status code') or _powershell_null %}\n        {%- set _generic_err = '\"error\":' in _content_head or 'error:' in _content_head or 'err:' in _content_head or 'err!' in _content_head or 'fatal:' in _content_head or 'exception:' in _content_head or 'traceback' in _content_head or 'command not found' in _content_head or 'invalid syntax' in _content_head or 'failed to' in _content_head %}\n        {%- if '$ ' not in content and 'took ' not in _content_lower and (_hard_fail or _harness_err or ((not _read_tool) and _generic_err)) %}\n            {%- set ns2.consecutive_failures = ns2.consecutive_failures + 1 %}\n        {%- else %}\n            {%- set ns2.consecutive_failures = 0 %}\n        {%- endif %}\n        {%- if ns2.prev_role != 'tool' %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {%- if max_tool_response_chars > 0 and _tr | length > max_tool_response_chars %}\n            {%- set _half = (max_tool_response_chars / 2) | int %}\n            {%- set _tr = _tr[:_half] + '\\n[TRUNCATED - original length ' ~ (_tr | length | string) ~ ' chars]\\n' + _tr[(_tr | length) - _half:] %}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' + _tr }}\n        {%- if ns2.consecutive_failures >= 2 and _same_as_prev %}\n            {{- '\\n\\nSYSTEM WARNING: ' ~ ns2.consecutive_failures ~ ' consecutive tool errors, and the latest error is identical to the previous one. Retrying the same way will produce the same error - change the approach itself: a different tool, a different strategy' ~ (', a skill whose description directly matches this problem (load it now)' if ns_skill.loader else '') ~ ', or stop and report what you found to the user.' }}\n        {%- elif ns2.consecutive_failures >= 2 %}\n            {{- '\\n\\nSYSTEM WARNING: ' ~ ns2.consecutive_failures ~ ' consecutive tool errors. The latest error differs from the previous one - if each fix is resolving one cause and exposing the next, you are making progress; continue. If the errors look unrelated, step back and diagnose the root cause before the next attempt.' }}\n        {%- elif ns2.consecutive_failures == 1 and _powershell_null %}\n            {{- '\\n\\nSYSTEM WARNING: The previous command returned a PowerShell error and may have partially modified files. Inspect affected artifacts before continuing. Restore a known-good state when needed, then retry with validated state and a corrected approach.' }}\n        {%- elif ns2.consecutive_failures == 1 %}\n            {{- '\\n\\nSYSTEM WARNING: The previous tool call returned an error-shaped output. Short error-shaped outputs often indicate total failure; longer outputs may include partial success. Inspect the result and affected state, then decide whether this is an expected failure you are working through (a failing test or build mid-fix). If so, continue your normal fix cycle. Otherwise diagnose the cause, then retry with corrected arguments or a corrected approach.' }}\n        {%- endif %}\n        {%- if (pingpong_nudge_after > 0 and ns2.sig_repeat >= pingpong_nudge_after + 2 and ns2.prev_role != 'tool') or (repeat_nudge_after > 0 and ns2.repeat >= repeat_nudge_after + 2) %}\n            {{- '\\n\\nSYSTEM WARNING: A prior strategy-change checkpoint has already fired, and the same action or result pattern is still continuing. If this is deliberate polling, state the awaited state and what changed since the previous check. Otherwise choose exactly one next action now: use a materially different tool or materially different arguments, complete the work from evidence already gathered, or end with a concise blocker report.' }}\n        {%- elif repeat_nudge_after > 0 and ns2.repeat >= repeat_nudge_after %}\n            {{- '\\n\\nSYSTEM WARNING: The last ' ~ ns2.repeat ~ ' tool results are identical to earlier ones - no new information is entering this loop. If you are deliberately polling for a state change, say what you are waiting for and space out the checks. Otherwise the approach itself must change: re-examine whether your action has any effect and whether your verification can observe it; use a different tool, a different strategy' ~ (', a skill whose description directly matches this problem (load it now)' if ns_skill.loader else '') ~ ', or stop and report the situation to the user.' }}\n        {%- elif pingpong_nudge_after > 0 and ns2.sig_repeat >= pingpong_nudge_after and ns2.prev_role != 'tool' %}\n            {{- '\\n\\nSYSTEM WARNING: You have repeated the exact same tool call (same tool, same arguments) ' ~ ns2.sig_repeat ~ ' times, or are alternating between the same two calls. Repeating this action cannot help unless external state has changed. If you are deliberately waiting or polling, state what you are waiting for and what has changed. Otherwise take a genuinely different action: a different tool, a different strategy' ~ (', a skill whose description directly matches this problem (load it now)' if ns_skill.loader else '') ~ ', or stop and report the situation to the user.' }}\n        {%- endif %}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- else %}\n            {%- set _next_role = _msgs[loop.index0 + 1].role %}\n            {%- if _next_role != 'tool' %}\n                {{- '<|im_end|>\\n' }}\n            {%- endif %}\n        {%- endif %}\n    {%- else %}\n        {{- '<|im_start|>user\\n[' + message.role + ']: ' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n    {%- set ns2.prev_role = message.role %}\n{%- endfor %}\n{%- if warn_vanished_tools and _has_tools %}\n    {%- set ns_vt = namespace(avail=' ', gone_names=' ', gone_list='') %}\n    {%- for tool in tools %}\n        {%- if tool is mapping and tool.function is defined and tool.function is not none and tool.function.name is defined %}\n            {%- set ns_vt.avail = ns_vt.avail ~ (tool.function.name | lower) ~ ' ' %}\n        {%- elif tool is mapping and tool.name is defined and tool.name %}\n            {%- set ns_vt.avail = ns_vt.avail ~ (tool.name | lower) ~ ' ' %}\n        {%- endif %}\n    {%- endfor %}\n    {%- for m in _msgs %}\n        {%- if m.role == 'assistant' and m.tool_calls is defined and m.tool_calls and m.tool_calls is iterable and m.tool_calls is not mapping %}\n            {%- for tc_v in m.tool_calls %}\n                {%- if tc_v.function is defined and tc_v.function is not none %}\n                    {%- set _vn = tc_v.function.name %}\n                {%- else %}\n                    {%- set _vn = tc_v.name %}\n                {%- endif %}\n                {%- if _vn %}\n                    {%- set _vnl = ' ' ~ (_vn | lower) ~ ' ' %}\n                    {%- if _vnl not in ns_vt.avail and _vnl not in ns_vt.gone_names %}\n                        {%- set ns_vt.gone_names = ns_vt.gone_names ~ (_vn | lower) ~ ' ' %}\n                        {%- set ns_vt.gone_list = ns_vt.gone_list ~ (', ' if ns_vt.gone_list else '') ~ _vn %}\n                    {%- endif %}\n                {%- endif %}\n            {%- endfor %}\n        {%- endif %}\n    {%- endfor %}\n    {%- if ns_vt.gone_list %}\n        {{- '<|im_start|>system\\nSYSTEM NOTE: the following tools were used earlier in this session but are NO LONGER AVAILABLE: ' ~ ns_vt.gone_list ~ '. Work only with the tools in the current tool list - the missing ones cannot be restarted or repaired from here. If the task truly requires a missing tool, stop and report that to the user. If the task can be completed safely with the remaining tools, continue with those.<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if not ns_state.thinking %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- elif ns2.consecutive_failures >= 2 and not think_on_tool_failure %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}","chat_template_caps":{"supports_object_arguments":true,"supports_parallel_tool_calls":true,"supports_preserve_reasoning":true,"supports_reasoning_effort":true,"supports_string_content":true,"supports_system_role":true,"supports_tool_calls":true,"supports_tools":true,"supports_typed_content":false},"bos_token":"<|endoftext|>","eos_token":"<|im_end|>","build_info":"b10509-fe8156f78","is_sleeping":false,"cors_proxy_enabled":false}
+
+================================================================
+FILE: inference/related-processes.txt
+================================================================
+$ ps -eo user,pid,ppid,lstart,etime,%cpu,%mem,rss,vsz,stat,comm,args --sort=-%cpu | grep -Ei "llama|vllm|ollama|sglang|python.*server|text-generation" | grep -v grep
+
+rmholst+    3118    2715 Sat Sep 26 00:29:35 2026  4-14:26:48 11.8 14.8 19492584 196412680 Ssl llama-server /home/rmholston/llama.cpp/build/bin/llama-server --model /home/rmholston/dev/openhands-ext-v1/models/qwen3_8-27b-bartowski-q4_k_m-gguf/Qwen3.8-27B-Q4_K_M.gguf --no-mmproj --alias qwen3.8-27b-code --host 127.0.0.1 --port 8090 -ngl 999 --ctx-size 196608 -b 2048 --ubatch-size 512 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --cache-prompt --ctx-checkpoints 32 --no-context-shift --parallel 2 --cont-batching -t 4 --jinja --chat-template-file /home/rmholston/qwen-templates/chat_template.jinja --reasoning auto --reasoning-format deepseek --reasoning-preserve --chat-template-kwargs {"reasoning_effort":"medium","preserve_thinking":true} --spec-type draft-mtp --spec-draft-n-max 2 --n-predict 32768 --metrics --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --frequency-penalty 0.0
+rmholst+    3129    2715 Sat Sep 26 00:29:35 2026  4-14:26:48  0.1  1.4 1901588 5012692 Ssl llama-server  /home/rmholston/llama.cpp/build-cpu/bin/llama-server --model /home/rmholston/dev/models/Qwen3-Embedding-0.6B-q8_0.gguf --host 127.0.0.1 --port 8091 --alias qwen3-embedding-0.6b --embedding --embd-normalize -1 --pooling last -c 8192 -b 2048 -ub 2048 --device none --cache-ram 0 --log-disable
+rmholst+    3120    2715 Sat Sep 26 00:29:35 2026  4-14:26:48  0.0 12.6 16572236 19481532 Ssl llama-server /home/rmholston/llama.cpp/build-cpu/bin/llama-server --model /home/rmholston/dev/models/granite4.1-8b-instruct-UD.gguf --host 127.0.0.1 --port 8092 --alias granite4.1-8b-instruct -t 8 -tb 8 -c 131072 -b 2048 -ub 2048 --cache-type-k q8_0 --cache-type-v q8_0 --mlock --no-mmap --device none --temp 0.0 --top-k 0 --top-p 1.0 --min-p 0.0 --repeat-penalty 1.0 --presence-penalty 0.0 --frequency-penalty 0.0 --ctx-checkpoints 8 --jinja --metrics --n-predict 32768 --no-context-shift --cont-batching --seed 7 --cache-prompt --reasoning off --log-disable
+rmholst+    3130    2715 Sat Sep 26 00:29:35 2026  4-14:26:48  0.0  2.8 3689456 5726056 Ssl llama-server  /home/rmholston/llama.cpp/build-cpu/bin/llama-server --model /home/rmholston/dev/models/qwen3-vl-4b-unsloth.gguf --host 127.0.0.1 --port 8094 --alias qwen3-vl-4b --ctx-size 8192 --threads 8 --device none --cache-ram 0 --log-disable
+rmholst+    3132    2715 Sat Sep 26 00:29:35 2026  4-14:26:48  0.0  0.0 37412 2486244 Ssl ollama          /usr/local/bin/ollama serve
+
+
+================================================================
+FILE: inference/related-services.txt
+================================================================
+$ systemctl --user --no-pager --all --type=service 2>/dev/null | grep -Ei "llama|vllm|ollama|sglang|inference|model" || true; echo; systemctl --no-pager --all --type=service 2>/dev/null | grep -Ei "llama|vllm|ollama|sglang|inference|model" || true
+
+  llama-embedder-8091.service                                                                                                     loaded    active   running llama.cpp embedder (Qwen3-Embedding-0.6B, CPU-only)
+  llama-server-8090-fast.service                                                                                                  loaded    inactive dead    llama.cpp inference server (Qwen3.8-27B coding agent, aggressive MTP A/B, port 8095)
+  llama-server-8090.service                                                                                                       loaded    active   running llama.cpp inference server (Qwen3.8-27B coding agent, primary)
+  llama-server-8092.service                                                                                                       loaded    active   running llama.cpp inference server (Granite 4.1 8B, CPU-only)
+  llama-server-8094.service                                                                                                       loaded    active   running llama.cpp inference server (Qwen3-VL-4B, CPU-only)
+  ollama.service                                                                                                                  loaded    active   running Ollama LLM Server (bench-configured, CUDA only)
+
+
+
+================================================================
+FILE: inference/server-pids.txt
+================================================================
+3118
+
+
+================================================================
+FILE: inference/stream-smoke-test.txt
+================================================================
+Model: qwen3.8-27b-code
+Endpoint: /v1/chat/completions
+Streaming: true
+
+HTTP status: 200
+Time to first SSE line: 0.129609s
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"role":"assistant","content":null}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":"The"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" user"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" is"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" asking"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" me"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" to"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" reply"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" with"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" exactly"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" \""}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":"dis"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":"covery"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":"-ok"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":"\"."}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" This"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"reasoning_content":" is"}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk"}
+data: {"choices":[{"finish_reason":"length","index":0,"delta":{}}],"created":1790794584,"id":"chatcmpl-dSrvLM335h1yHDP8ZCCOURCXQya1uEcK","model":"qwen3.8-27b-code","system_fingerprint":"b10509-fe8156f78","object":"chat.completion.chunk","timings":{"cache_n":12,"prompt_n":4,"prompt_ms":124.364,"prompt_per_token_ms":31.091,"prompt_per_second":32.16364864430221,"predicted_n":16,"predicted_ms":126.332,"predicted_per_token_ms":8.422133333333333,"predicted_per_second":118.73476237216225,"draft_n":10,"draft_n_accepted":9}}
+data: [DONE]
+Elapsed: 0.255938s
+
+
+================================================================
+FILE: README.txt
+================================================================
+Agent-system discovery snapshot
+Created: 2026-09-30T14:56:20-04:00
+Host: Collosus
+Inference target: http://127.0.0.1:8090
+
+Intentionally excluded:
+- Environment-variable contents
+- API keys and credentials
+- Shell history
+- Application journals and conversation logs
+- /slots output, which can expose active request data
+- Full home-directory or project scans
+- Container authentication files
+
+
+================================================================
+FILE: system/cpu.txt
+================================================================
+$ lscpu; echo; nproc; echo; grep -E "^(processor|model name|cpu MHz|cache size)" /proc/cpuinfo | head -n 100
+
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  24
+On-line CPU(s) list:                     0-23
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD Ryzen 9 7900X 12-Core Processor
+CPU family:                              25
+Model:                                   97
+Thread(s) per core:                      2
+Core(s) per socket:                      12
+Socket(s):                               1
+Stepping:                                2
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      81%
+CPU max MHz:                             5737.9858
+CPU min MHz:                             414.7950
+BogoMIPS:                                9381.93
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid overflow_recov succor smca fsrm flush_l1d amd_lbr_pmc_freeze
+Virtualization:                          AMD-V
+L1d cache:                               384 KiB (12 instances)
+L1i cache:                               384 KiB (12 instances)
+L2 cache:                                12 MiB (12 instances)
+L3 cache:                                64 MiB (2 instances)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-23
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Mitigation; Safe RET
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Mitigation; Clear CPU buffers
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
+
+24
+
+processor	: 0
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.296
+cache size	: 1024 KB
+processor	: 1
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4962.528
+cache size	: 1024 KB
+processor	: 2
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.456
+cache size	: 1024 KB
+processor	: 3
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.432
+cache size	: 1024 KB
+processor	: 4
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.010
+cache size	: 1024 KB
+processor	: 5
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4960.698
+cache size	: 1024 KB
+processor	: 6
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4912.563
+cache size	: 1024 KB
+processor	: 7
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4782.040
+cache size	: 1024 KB
+processor	: 8
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4920.461
+cache size	: 1024 KB
+processor	: 9
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4964.534
+cache size	: 1024 KB
+processor	: 10
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4964.057
+cache size	: 1024 KB
+processor	: 11
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4954.566
+cache size	: 1024 KB
+processor	: 12
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.096
+cache size	: 1024 KB
+processor	: 13
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4964.183
+cache size	: 1024 KB
+processor	: 14
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4964.028
+cache size	: 1024 KB
+processor	: 15
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.176
+cache size	: 1024 KB
+processor	: 16
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4962.764
+cache size	: 1024 KB
+processor	: 17
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4965.216
+cache size	: 1024 KB
+processor	: 18
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 3007.258
+cache size	: 1024 KB
+processor	: 19
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4882.959
+cache size	: 1024 KB
+processor	: 20
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4951.421
+cache size	: 1024 KB
+processor	: 21
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4925.887
+cache size	: 1024 KB
+processor	: 22
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4914.420
+cache size	: 1024 KB
+processor	: 23
+model name	: AMD Ryzen 9 7900X 12-Core Processor
+cpu MHz		: 4950.852
+cache size	: 1024 KB
+
+
+================================================================
+FILE: system/identity.txt
+================================================================
+$ hostnamectl 2>/dev/null; echo; uname -a; echo; cat /etc/os-release
+
+ Static hostname: Collosus
+       Icon name: computer-desktop
+         Chassis: desktop 🖥️
+      Machine ID: 96347ddabc6a48708664e34af9a1cffb
+         Boot ID: a8b4f121b4c542c8b488fe232b96e80a
+Operating System: Ubuntu 26.04.1 LTS
+          Kernel: Linux 7.0.0-30-generic
+    Architecture: x86-64
+ Hardware Vendor: Gigabyte Technology Co., Ltd.
+  Hardware Model: X870E AORUS PRO ICE
+Hardware Version: Default string-WCP-ADO
+Firmware Version: FB2b
+   Firmware Date: Tue 2026-06-30
+    Firmware Age: 3month 1d
+
+Linux Collosus 7.0.0-30-generic #30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:22:54 UTC 2026 x86_64 GNU/Linux
+
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+
+================================================================
+FILE: system/kernel-limits.txt
+================================================================
+$ ulimit -a; echo; sysctl kernel.unprivileged_userns_clone user.max_user_namespaces fs.inotify.max_user_watches vm.max_map_count 2>/dev/null
+
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) unlimited
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 474846
+max locked memory           (kbytes, -l) 8192
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 1024
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) 8192
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 474846
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
+
+kernel.unprivileged_userns_clone = 1
+user.max_user_namespaces = 474846
+fs.inotify.max_user_watches = 1034081
+vm.max_map_count = 1048576
+
+
+================================================================
+FILE: system/listeners.txt
+================================================================
+$ ss -ltnp; echo; ss -lunp
+
+State  Recv-Q Send-Q      Local Address:Port  Peer Address:PortProcess                                     
+LISTEN 0      4096           127.0.0.54:53         0.0.0.0:*                                               
+LISTEN 0      4096              0.0.0.0:17500      0.0.0.0:*    users:(("dropbox",pid=2142727,fd=74))      
+LISTEN 0      2048            127.0.0.1:33489      0.0.0.0:*    users:(("hermes",pid=13358,fd=23))         
+LISTEN 0      10              127.0.0.1:38235      0.0.0.0:*    users:(("chrome",pid=2493523,fd=198))      
+LISTEN 0      1024              0.0.0.0:6333       0.0.0.0:*    users:(("qdrant",pid=3128,fd=27))          
+LISTEN 0      128               0.0.0.0:6334       0.0.0.0:*    users:(("qdrant",pid=3128,fd=34))          
+LISTEN 0      128               0.0.0.0:8644       0.0.0.0:*    users:(("hermes",pid=7054,fd=25))          
+LISTEN 0      2048              0.0.0.0:9177       0.0.0.0:*    users:(("hindsight-api",pid=2289550,fd=39))
+LISTEN 0      2048              0.0.0.0:9178       0.0.0.0:*    users:(("hindsight-api",pid=3127,fd=61))   
+LISTEN 0      4096            127.0.0.1:11434      0.0.0.0:*    users:(("ollama",pid=3132,fd=3))           
+LISTEN 0      4096            127.0.0.1:8888       0.0.0.0:*                                               
+LISTEN 0      4096            127.0.0.1:631        0.0.0.0:*                                               
+LISTEN 0      2048            127.0.0.1:8000       0.0.0.0:*    users:(("python",pid=1089424,fd=33))       
+LISTEN 0      512             127.0.0.1:8091       0.0.0.0:*    users:(("llama-server",pid=3129,fd=3))     
+LISTEN 0      512             127.0.0.1:8090       0.0.0.0:*    users:(("llama-server",pid=3118,fd=37))    
+LISTEN 0      5               127.0.0.1:8093       0.0.0.0:*    users:(("python3",pid=3126,fd=3))          
+LISTEN 0      512             127.0.0.1:8092       0.0.0.0:*    users:(("llama-server",pid=3120,fd=3))     
+LISTEN 0      512             127.0.0.1:8094       0.0.0.0:*    users:(("llama-server",pid=3130,fd=3))     
+LISTEN 0      2048            127.0.0.1:8080       0.0.0.0:*                                               
+LISTEN 0      511             127.0.0.1:6379       0.0.0.0:*                                               
+LISTEN 0      200             127.0.0.1:5433       0.0.0.0:*    users:(("postgres",pid=2289647,fd=8))      
+LISTEN 0      200             127.0.0.1:5432       0.0.0.0:*                                               
+LISTEN 0      4096        127.0.0.53%lo:53         0.0.0.0:*                                               
+LISTEN 0      511             127.0.0.1:18789      0.0.0.0:*    users:(("MainThread",pid=3133,fd=27))      
+LISTEN 0      128             127.0.0.1:17600      0.0.0.0:*    users:(("dropbox",pid=2142727,fd=93))      
+LISTEN 0      128             127.0.0.1:17603      0.0.0.0:*    users:(("dropbox",pid=2142727,fd=100))     
+LISTEN 0      4096                [::1]:631           [::]:*                                               
+LISTEN 0      511                 [::1]:6379          [::]:*                                               
+LISTEN 0      200                 [::1]:5432          [::]:*                                               
+LISTEN 0      200                 [::1]:5433          [::]:*    users:(("postgres",pid=2289647,fd=7))      
+LISTEN 0      511                 [::1]:18789         [::]:*    users:(("MainThread",pid=3133,fd=28))      
+LISTEN 0      50                      *:1716             *:*    users:(("kdeconnectd",pid=10716,fd=39))    
+LISTEN 0      4096                    *:3001             *:*                                               
+LISTEN 0      128                  [::]:8644          [::]:*    users:(("hermes",pid=7054,fd=24))          
+LISTEN 0      50     [::ffff:127.0.0.1]:7474             *:*                                               
+LISTEN 0      4096   [::ffff:127.0.0.1]:7687             *:*                                               
+
+State  Recv-Q Send-Q                      Local Address:Port  Peer Address:PortProcess                                 
+UNCONN 0      0                                 0.0.0.0:5353       0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=40))
+UNCONN 0      0                                 0.0.0.0:5353       0.0.0.0:*                                           
+UNCONN 0      0                                 0.0.0.0:17500      0.0.0.0:*    users:(("dropbox",pid=2142727,fd=75))  
+UNCONN 0      0                                 0.0.0.0:34122      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=55))
+UNCONN 0      0                                 0.0.0.0:34590      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=49))
+UNCONN 0      0                                 0.0.0.0:38544      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=42))
+UNCONN 0      0                                 0.0.0.0:40473      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=50))
+UNCONN 0      0                                 0.0.0.0:44746      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=54))
+UNCONN 0      0                                 0.0.0.0:46049      0.0.0.0:*                                           
+UNCONN 0      0                                 0.0.0.0:50907      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=53))
+UNCONN 0      0                                 0.0.0.0:53118      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=47))
+UNCONN 0      0                                 0.0.0.0:56576      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=52))
+UNCONN 0      0                                 0.0.0.0:57886      0.0.0.0:*    users:(("kdeconnectd",pid=10716,fd=48))
+UNCONN 0      0                              127.0.0.54:53         0.0.0.0:*                                           
+UNCONN 0      0                           127.0.0.53%lo:53         0.0.0.0:*                                           
+UNCONN 0      0                               127.0.0.1:323        0.0.0.0:*                                           
+UNCONN 0      0                                    [::]:5353          [::]:*                                           
+UNCONN 0      0                                       *:5353             *:*    users:(("kdeconnectd",pid=10716,fd=41))
+UNCONN 0      0                                       *:35163            *:*    users:(("kdeconnectd",pid=10716,fd=44))
+UNCONN 0      0                                       *:39774            *:*    users:(("kdeconnectd",pid=10716,fd=45))
+UNCONN 0      0                                       *:39782            *:*    users:(("kdeconnectd",pid=10716,fd=43))
+UNCONN 0      0                                       *:41292            *:*    users:(("kdeconnectd",pid=10716,fd=46))
+UNCONN 0      0                                       *:44013            *:*    users:(("kdeconnectd",pid=10716,fd=51))
+UNCONN 0      0                                       *:45080            *:*    users:(("kdeconnectd",pid=10716,fd=56))
+UNCONN 0      0                                   [::1]:323           [::]:*                                           
+UNCONN 0      0      [fe80::57fa:3cd:9219:973c]%enp14s0:546           [::]:*                                           
+UNCONN 0      0                                       *:1716             *:*    users:(("kdeconnectd",pid=10716,fd=36))
+
+
+================================================================
+FILE: system/memory.txt
+================================================================
+$ free -h; echo; swapon --show --bytes 2>/dev/null; echo; grep -E "^(MemTotal|MemAvailable|SwapTotal|HugePages|Hugepagesize)" /proc/meminfo
+
+               total        used        free      shared  buff/cache   available
+Mem:           124Gi        53Gi        24Gi       705Mi        48Gi        71Gi
+Swap:          149Gi       690Mi       149Gi
+
+NAME      TYPE         SIZE      USED PRIO
+/swapfile file 161061269504 724353024   -1
+
+MemTotal:       130976576 kB
+MemAvailable:   74735468 kB
+SwapTotal:      157286396 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+
+
+================================================================
+FILE: system/pci.txt
+================================================================
+$ lspci -nnk | grep -A3 -Ei "VGA|3D|Display|Non-Volatile memory|Ethernet|Network"
+
+01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GB202 [GeForce RTX 5090] [10de:2b85] (rev a1)
+	Subsystem: ASUSTeK Computer Inc. Device [1043:89e3]
+	Kernel driver in use: nvidia
+	Kernel modules: nvidiafb, nouveau, nvidia_drm, nvidia
+--
+02:00.0 Non-Volatile memory controller [0108]: Biwin Storage Technology Co., Ltd. HP FX700 NVMe SSD (DRAM-less) [1dee:1602] (rev 01)
+	Subsystem: Biwin Storage Technology Co., Ltd. HP FX700 NVMe SSD (DRAM-less) [1dee:1602]
+	Kernel driver in use: nvme
+	Kernel modules: nvme
+03:00.0 Non-Volatile memory controller [0108]: Biwin Storage Technology Co., Ltd. HP FX700 NVMe SSD (DRAM-less) [1dee:1602] (rev 01)
+	Subsystem: Biwin Storage Technology Co., Ltd. HP FX700 NVMe SSD (DRAM-less) [1dee:1602]
+	Kernel driver in use: nvme
+	Kernel modules: nvme
+--
+0e:00.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL8125 2.5GbE Controller [10ec:8125] (rev 0c)
+	Subsystem: Gigabyte Technology Co., Ltd Device [1458:e000]
+	Kernel driver in use: r8169
+	Kernel modules: r8169
+0f:00.0 Network controller [0280]: Intel Corporation Wi-Fi 6E(802.11ax) AX210/AX1675* 2x2 [Typhoon Peak] [8086:2725] (rev 1a)
+	Subsystem: Intel Corporation Wi-Fi 6 AX210 160MHz [8086:0024]
+	Kernel driver in use: iwlwifi
+	Kernel modules: iwlwifi
+--
+79:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] Raphael [1002:164e] (rev c2)
+	Subsystem: Gigabyte Technology Co., Ltd Device [1458:d000]
+	Kernel driver in use: amdgpu
+	Kernel modules: amdgpu
+
+
+================================================================
+FILE: system/port-8090.txt
+================================================================
+$ ss -ltnp 'sport = :8090' 2>&1; echo; command -v lsof >/dev/null && lsof -nP -iTCP:8090 -sTCP:LISTEN
+
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                 
+LISTEN 0      512        127.0.0.1:8090      0.0.0.0:*    users:(("llama-server",pid=3118,fd=37))
+
+COMMAND    PID      USER FD   TYPE DEVICE SIZE/OFF NODE NAME
+llama-ser 3118 rmholston 37u  IPv4  50181      0t0  TCP 127.0.0.1:8090 (LISTEN)
+
+
+================================================================
+FILE: system/storage.txt
+================================================================
+$ lsblk -e 7 -o NAME,TYPE,SIZE,FSTYPE,FSVER,MOUNTPOINTS,ROTA,MODEL; echo; df -hT -x tmpfs -x devtmpfs -x overlay
+
+NAME                                          TYPE   SIZE FSTYPE      FSVER MOUNTPOINTS ROTA MODEL
+sda                                           disk   1.8T                                  1 HGST HDS724020ALE640
+└─sda1                                        part   1.8T ntfs                             1 
+nvme0n1                                       disk   1.9T                                  0 Predator SSD GM7 2TB
+├─nvme0n1p1                                   part   300M vfat        FAT32 /boot/efi      0 
+├─nvme0n1p2                                   part     4G ext4        1.0   /boot          0 
+└─nvme0n1p3                                   part   1.9T crypto_LUKS 2                    0 
+  └─luks-116f6b95-0974-4a38-b922-8fe1c3192de4 crypt  1.9T ext4        1.0   /              0 
+nvme1n1                                       disk   1.9T                                  0 Predator SSD GM7 2TB
+└─nvme1n1p1                                   part   1.9T crypto_LUKS 1                    0 
+
+Filesystem     Type      Size  Used Avail Use% Mounted on
+/dev/dm-0      ext4      1.9T  1.4T  367G  80% /
+efivarfs       efivarfs  128K   70K   54K  57% /sys/firmware/efi/efivars
+/dev/nvme0n1p2 ext4      3.9G  242M  3.5G   7% /boot
+/dev/nvme0n1p1 vfat      300M   11M  289M   4% /boot/efi
