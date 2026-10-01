@@ -1,0 +1,110 @@
+/* CASES shell layout (spec §Browser GUI · Desktop layout).
+   Header + 3-pane main + status footer. Mobile collapses to one column
+   with the runs/evidence panes as drawers (task 8.4). */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  height: var(--header-h);
+  padding: 0 var(--pad);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.app-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: var(--fg);
+}
+
+.app-descriptor {
+  color: var(--fg-faint);
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-spacer {
+  flex: 1 1 auto;
+}
+
+.app-main {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 1px;
+  background: var(--border);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pane {
+  background: var(--surface-1);
+  padding: var(--pad);
+  overflow: auto;
+  min-height: 0;
+}
+
+.pane h2 {
+  margin: 0 0 var(--gap);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dim {
+  color: var(--fg-faint);
+}
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--surface-3);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.08);
+}
+
+/* Mobile: one column; runs/evidence become drawers (task 8.4). */
+@media (max-width: 720px) {
+  .app-descriptor {
+    display: none;
+  }
+  .app-main {
+    grid-template-columns: 1fr;
+  }
+  .pane-runs,
+  .pane-evidence {
+    display: none;
+  }
+}
