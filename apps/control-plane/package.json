@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "description": "CASES control plane: governance, journal, adapters",
-  "main": "dist/start.js",
+  "main": "src/start.ts",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/start.js",
+    "start": "node --import tsx src/start.ts",
     "test:architecture": "depcruise --config .dependency-cruiser.cjs src"
   },
   "dependencies": {

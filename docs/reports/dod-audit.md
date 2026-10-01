@@ -79,15 +79,15 @@ at the commit just before this file; evidence is file:line or test-name.
 
 ## Engineering quality (7)
 
-| #   | Item                                                      | Status  | Evidence                                                                                                                                                                                                                                                                    |
-| --- | --------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `pnpm check` passes                                       | GAP     | Fails at `format:check` — 12 prettier-drift files (deferred from earlier phases). Downstream steps not yet re-verified since the inference fix.                                                                                                                             |
-| 2   | Clean checkout builds reproducibly                        | PARTIAL | `pnpm build` step exists in `check`; lockfile committed; not yet verified from a clean checkout.                                                                                                                                                                            |
-| 3   | Lockfile committed                                        | PASS    | pnpm-lock.yaml tracked in git.                                                                                                                                                                                                                                              |
-| 4   | OpenAPI validates                                         | PASS    | Contract test with `@readme/openapi-parser` (openapi.test.ts, 7 cases).                                                                                                                                                                                                     |
-| 5   | Schemas and generated files current                       | PASS    | `scripts/generate-contracts.ts` (G5, ADR-0027) writes `packages/contracts/generated/` (openapi.json + six JSON Schemas) with a path-sorted `manifest.json` `{path, sha256}`; `pnpm contracts:generate --check` enforces currency (live: "current (7 files)").               |
-| 6   | Live model smoke test passes                              | PASS    | `evals/runners/live-smoke.ts` (G5, ADR-0027) — `pnpm smoke:live` runs healthz → llm `/models` → live `POST /runs` + SSE → journal replay; records timing, no speed threshold. Live: 5/5 PASS, real "pong" from qwen3.8-27b-code, 7-frame replay; prints the summary report. |
-| 7   | Docs: setup, operation, backup, recovery, troubleshooting | GAP     | No ops documentation exists yet.                                                                                                                                                                                                                                            |
+| #   | Item                                                      | Status  | Evidence                                                                                                                                                                                                                                                                                                                                  |
+| --- | --------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `pnpm check` passes                                       | PASS    | G7 (`e91262b`) reformatted all 53 drifted files (the register's "12" was stale); the `build` leg's pre-existing defect is fixed by the source-monolith model (G9, ADR-0029). Live: full gate exit 0 — format:check, lint, typecheck, 204 tests, depcruise 0, build.                                                                       |
+| 2   | Clean checkout builds reproducibly                        | PARTIAL | ADR-0029: root `build` fixed (was demanding builds from 6 source-consumed packages) + `pnpm start` proven live from source (boots journal, orphan recovery, projection rebuild → EADDRINUSE on the held port, not the old `ERR_MODULE_NOT_FOUND`). Remaining: a literal fresh-checkout `pnpm install` build + the two other G9 sub-items. |
+| 3   | Lockfile committed                                        | PASS    | pnpm-lock.yaml tracked in git.                                                                                                                                                                                                                                                                                                            |
+| 4   | OpenAPI validates                                         | PASS    | Contract test with `@readme/openapi-parser` (openapi.test.ts, 7 cases).                                                                                                                                                                                                                                                                   |
+| 5   | Schemas and generated files current                       | PASS    | `scripts/generate-contracts.ts` (G5, ADR-0027) writes `packages/contracts/generated/` (openapi.json + six JSON Schemas) with a path-sorted `manifest.json` `{path, sha256}`; `pnpm contracts:generate --check` enforces currency (live: "current (7 files)").                                                                             |
+| 6   | Live model smoke test passes                              | PASS    | `evals/runners/live-smoke.ts` (G5, ADR-0027) — `pnpm smoke:live` runs healthz → llm `/models` → live `POST /runs` + SSE → journal replay; records timing, no speed threshold. Live: 5/5 PASS, real "pong" from qwen3.8-27b-code, 7-frame replay; prints the summary report.                                                               |
+| 7   | Docs: setup, operation, backup, recovery, troubleshooting | GAP     | No ops documentation exists yet.                                                                                                                                                                                                                                                                                                          |
 
 ## Gap register (input to task 9.2)
 
@@ -328,8 +328,19 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
   Live: 4/4 passed (6.5 s; the live-prompt test 5.0 s, real "pong" from
   qwen3.8-27b-code). Gate: 206 tests / 32 files, depcruise 0, eslint 0, tsc clean,
   E2E 4/4, prettier clean.
-- **G7 — Prettier drift** (Engineering 1). `pnpm format` over the 12 drifted
-  files; re-run `pnpm check` end-to-end.
+- **G7 — Prettier drift** (Engineering 1). **RESOLVED (2026-10-01, `e91262b`).**
+  `pnpm format:check` actually flagged **56** tracked files (the register's "12"
+  was stale), not 12: 31 `.ts` (control-plane source + tests from G1–G4), 20
+  `.md` (14 ADRs + decisions README + ops doc + the canonical spec), 4 `.json`
+  (contracts schemas + generated openapi/event-payloads). `pnpm format`
+  (prettier --write .) reformatted all 53 tracked files (the 2 untracked
+  skills-system `.md` files and the pre-existing `.odt` change are not this work
+  and were left out). Purely cosmetic — line-wrapping reflow, no logic changes.
+  This cleared the `format:check` leg. Its companion leg, `build` (the final step
+  of `pnpm check`), was blocked by a **pre-existing** root-script defect
+  (independent of formatting) — that is G9's clean-checkout build, resolved by
+  ADR-0029. After both, `pnpm check` runs **end-to-end, exit 0** (format:check,
+  lint, typecheck, 204 tests, depcruise 0, build).
 - **G8 — Reports & docs** (Engineering 6, 7 + deliverables): coverage report,
   architecture-conformance report, accessibility report, dependency audit +
   SBOM, live smoke report, ops doc (setup/backup/restore/troubleshooting),
@@ -337,3 +348,15 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
 - **G9 — PARTIALs to firm up**: constitution digest on the run (Governance 1);
   malformed-SSE test (Reliability 5); clean-checkout build verification
   (Engineering 2).
+  - **clean-checkout build (Engineering 2) RESOLVED (2026-10-01, ADR-0029).**
+    The root `build` was demanding builds from the 6 source-consumed `@cases/*`
+    packages (which have none, by design) and the compiled app `dist` didn't run
+    under plain node (`ERR_MODULE_NOT_FOUND` on the packages' `.ts` source — the
+    `.js`-suffixed import convention only tsx resolves). Aligned the scripts with
+    the source-monolith model the whole repo already uses: root `build` now builds
+    the two apps only; `start` runs `node --import tsx …/start.ts` (the same
+    command `pnpm dev` uses). Live: `pnpm check` passes end-to-end (exit 0);
+    `pnpm start` boots from source (journal open, orphan recovery, projection
+    rebuild) and reaches the HTTP bind (EADDRINUSE on the held port, not the old
+    module error). Remaining: a literal fresh-checkout `pnpm install` build.
+  - G9 stays PARTIAL (the other two sub-items + the fresh-checkout build remain).
