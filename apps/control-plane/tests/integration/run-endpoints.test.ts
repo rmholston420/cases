@@ -93,10 +93,12 @@ async function buildTestApp(opts: {
   port: number;
 }): Promise<{ built: BuiltApp; close: () => Promise<void> }> {
   const journal: EventJournalPort = new SqliteEventJournal({ file: ":memory:" });
+  const policy: PolicyPort =
+    opts.policy ?? new ConstitutionPolicy(await createConstitutionLoader().load());
   const orchestrator = new RunOrchestrator(
     {
       journal,
-      policy: opts.policy ?? new ConstitutionPolicy(await createConstitutionLoader().load()),
+      policy,
       leases: new InMemoryRunLeaseTable(opts.leaseCapacity ?? 2),
       inference: opts.inference,
       clock: new SystemClock(),
@@ -107,6 +109,8 @@ async function buildTestApp(opts: {
   const deps: RunRouteDeps = {
     orchestrator,
     validator: new RunRequestValidator(),
+    journal,
+    policy,
     ...DEFAULTS
   };
   const built = await buildApp({ rateLimitMaxPerSecond: 500, runRoutes: deps });

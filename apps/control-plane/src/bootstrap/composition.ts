@@ -140,6 +140,8 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     runRouteDeps: () => ({
       orchestrator,
       validator,
+      journal,
+      policy,
       defaultModel: config.llm.model,
       defaultTemperature: RUN_DEFAULT_TEMPERATURE,
       defaultMaxOutputTokens: config.runs.defaultMaxOutputTokens,

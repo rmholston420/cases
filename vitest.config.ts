@@ -29,6 +29,9 @@ export default defineConfig({
         test: {
           name: "integration",
           environment: "node",
+          // Files bind fixed loopback ports (var/config/ports.json);
+          // files must not run concurrently.
+          fileParallelism: false,
           hookTimeout: 30000,
           testTimeout: 60000,
           include: [

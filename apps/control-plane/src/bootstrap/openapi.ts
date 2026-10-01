@@ -196,30 +196,6 @@ export const CASES_OPENAPI = {
           "404": notFound(),
           "500": internalError()
         }
-      },
-      delete: {
-        tags: ["runs"],
-        operationId: "cancelRun",
-        summary: "Cancel a run (idempotent).",
-        description:
-          "Authorizes run.cancel, records the cancellation request, signals the " +
-          "abort controller, and completes terminal events. Repeated cancellation " +
-          "of an already-cancelling or cancelled run returns the current state.",
-        security: [],
-        parameters: [runIdParam()],
-        responses: {
-          "200": {
-            description: "Cancellation recorded (or already cancelling/cancelled — idempotent).",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/Run" }
-              }
-            }
-          },
-          "404": notFound(),
-          "409": problemRef("Conflict", "The run is terminal and can no longer be cancelled.", 409),
-          "500": internalError()
-        }
       }
     },
     "/api/v1/runs/{runId}/events": {
@@ -252,11 +228,48 @@ export const CASES_OPENAPI = {
               }
             }
           },
+          "400": problemRef("Bad Request", "Last-Event-ID is not a non-negative integer.", 400),
           "404": notFound(),
           "416": problemRef(
             "Range Not Satisfiable",
             "The requested replay position is beyond the stored end.",
             416
+          ),
+          "500": internalError()
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/cancel": {
+      post: {
+        tags: ["runs"],
+        operationId: "cancelRun",
+        summary: "Request cancellation of an active run (spec §Cancellation).",
+        description:
+          "Authorizes `run.cancel` (fail-closed), records " +
+          "cases.run.cancellation-requested.v1, and signals the upstream " +
+          "abort. Idempotent for an already-requested cancellation. " +
+          "Runs in a terminal state cannot be cancelled (409).",
+        security: [],
+        parameters: [runIdParam()],
+        responses: {
+          "202": {
+            description: "Cancellation requested; the run will end as cancelled.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["run"],
+                  properties: { run: { $ref: "#/components/schemas/Run" } }
+                }
+              }
+            }
+          },
+          "403": problemRef("Forbidden", "Policy denied the run.cancel capability.", 403),
+          "404": notFound(),
+          "409": problemRef(
+            "Conflict",
+            "The run is in a state that cannot be cancelled (e.g. terminal).",
+            409
           ),
           "500": internalError()
         }

@@ -61,6 +61,7 @@ describe("CASES OpenAPI document", () => {
     expect(paths).toEqual([
       "/api/v1/runs",
       "/api/v1/runs/{runId}",
+      "/api/v1/runs/{runId}/cancel",
       "/api/v1/runs/{runId}/events",
       "/docs",
       "/healthz",
@@ -73,7 +74,7 @@ describe("CASES OpenAPI document", () => {
       ["/api/v1/runs", "post"],
       ["/api/v1/runs", "get"],
       ["/api/v1/runs/{runId}", "get"],
-      ["/api/v1/runs/{runId}", "delete"],
+      ["/api/v1/runs/{runId}/cancel", "post"],
       ["/api/v1/runs/{runId}/events", "get"],
       ["/openapi.json", "get"],
       ["/docs", "get"]
@@ -93,11 +94,13 @@ describe("CASES OpenAPI document", () => {
     expect(hasProblemContent(responses, "429")).toBe(true);
   });
 
-  it("getRun/cancelRun: 404; cancelRun: 409 on terminal", () => {
+  it("getRun: 404; cancelRun: 403/404/409 problem codes", () => {
     expect(hasProblemContent(responsesOf("/api/v1/runs/{runId}", "get"), "404")).toBe(true);
-    const del = responsesOf("/api/v1/runs/{runId}", "delete");
-    expect(hasProblemContent(del, "404")).toBe(true);
-    expect(hasProblemContent(del, "409")).toBe(true);
+    const cancel = responsesOf("/api/v1/runs/{runId}/cancel", "post");
+    expect(cancel["202"]?.content?.["application/json"]).toBeDefined();
+    expect(hasProblemContent(cancel, "403")).toBe(true);
+    expect(hasProblemContent(cancel, "404")).toBe(true);
+    expect(hasProblemContent(cancel, "409")).toBe(true);
   });
 
   it("events: SSE content type, 404, 416", () => {
