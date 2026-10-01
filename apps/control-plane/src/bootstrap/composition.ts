@@ -42,6 +42,7 @@ import {
 import { InMemoryRunLeaseTable } from "../slices/run/adapters/run-lease-table.js";
 import { LlamaCppInferenceAdapter } from "../slices/run/adapters/llamacpp-inference.js";
 import { JournalAlgedonicRaiser } from "../slices/foundation/adapters/journal-algedonic-raiser.js";
+import { TelemetryEventJournal } from "../slices/foundation/adapters/telemetry-event-journal.js";
 import { OtelObservability } from "../slices/foundation/adapters/otel-observability.js";
 import type { ObservabilityPort } from "@cases/observability";
 import {
@@ -255,7 +256,7 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
   const dataDir = resolve(fileURLToPath(ROOT), config.dataDir);
   mkdirSync(dataDir, { recursive: true });
   const journalFile = resolve(dataDir, "cases-journal.sqlite");
-  const journal = new SqliteEventJournal({ file: journalFile });
+  const rawJournal = new SqliteEventJournal({ file: journalFile });
   const policy = new ConstitutionPolicy(constitution);
   const validator = new RunRequestValidator();
 
@@ -287,11 +288,21 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
   // satisfies the adapter's local structural port (NOOP when otel is off).
   const inference = new LlamaCppInferenceAdapter(config.llm.baseUrl, observability.telemetry());
 
+  // G4c3b (ADR-0022): wrap the durable journal in a telemetry decorator so
+  // EVERY append (orchestrator, audit, algedonic, recovery) emits the
+  // `cases.journal.append` span + `cases_journal_append_*` metrics in one
+  // place. Like the inference adapter, its instruments are created in the
+  // constructor and must be built after `observability.start()` (ADR-0021
+  // ordering). The readiness probe keeps the raw journal (a read-only
+  // `lastSequence` check — wrapping it would just nest a span in a probe
+  // that isn't part of a run trace).
+  const journal = new TelemetryEventJournal(rawJournal, observability.telemetry());
+
   // S3* terminal audit + algedonic channel + readiness (spec §S3*).
   const clock = new SystemClock();
   const ids = new RandomIdGenerator();
   const readiness = new ReadinessRegistry(
-    buildReadinessProbes(journal, constitution, config.llm.baseUrl)
+    buildReadinessProbes(rawJournal, constitution, config.llm.baseUrl)
   );
   const algedonic = new JournalAlgedonicRaiser({
     journal,

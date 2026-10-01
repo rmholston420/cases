@@ -168,11 +168,28 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     `input_tokens=5` on the wire) and a failed one (`status.code==ERROR` + the
     stream-errors counter). 2 integration cases; full gate green (188 tests /
     27 files).
-  - **G4c3 OPEN** (remaining lanes): journal (`cases.journal.append`), HTTP
-    (`cases.http.request`), SSE (`cases.stream.publish`), audit
-    (`cases.audit.inspect`) + the `cases_journal_*` / `cases_sse_*` metrics. The
-    local-port + post-`start()`-construction pattern from G4c3a generalizes
-    directly to these call-sites.
+  - **G4c3b RESOLVED** (journal-lane instrumentation, ADR-0022): a
+    `TelemetryEventJournal` decorator in `foundation/adapters/` wraps the
+    `EventJournalPort` so EVERY append (orchestrator, audit, algedonic,
+    recovery) emits the `cases.journal.append` span + the
+    `cases_journal_append_duration_seconds` histogram +
+    `cases_journal_append_failures_total` counter in one place — no
+    per-call-site instrumentation, and no framework dep added to the shared
+    dependency-free `@cases/event-journal` package. `cases.event.sequence` is
+    read from the stored event (journal-assigned); a throwing append sets the
+    span `status.code==ERROR` + increments the failures counter, then
+    re-throws. The composition root keeps the raw journal for the readiness
+    probe (a read outside any run trace) and constructs the decorator AFTER
+    `observability.start()` (the ADR-0021 instrument-creation ordering).
+    Live-proven: real `OtelObservability` + real `InMemoryJournal` inner + real
+    decorator + real OTLP sink drive a successful `append`/`appendExpected`
+    (span + duration metric, real `cases.event.sequence=1/2`) and a
+    stale-`appendExpected` failure (ERROR span + failures counter). 2
+    integration cases; full gate green (190 tests / 28 files).
+  - **G4c3 OPEN** (remaining lanes): HTTP (`cases.http.request`), SSE
+    (`cases.stream.publish` + the `cases_sse_*` metrics), audit
+    (`cases.audit.inspect`). The post-`start()`-construction pattern from
+    G4c3a/G4c3b generalizes directly to these call-sites.
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.
