@@ -378,7 +378,9 @@ export const CASES_OPENAPI = {
           "policyVersion",
           "requestedAt",
           "terminalReason",
-          "queuePosition"
+          "queuePosition",
+          "constitutionVersion",
+          "constitutionDigest"
         ],
         properties: {
           id: { type: "string", minLength: 1 },
@@ -398,6 +400,16 @@ export const CASES_OPENAPI = {
             type: ["integer", "null"],
             minimum: 1,
             description: "1-based position in the admission queue; null when not queued."
+          },
+          constitutionVersion: {
+            type: ["string", "null"],
+            description:
+              "Constitution version the run was governed by (Governance 1); null for lanes journaled before the field existed."
+          },
+          constitutionDigest: {
+            type: ["string", "null"],
+            description:
+              "sha256 digest of the governing constitution (Governance 1); null for lanes journaled before the field existed."
           }
         }
       },

@@ -12,6 +12,9 @@
  *     recovery guarantees every non-rejected lane ends at exactly one
  *     terminal event, so the replay is total).
  *   - model / policyVersion: from the `run.requested` mandate (durable).
+ *   - constitutionVersion / constitutionDigest: from the `run.requested`
+ *     mandate (durable; Governance 1). null for lanes journaled before the
+ *     field existed (backward-compatible).
  *   - requestedAt: the `run.requested` envelope's timestamp (durable).
  *   - threadId: NULL. It is held only on the in-memory aggregate (spec
  *     §Slice 1) and is never journaled, so it cannot be restored. Documented
@@ -52,6 +55,8 @@ const TERMINAL_REASONS: Readonly<Record<string, TerminalReason>> = {
 interface RequestedMandate {
   readonly model?: unknown;
   readonly policyVersion?: unknown;
+  readonly constitutionVersion?: unknown;
+  readonly constitutionDigest?: unknown;
 }
 
 function asRequestedMandate(data: unknown): RequestedMandate | undefined {
@@ -83,6 +88,12 @@ export async function rebuildProjections(
     const mandate = asRequestedMandate(requested.data);
     const model = typeof mandate?.model === "string" ? mandate.model : "";
     const policyVersion = typeof mandate?.policyVersion === "string" ? mandate.policyVersion : "";
+    // Governance 1: the constitution the run was governed by, recovered from
+    // the durable mandate. null for lanes journaled before the field existed.
+    const constitutionVersion =
+      typeof mandate?.constitutionVersion === "string" ? mandate.constitutionVersion : null;
+    const constitutionDigest =
+      typeof mandate?.constitutionDigest === "string" ? mandate.constitutionDigest : null;
     if (model.length === 0) continue;
 
     // Replay: apply each lifecycle event in order; the terminal event (if
@@ -104,7 +115,9 @@ export async function rebuildProjections(
       policyVersion,
       requestedAt: requested.time,
       terminalReason,
-      queuePosition: null // never queued after a restart
+      queuePosition: null, // never queued after a restart
+      constitutionVersion,
+      constitutionDigest
     });
   }
 

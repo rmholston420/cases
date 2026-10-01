@@ -31,3 +31,4 @@
 | [ADR-0027](./ADR-0027-missing-operator-scripts.md)                   | The four missing operator scripts — dev, migrate, contracts, live smoke (G5)                     | Accepted |
 | [ADR-0028](./ADR-0028-browser-e2e.md)                                | Browser E2E — the missing Playwright config + Slice 1 browser workflow (G6)                      | Accepted |
 | [ADR-0029](./ADR-0029-source-monolith-build-run.md)                  | Source-monolith build/run model — root `build` + `start` (G7 build leg, G9 clean-checkout build) | Accepted |
+| [ADR-0030](./ADR-0030-run-constitution-digest-read-model.md)         | Surface the governing constitution version + digest on the run read model (G9 Governance 1)      | Accepted |

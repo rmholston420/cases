@@ -24,6 +24,7 @@ import { LlamaCppInferenceAdapter } from "../../src/slices/run/adapters/llamacpp
 import {
   SystemClock,
   RandomIdGenerator,
+  allow,
   deny,
   type PolicyPort
 } from "../../src/slices/foundation/index.js";
@@ -190,6 +191,47 @@ describe("run endpoints (live, 127.0.0.1:8422)", () => {
     expect(res.headers.get("content-type")).toContain("application/problem+json");
     const body = (await res.json()) as { type: string; title: string; status: number };
     expect(body).toMatchObject({ type: "about:blank", title: "Not Found", status: 404 });
+  });
+
+  it("run record surfaces the governing constitution version + digest (Governance 1)", async () => {
+    // Live-HTTP proof for the live toRecord() path: a stub policy carrying
+    // known constitution values must appear on the run record both in the
+    // 202 response and on a subsequent GET /runs/:id — end to end.
+    const digest: `sha256:${string}` = `sha256:${"cd".repeat(32)}`;
+    const llm = await startFakeLlamaCpp(20);
+    const known = await buildTestApp({
+      inference: new LlamaCppInferenceAdapter(llm.base),
+      policy: {
+        evaluate: async () => allow("model.chat", "test allow"),
+        policyVersion: () => "cases.dev/v1@1.0.0",
+        constitutionVersion: () => "7.7.7",
+        constitutionDigest: () => digest
+      },
+      port: API_PORT + 12
+    });
+    try {
+      const cb = `http://${TEST_HOST}:${API_PORT + 12}`;
+      const res = await fetch(`${cb}/api/v1/runs`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages: [{ id: "m1", role: "user", content: "hi" }] })
+      });
+      expect(res.status).toBe(202);
+      const created = (await res.json()) as { run: Record<string, unknown> };
+      expect(created.run["constitutionVersion"]).toBe("7.7.7");
+      expect(created.run["constitutionDigest"]).toBe(digest);
+
+      const id = created.run["id"] as string;
+      const got = (await (await fetch(`${cb}/api/v1/runs/${id}`)).json()) as Record<
+        string,
+        unknown
+      >;
+      expect(got["constitutionVersion"]).toBe("7.7.7");
+      expect(got["constitutionDigest"]).toBe(digest);
+    } finally {
+      await known.close();
+      await llm.close();
+    }
   });
 
   it("POST /api/v1/runs with a schema-invalid body → 422 with field errors", async () => {

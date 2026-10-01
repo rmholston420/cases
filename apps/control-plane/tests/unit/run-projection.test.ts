@@ -16,6 +16,8 @@ import { rebuildProjections, RunOrchestrator } from "../../src/slices/run/index.
 import { FixedClock, SequentialIdGenerator } from "../../src/slices/foundation/ports/supporting.js";
 
 const POLICY = "cases.dev/v1@1.0.0";
+const CONSTITUTION_VERSION = "1.0.0";
+const CONSTITUTION_DIGEST = `sha256:${"ab".repeat(32)}`;
 
 /** A realistic run.requested mandate (run.ts `requestedEvent` shape). */
 function requestedMandate(model: string) {
@@ -31,7 +33,9 @@ function requestedMandate(model: string) {
       },
       policyVersion: POLICY,
       requestedCapabilities: ["model.chat"],
-      temperature: 0.2
+      temperature: 0.2,
+      constitutionVersion: CONSTITUTION_VERSION,
+      constitutionDigest: CONSTITUTION_DIGEST
     }
   };
 }
@@ -113,9 +117,43 @@ describe("rebuildProjections", () => {
         policyVersion: POLICY,
         requestedAt: "2026-10-01T10:00:00.000Z",
         terminalReason: "completed",
-        queuePosition: null
+        queuePosition: null,
+        constitutionVersion: CONSTITUTION_VERSION,
+        constitutionDigest: CONSTITUTION_DIGEST
       }
     ]);
+  });
+
+  it("restores constitution version/digest as null for lanes journaled before the field existed", async () => {
+    // Governance 1 backward-compat: a legacy lane whose run.requested mandate
+    // predates the constitution fields (as older durable journals carry) must
+    // restore to null, not throw or invent a value.
+    const journal = new InMemoryJournal();
+    const at = "2026-10-01T13:00:00.000Z";
+    await append(journal, "run-legacy", "cases.run.requested.v1", at, {
+      mandate: {
+        userPrompt: "old run",
+        model: "qwen3.8-27b",
+        budget: {
+          maxWallTimeMs: 600000,
+          maxInputTokens: 32768,
+          maxOutputTokens: 4096,
+          maxRetries: 0
+        },
+        policyVersion: POLICY,
+        requestedCapabilities: ["model.chat"],
+        temperature: 0.2
+        // no constitutionVersion / constitutionDigest — pre-field journal
+      }
+    });
+    await append(journal, "run-legacy", "cases.run.completed.v1", at, {
+      terminalReason: "completed"
+    });
+
+    const records = await rebuildProjections(journal);
+    expect(records).toHaveLength(1);
+    expect(records[0]?.constitutionVersion).toBeNull();
+    expect(records[0]?.constitutionDigest).toBeNull();
   });
 
   it("rebuilds a failed (orphan-recovered) run as status failed", async () => {

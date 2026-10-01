@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "openapi.json",
-      "sha256": "d7b9b0b861526a859ff5fa246486f6ec3d802c7aa03270f6d9dca451e0824d0f"
+      "sha256": "e6ffd1971b6af72eac637b01a15f11f0917d87ba65400a261b46f43048cb4daa"
     },
     {
       "path": "schemas/domain-event.schema.json",
@@ -12,7 +12,7 @@
     },
     {
       "path": "schemas/event-payloads.schema.json",
-      "sha256": "db9aeb4b744c364147ff27c169a4f0458b3c72aa56344f6837888fbbbefb1aba"
+      "sha256": "c500393939a117487e594b214849dcbc0f903ef88495288c0c9d6375f4183bad"
     },
     {
       "path": "schemas/health.schema.json",
@@ -28,7 +28,7 @@
     },
     {
       "path": "schemas/run-response.schema.json",
-      "sha256": "ed4c0e64be0a02675bf06c1e0cd8d59daa0c1b2ea0f11dd053acf9ab84bd14fd"
+      "sha256": "eeff063fa799e0f0a544e07f894999c7ea244a6fc161cdf9df603f383c069f35"
     }
   ]
 }

@@ -46,6 +46,14 @@ export interface RunRecord {
   readonly terminalReason: Run["terminalReason"];
   /** 1-based position in the in-memory admission queue; null when not queued (ADR-0011). */
   readonly queuePosition: number | null;
+  /**
+   * Governance 1 (DoD: "Every run records constitution version and digest"):
+   * the constitution the run was governed by. Live runs carry it from the
+   * aggregate; restored runs carry it from the durable run.requested mandate
+   * (null for lanes journaled before the field existed).
+   */
+  readonly constitutionVersion: string | null;
+  readonly constitutionDigest: string | null;
 }
 
 export interface CreateRunCommand {
@@ -578,7 +586,9 @@ export class RunOrchestrator {
       policyVersion: run.policyVersion,
       requestedAt: run.requestedAt,
       terminalReason: run.terminalReason,
-      queuePosition: queueIndex === -1 ? null : queueIndex + 1
+      queuePosition: queueIndex === -1 ? null : queueIndex + 1,
+      constitutionVersion: run.constitutionVersion,
+      constitutionDigest: run.constitutionDigest
     };
   }
 

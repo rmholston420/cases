@@ -20,6 +20,9 @@ export interface RunRecord {
   readonly requestedAt: string; // RFC3339
   readonly terminalReason: TerminalReason | null;
   readonly queuePosition: number | null;
+  /** Constitution the run was governed by (Governance 1); null on legacy lanes. */
+  readonly constitutionVersion: string | null;
+  readonly constitutionDigest: string | null;
 }
 
 export interface HealthResponse {

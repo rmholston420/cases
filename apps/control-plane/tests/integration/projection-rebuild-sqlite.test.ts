@@ -21,6 +21,8 @@ import { describe, expect, it } from "vitest";
 import { rebuildProjections, type RunRecord } from "../../src/slices/run/index.js";
 
 const POLICY = "cases.dev/v1@1.0.0";
+const CONSTITUTION_VERSION = "1.0.0";
+const CONSTITUTION_DIGEST = `sha256:${"ab".repeat(32)}`;
 
 async function appendRunEvent(
   journal: EventJournalPort,
@@ -61,7 +63,9 @@ async function writeCompletedLane(
       },
       policyVersion: POLICY,
       requestedCapabilities: ["model.chat"],
-      temperature: 0.2
+      temperature: 0.2,
+      constitutionVersion: CONSTITUTION_VERSION,
+      constitutionDigest: CONSTITUTION_DIGEST
     }
   });
   await appendRunEvent(journal, runId, "cases.run.admitted.v1", requestedAt, {
@@ -95,7 +99,9 @@ async function writeFailedLane(
       },
       policyVersion: POLICY,
       requestedCapabilities: ["model.chat"],
-      temperature: 0.2
+      temperature: 0.2,
+      constitutionVersion: CONSTITUTION_VERSION,
+      constitutionDigest: CONSTITUTION_DIGEST
     }
   });
   await appendRunEvent(journal, runId, "cases.run.admitted.v1", requestedAt, {
@@ -147,7 +153,9 @@ describe("projection rebuild on a real SQLite journal (restart)", () => {
         policyVersion: POLICY,
         requestedAt: newerAt,
         terminalReason: "completed",
-        queuePosition: null
+        queuePosition: null,
+        constitutionVersion: CONSTITUTION_VERSION,
+        constitutionDigest: CONSTITUTION_DIGEST
       });
       expect(oldRecord).toMatchObject({
         id: older,
