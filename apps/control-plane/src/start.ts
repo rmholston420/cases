@@ -16,15 +16,19 @@ const DRAIN_TIMEOUT_MS = 15_000;
 
 async function main(): Promise<void> {
   const root = await buildCompositionRoot();
+  // Structured logs through the observability port (spec §Structured logs +
+  // §Observability) — the app never imports @opentelemetry/* directly.
+  const log = root.observability.logger().child({ component: "s3-control" });
   if (root.recoveredOrphans.length > 0) {
-    console.log(
-      `CASES orphan recovery: closed ${root.recoveredOrphans.length} non-terminal run lane(s): ${root.recoveredOrphans.join(", ")}`
-    );
+    log.info("CASES orphan recovery: closed non-terminal run lane(s)", {
+      count: root.recoveredOrphans.length,
+      runIds: root.recoveredOrphans
+    });
   }
   if (root.restoredRuns > 0) {
-    console.log(
-      `CASES projection rebuild: restored ${root.restoredRuns} run read model(s) from the durable journal`
-    );
+    log.info("CASES projection rebuild: restored run read models from the durable journal", {
+      count: root.restoredRuns
+    });
   }
   const { app, drainRuns } = await buildApp({
     logger: true,
@@ -32,9 +36,7 @@ async function main(): Promise<void> {
   });
 
   await app.listen({ host: root.config.host, port: root.config.port });
-  app.log.info(
-    `CASES control plane listening on ${root.config.host}:${root.config.port} (loopback-only)`
-  );
+  log.info(`CASES control plane listening on ${root.config.host}:${root.config.port} (loopback-only)`);
 
   let shuttingDown = false;
   const shutdown = async (signal: string): Promise<void> => {
@@ -42,7 +44,7 @@ async function main(): Promise<void> {
       process.exit(1); // second signal: force exit
     }
     shuttingDown = true;
-    app.log.info(`received ${signal}, draining…`);
+    log.info(`received ${signal}, draining…`);
     const drain = Promise.race([
       drainRuns().then(() => "drained" as const),
       new Promise<"timeout">((resolve) => {
@@ -52,7 +54,7 @@ async function main(): Promise<void> {
     const outcome = await drain;
     await app.close();
     await root.close();
-    app.log.info(`shutdown complete (${outcome})`);
+    log.info(`shutdown complete (${outcome})`);
     process.exit(0);
   };
 

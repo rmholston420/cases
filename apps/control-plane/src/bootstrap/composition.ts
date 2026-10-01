@@ -8,7 +8,7 @@
  * wire validator; run orchestrator. The HTTP layer (app.ts) receives
  * the finished dependencies and never touches file paths itself.
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
@@ -42,6 +42,8 @@ import {
 import { InMemoryRunLeaseTable } from "../slices/run/adapters/run-lease-table.js";
 import { LlamaCppInferenceAdapter } from "../slices/run/adapters/llamacpp-inference.js";
 import { JournalAlgedonicRaiser } from "../slices/foundation/adapters/journal-algedonic-raiser.js";
+import { OtelObservability } from "../slices/foundation/adapters/otel-observability.js";
+import type { ObservabilityPort } from "@cases/observability";
 import {
   ReadinessRegistry,
   type ReadinessProbe
@@ -53,6 +55,27 @@ const ROOT = new URL("../../../../", import.meta.url);
 
 /** Spec §Request defaults (model/temperature/max tokens default per run). */
 export const RUN_DEFAULT_TEMPERATURE = 0.2;
+
+/**
+ * Service identity for telemetry (spec §Structured logs: `service` is
+ * "cases-control-plane"). The version is read from the package manifest at
+ * boot (the single source of truth, bumped by release tooling) so log
+ * records, the OTel resource, and /metrics all report the same build.
+ */
+export const SERVICE_NAME = "cases-control-plane";
+
+function readServiceVersion(): string {
+  try {
+    const pkgPath = new URL("../../package.json", import.meta.url);
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { version?: string };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+/** The build version this process is running (read once at module load). */
+export const SERVICE_VERSION = readServiceVersion();
 
 /** Construct the validated configuration loader from the repo layout. */
 export function createConfigLoader(): ConfigurationLoader {
@@ -141,6 +164,15 @@ export interface CompositionRoot {
    * plane serves terminal history. Empty when the journal has no runs.
    */
   readonly restoredRuns: number;
+  /**
+   * Observability (spec §Observability; ADR-0018): the concrete OTel
+   * adapter behind the `ObservabilityPort`. Its `start()` has already
+   * resolved (exporters registered) by the time this root is returned, so
+   * the HTTP listener opens only after telemetry is ready; `close()`
+   * flushes and shuts the SDK down. Application code reaches telemetry
+   * only through this port — never an `@opentelemetry/*` import.
+   */
+  readonly observability: ObservabilityPort;
   close(): Promise<void>;
 }
 
@@ -228,6 +260,25 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
   const inference = new LlamaCppInferenceAdapter(config.llm.baseUrl);
   const validator = new RunRequestValidator();
 
+  // Observability (spec §Observability; ADR-0018): initialize the OTel SDK
+  // BEFORE the run infrastructure is constructed and — critically — before
+  // the HTTP listener opens (start.ts awaits this root first, and only opens
+  // the listener after it resolves). The adapter is a no-op for exporters
+  // when otelEnabled=false but always provides the structured logger.
+  // start() resolves without awaiting the collector (export I/O is on
+  // background timers), so a down collector never blocks boot.
+  const observability = new OtelObservability({
+    options: {
+      serviceName: SERVICE_NAME,
+      serviceVersion: SERVICE_VERSION,
+      logLevel: config.logLevel,
+      otelEnabled: config.observability.otelEnabled,
+      otlpEndpoint: config.observability.otlpEndpoint,
+      metricsEnabled: config.observability.metricsEnabled
+    }
+  });
+  await observability.start();
+
   // S3* terminal audit + algedonic channel + readiness (spec §S3*).
   const clock = new SystemClock();
   const ids = new RandomIdGenerator();
@@ -289,6 +340,7 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     readiness,
     recoveredOrphans,
     restoredRuns,
+    observability,
     runRouteDeps: () => ({
       orchestrator,
       validator,
@@ -299,6 +351,11 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
       defaultMaxOutputTokens: config.runs.defaultMaxOutputTokens,
       hardMaxOutputTokens: config.runs.hardMaxOutputTokens
     }),
-    close: () => journal.close()
+    close: async () => {
+      // Telemetry flush first (bounded internally; never throws — a down
+      // collector must not fail the drain), then the durable journal.
+      await observability.shutdown();
+      await journal.close();
+    }
   };
 }

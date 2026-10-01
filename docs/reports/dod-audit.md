@@ -109,6 +109,19 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
 - **G4 — OTel telemetry adapter** (spec mandates OpenTelemetry; deps present,
   `packages/observability` port present, but the concrete SDK wiring the port's
   doc comment promises does not exist).
+  - **G4a+G4b RESOLVED** (`otel-observability.ts` + composition/start wiring,
+    ADR-0018): the concrete `NodeSDK` adapter (OTLP-HTTP trace + metric
+    exporters, explicit service resource, semconv service.name/version) behind
+    the port; `start()` before the listener, `shutdown()` (flush-swallowing)
+    folded into root `close()`; spec-shaped structured logs through the port
+    with active-span traceId/spanId enrichment. Live-proven (real process +
+    real OTLP sink decoding the wire span); full gate green.
+  - **G4c OPEN**: instrument the spec's 11 named spans + ~19 `cases_*` metrics
+    across the run lifecycle (the adapter exports no signals until code creates
+    them).
+  - **`/metrics` OPEN**: Prometheus pull endpoint (needs
+    `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
+    *push* is already wired.
 - **G5 — Missing scripts** (Engineering). `scripts/dev-server.ts`,
   `scripts/migrate.ts`, `scripts/generate-contracts.ts`,
   `evals/runners/live-smoke.ts` are referenced by package.json but absent —

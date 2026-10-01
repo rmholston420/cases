@@ -19,3 +19,4 @@
 | [ADR-0015](./ADR-0015-sqlite-event-hash-excludes-previous-hash.md) | SQLite event hash excludes previousHash   | Accepted |
 | [ADR-0016](./ADR-0016-orphan-run-recovery-on-journal-open.md) | Orphan-run recovery on journal open       | Accepted |
 | [ADR-0017](./ADR-0017-journal-backup-recovery-projection-rebuild.md) | Journal backup, integrity recovery, projection rebuild | Accepted |
+| [ADR-0018](./ADR-0018-otel-observability-adapter.md) | Concrete OpenTelemetry adapter behind the observability port | Accepted |
