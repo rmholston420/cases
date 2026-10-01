@@ -13,8 +13,7 @@
  */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRuns } from "../lib/runs-context.js";
-import { useRunStream, type StreamPhase } from "../lib/use-run-stream.js";
-import type { StreamMessage } from "../lib/use-run-stream.js";
+import type { StreamPhase, StreamMessage } from "../lib/use-run-stream.js";
 
 const PHASE_LABEL: Record<StreamPhase, string> = {
   idle: "Awaiting first event…",
@@ -45,16 +44,8 @@ function Cursor() {
 }
 
 export function ConversationPane() {
-  const { selectedRunId, selectedRun, createRun, selectRun } = useRuns();
-
-  // Replay hint: true when the run was already terminal at selection
-  // (reload reconstruction), false for a run created/selected live.
-  const terminal =
-    selectedRun !== null &&
-    (selectedRun.status === "completed" ||
-      selectedRun.status === "cancelled" ||
-      selectedRun.status === "failed");
-  const { state, active, requestCancel } = useRunStream(selectedRunId, terminal);
+  const { selectedRunId, createRun, selectRun, stream } = useRuns();
+  const { state, active, requestCancel } = stream;
 
   const [prompt, setPrompt] = useState("");
   const [creating, setCreating] = useState(false);

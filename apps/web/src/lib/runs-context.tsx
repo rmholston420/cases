@@ -10,6 +10,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type RunRecord } from "./api.js";
+import { useRunStream, type UseRunStream } from "./use-run-stream.js";
 
 /** Poll interval for the runs list while a run is active (ms). */
 const ACTIVE_REFETCH_MS = 2_000;
@@ -31,8 +32,15 @@ export interface RunsApi {
   readonly runsError: Error | null;
   /** True while any listed run is not terminal — drives refetch cadence. */
   readonly anyActive: boolean;
-  /** The selected run's record (or null) — for the replay hint. */
+  /** The selected run's record (or null). */
   readonly selectedRun: RunRecord | null;
+  /**
+   * The selected run's stream state — opened ONCE here by the provider.
+   * Both the conversation pane and the evidence pane read this; a second
+   * SSE connection to the same run would trip the control plane's
+   * disconnect→cancel mandate when either pane unmounts.
+   */
+  readonly stream: UseRunStream;
 }
 
 const RunsContext = createContext<RunsApi | null>(null);
@@ -63,6 +71,18 @@ export function RunsProvider({ children }: { readonly children: ReactNode }) {
 
   const selectedRun = runs.data?.find((r) => r.id === selectedRunId) ?? null;
 
+  // Replay hint for the stream: true when the run was already terminal at
+  // selection (reload reconstruction), false for a live run. Derived from
+  // the same record the list shows; stable per run.
+  const terminalAtSelect =
+    selectedRun !== null &&
+    (selectedRun.status === "completed" ||
+      selectedRun.status === "cancelled" ||
+      selectedRun.status === "failed");
+
+  // The ONE stream for the selected run (see RunsApi.stream).
+  const stream = useRunStream(selectedRunId, terminalAtSelect);
+
   const selectRun = useCallback((runId: string | null) => setSelectedRunId(runId), []);
 
   const createRun = useCallback(
@@ -85,7 +105,8 @@ export function RunsProvider({ children }: { readonly children: ReactNode }) {
       runsLoading: runs.isLoading,
       runsError: runs.error instanceof Error ? runs.error : null,
       anyActive,
-      selectedRun
+      selectedRun,
+      stream
     }),
     [
       selectedRunId,
@@ -95,7 +116,8 @@ export function RunsProvider({ children }: { readonly children: ReactNode }) {
       runs.isLoading,
       runs.error,
       anyActive,
-      selectedRun
+      selectedRun,
+      stream
     ]
   );
 

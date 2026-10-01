@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./lib/api.js";
 import { RunsProvider } from "./lib/runs-context.js";
 import { ConversationPane } from "./components/ConversationPane.js";
+import { EvidencePane } from "./components/EvidencePane.js";
 import { RunsPane } from "./components/RunsPane.js";
 import "./styles/app.css";
 
@@ -67,10 +68,7 @@ function Panes() {
 
       <ConversationPane />
 
-      <section className="pane pane-evidence" aria-label="Evidence">
-        <h2>Evidence</h2>
-        <p className="dim">Wired in task 8.6 (lifecycle, model, timing, usage).</p>
-      </section>
+      <EvidencePane />
     </main>
   );
 }

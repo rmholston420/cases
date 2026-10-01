@@ -6,7 +6,7 @@
  * pure and deterministic — the same frame sequence (live or replayed)
  * yields the same state, which is what makes reload-replay correct.
  */
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import type { AgUiFrame, MessageResultValue, TelemetryValue } from "./agui.js";
 import { openRunEvents } from "./stream.js";
 
@@ -184,5 +184,7 @@ export function useRunStream(runId: string | null, initialReplay: boolean): UseR
     state.phase === "cancelling" ||
     state.phase === "idle";
 
-  return { state, active, requestCancel };
+  // Stable object identity while state/active are unchanged, so consumers
+  // (the runs context memo) do not recompute on every render.
+  return useMemo(() => ({ state, active, requestCancel }), [state, active, requestCancel]);
 }
