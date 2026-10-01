@@ -22,6 +22,8 @@ export type {
   RunRecord
 } from "./application/run-orchestrator.js";
 export { RunOrchestrator } from "./application/run-orchestrator.js";
+export type { AuditProjection, RunAuditorDeps } from "./application/audit-service.js";
+export { RunAuditor } from "./application/audit-service.js";
 export type {
   InferenceErrorCode,
   InferenceFrame,
@@ -30,6 +32,19 @@ export type {
   InferenceResult,
   RunLeasePort
 } from "./ports/inference.js";
+export type {
+  AuditFinding,
+  AuditFindingCode,
+  AuditOutcome,
+  AuditReport
+} from "./domain/audit.js";
+export {
+  AUDIT_FINDING_CODES,
+  AUDIT_OUTCOMES,
+  maxSeverity,
+  outcomeFor,
+  severityRank
+} from "./domain/audit.js";
 export type {
   DisconnectPolicy,
   Run,
