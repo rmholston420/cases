@@ -99,6 +99,13 @@ export class RunOrchestrator {
   private readonly aborters = new Map<string, AbortController>();
   /** Bounded admission queue (spec: default length 8). */
   private readonly queue: string[] = [];
+  /**
+   * Restored terminal read models (Reliability 7, ADR-0017): run lanes
+   * rebuilt from the durable journal at boot. Read-only — every restored
+   * record is terminal (G2 closes each non-rejected lane), so no mutation
+   * path touches them. Live runs in `runs` win on an id collision.
+   */
+  private readonly restored = new Map<string, RunRecord>();
 
   constructor(
     private readonly deps: RunDependencies,
@@ -111,6 +118,21 @@ export class RunOrchestrator {
 
   get queuedIds(): readonly string[] {
     return this.queue;
+  }
+
+  /**
+   * Reliability 7 (ADR-0017): seed the read model from a journal rebuild so
+   * a restarted plane serves durable history. Records are restored read-only
+   * (they are all terminal); a live run with the same id is never shadowed —
+   * it wins on every read path.
+   */
+  restoreProjections(records: readonly RunRecord[]): number {
+    for (const record of records) {
+      if (!this.runs.has(record.id)) {
+        this.restored.set(record.id, record);
+      }
+    }
+    return records.length;
   }
 
   /**
@@ -348,14 +370,27 @@ export class RunOrchestrator {
 
   /** Read model for GET /api/v1/runs (all runs, most recent first). */
   listRuns(): RunRecord[] {
-    const records = [...this.runs.values()].map((run) => this.toRecord(run));
+    const live = [...this.runs.values()].map((run) => this.toRecord(run));
+    // Restored (journal-rebuilt) terminal runs, excluding any id that now
+    // has a live aggregate (a live run supersedes its restored record).
+    const restored = [...this.restored.values()].filter(
+      (record) => !this.runs.has(record.id)
+    );
+    const records = [...live, ...restored];
     return records.sort((a, b) => (a.requestedAt < b.requestedAt ? 1 : -1));
   }
 
   /** Read model for GET /api/v1/runs/{runId}. */
   getRunRecord(runId: string): RunRecord {
-    const run = this.requireRun(runId);
-    return this.toRecord(run);
+    const run = this.runs.get(runId);
+    if (run !== undefined) {
+      return this.toRecord(run);
+    }
+    const restored = this.restored.get(runId);
+    if (restored !== undefined) {
+      return restored;
+    }
+    throw new RunNotFoundError(runId);
   }
 
   private toRecord(run: Run): RunRecord {
@@ -374,8 +409,13 @@ export class RunOrchestrator {
 
   /** Durable event replay (GET /api/v1/runs/{runId}/events?after=). */
   async readEvents(runId: string, afterSequence = 0): Promise<StoredEvent[]> {
-    const run = this.requireRun(runId);
-    const events = await this.deps.journal.read(run.id, afterSequence);
+    // A restored (journal-rebuilt) run has no live aggregate but its events
+    // are fully durable — replay must work for it too.
+    const known = this.runs.has(runId) || this.restored.has(runId);
+    if (!known) {
+      throw new RunNotFoundError(runId);
+    }
+    const events = await this.deps.journal.read(runId, afterSequence);
     if (events.length === 0 && afterSequence === 0) {
       throw new RunNotFoundError(runId);
     }

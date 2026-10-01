@@ -2,7 +2,7 @@
   "name": "cases",
   "version": "0.1.0",
   "private": true,
-  "description": "CASES \u2014 Cybernetic Autonomous Software Engineering System",
+  "description": "CASES — Cybernetic Autonomous Software Engineering System",
   "type": "module",
   "packageManager": "pnpm@12.8.1",
   "engines": {
@@ -38,6 +38,7 @@
     "audit:deps": "pnpm audit --prod"
   },
   "devDependencies": {
+    "@cases/event-journal": "workspace:*",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@readme/openapi-parser": "9.0.0",

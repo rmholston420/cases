@@ -21,6 +21,11 @@ async function main(): Promise<void> {
       `CASES orphan recovery: closed ${root.recoveredOrphans.length} non-terminal run lane(s): ${root.recoveredOrphans.join(", ")}`
     );
   }
+  if (root.restoredRuns > 0) {
+    console.log(
+      `CASES projection rebuild: restored ${root.restoredRuns} run read model(s) from the durable journal`
+    );
+  }
   const { app, drainRuns } = await buildApp({
     logger: true,
     runRoutes: root.runRouteDeps()

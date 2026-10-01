@@ -148,12 +148,7 @@ export class SqliteEventJournal implements EventJournalPort {
 
   async listRuns(): Promise<string[]> {
     this.ensureOpen();
-    const rows = this.db
-      .prepare(
-        "SELECT run_id, MIN(created_at) AS first_created FROM events GROUP BY run_id ORDER BY first_created ASC, run_id ASC"
-      )
-      .all() as unknown as { run_id: string; first_created: string }[];
-    return rows.map((row) => row.run_id);
+    return this.listRunsSync();
   }
 
   async hasIdempotencyKey(runId: string, key: string): Promise<boolean> {
@@ -223,10 +218,56 @@ export class SqliteEventJournal implements EventJournalPort {
     return last;
   }
 
+  /**
+   * Integrity sweep across the WHOLE journal (Reliability 7): verifyChain
+   * for every run, collecting per-run failures instead of stopping at the
+   * first. Returns one outcome per run; empty list = empty journal. Used by
+   * `pnpm db:recover --check` and the recovery script's restore gate.
+   */
+  verifyAllChains(): Array<{ runId: string; ok: boolean; error?: string }> {
+    this.ensureOpen();
+    return this.listRunsSync().map((runId) => {
+      try {
+        this.verifyChain(runId);
+        return { runId, ok: true };
+      } catch (err) {
+        return {
+          runId,
+          ok: false,
+          error: err instanceof Error ? err.message : String(err)
+        };
+      }
+    });
+  }
+
+  private listRunsSync(): string[] {
+    const rows = this.db
+      .prepare(
+        "SELECT run_id, MIN(created_at) AS first_created FROM events GROUP BY run_id ORDER BY first_created ASC, run_id ASC"
+      )
+      .all() as unknown as { run_id: string; first_created: string }[];
+    return rows.map((r) => r.run_id);
+  }
+
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
     this.db.close();
+  }
+
+  /**
+   * Online backup: `VACUUM INTO` a full, self-consistent copy of this
+   * database to `targetFile` (Reliability 7, ADR-0017). The source stays
+   * open and writable; the copy is a point-in-time snapshot that opens
+   * standalone (WAL included). The target file must not exist — SQLite
+   * refuses to overwrite, which keeps accidental clobbers of a live
+   * journal or backup loud.
+   */
+  backup(targetFile: string): void {
+    this.ensureOpen();
+    // VACUUM INTO takes a literal string expression, not a bind parameter.
+    const literal = `'${targetFile.replace(/'/g, "''")}'`;
+    this.db.exec(`VACUUM INTO ${literal};`);
   }
 
   /** Update a run's lifecycle columns (used by the run aggregate adapter). */

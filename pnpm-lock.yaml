@@ -166,6 +166,9 @@ importers:
 
   .:
     devDependencies:
+      '@cases/event-journal':
+        specifier: workspace:*
+        version: link:packages/event-journal
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.11.0(supports-color@7.2.0))

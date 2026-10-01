@@ -21,6 +21,7 @@ export type {
   CreateRunResult,
   RunRecord
 } from "./application/run-orchestrator.js";
+export { rebuildProjections } from "./application/run-projection.js";
 export { RunOrchestrator } from "./application/run-orchestrator.js";
 export type { AuditProjection, RunAuditorDeps } from "./application/audit-service.js";
 export { RunAuditor } from "./application/audit-service.js";

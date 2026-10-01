@@ -36,6 +36,7 @@ import { RunOrchestrator } from "../slices/run/index.js";
 import {
   AuditCompletionService,
   recoverOrphanedRuns,
+  rebuildProjections,
   RunAuditor
 } from "../slices/run/index.js";
 import { InMemoryRunLeaseTable } from "../slices/run/adapters/run-lease-table.js";
@@ -134,6 +135,12 @@ export interface CompositionRoot {
    * journal open. Empty when the journal was already fully terminal.
    */
   readonly recoveredOrphans: readonly string[];
+  /**
+   * Reliability 7 (ADR-0017): run read models rebuilt from the durable
+   * journal and restored into the orchestrator at boot, so a restarted
+   * plane serves terminal history. Empty when the journal has no runs.
+   */
+  readonly restoredRuns: number;
   close(): Promise<void>;
 }
 
@@ -264,6 +271,14 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     config.runs.maxQueueLength
   );
 
+  // Reliability 7 (ADR-0017): rebuild the run read model from the durable
+  // journal and restore it read-only, so a restarted plane serves the
+  // terminal history that the in-memory map no longer holds. Runs after
+  // orphan recovery (every non-rejected lane is now terminal) and before
+  // the HTTP shell accepts traffic.
+  const projections = await rebuildProjections(journal);
+  const restoredRuns = orchestrator.restoreProjections(projections);
+
   return {
     config,
     constitution,
@@ -273,6 +288,7 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     orchestrator,
     readiness,
     recoveredOrphans,
+    restoredRuns,
     runRouteDeps: () => ({
       orchestrator,
       validator,
