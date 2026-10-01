@@ -10,6 +10,7 @@
     "dev": "vite --host 127.0.0.1"
   },
   "dependencies": {
+    "@cases/contracts": "workspace:*",
     "@tanstack/react-query": "5.104.0",
     "@types/node": "24.19.0",
     "lucide-react": "1.49.0",

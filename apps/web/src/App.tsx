@@ -5,6 +5,8 @@
  * layout skeleton. Tasks 8.3–8.7 fill the panes with live data.
  */
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "./lib/api.js";
 import "./app.css";
 
 const THEME_KEY = "cases.theme";
@@ -19,17 +21,30 @@ function readTheme(): Theme {
 
 export function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const health = useQuery({
+    queryKey: ["health"],
+    queryFn: api.health,
+    refetchInterval: 5_000,
+    retry: 0
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     globalThis.localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
+  const planeDown = health.isError || health.data?.status !== "ok";
+
   return (
     <div className="app">
       <header className="app-header">
         <span className="app-wordmark">CASES</span>
         <span className="app-descriptor">Cybernetic Autonomous Software Engineering System</span>
+        <span
+          className={`sysdot ${planeDown ? "sysdot--err" : "sysdot--ok"}`}
+          title={planeDown ? "Control plane unreachable" : "Control plane reachable"}
+        />
+        {planeDown && <span className="sysstatus sysstatus--err">Control plane unreachable</span>}
         <span className="app-spacer" />
         <button
           type="button"

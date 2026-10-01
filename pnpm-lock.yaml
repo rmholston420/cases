@@ -302,6 +302,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@cases/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@tanstack/react-query':
         specifier: 5.104.0
         version: 5.104.0(react@19.3.0)
