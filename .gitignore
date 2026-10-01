@@ -37,3 +37,7 @@ var/run/**
 
 # pnpm
 .pnpm-store/
+
+# LibreOffice/Office editor temp files
+.~lock.*
+~$*
