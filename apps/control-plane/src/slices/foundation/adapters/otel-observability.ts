@@ -39,10 +39,20 @@ import {
   SEMRESATTRS_SERVICE_NAME,
   SEMRESATTRS_SERVICE_VERSION
 } from "@opentelemetry/semantic-conventions";
+import { SpanStatusCode } from "@opentelemetry/api";
 import type {
   ObservabilityOptions,
   ObservabilityPort,
-  StructuredLogger
+  StructuredLogger,
+  Telemetry,
+  TelemetryAttributeValue,
+  TelemetryCounter,
+  TelemetryGauge,
+  TelemetryHistogram,
+  TelemetryMeter,
+  TelemetrySpan,
+  TelemetryTracer,
+  TelemetryUpDownCounter
 } from "@cases/observability";
 
 /** OTel's all-zero trace id marks an invalid / non-recording context. */
@@ -132,11 +142,153 @@ export class OtelObservability implements ObservabilityPort {
         error: error instanceof Error ? error.message : String(error)
       });
     }
+    // NodeSDK.shutdown() disposes its providers but leaves the GLOBAL registry
+    // populated with the now-disposed provider. Clear it so a later start()
+    // re-registers cleanly — a stale disposed provider would silently drop
+    // every span and metric (verified: 2nd SDK start in one process exported
+    // nothing until the global was disabled). The global API returns to
+    // no-op proxies, so the disabled path stays throw-free.
+    api.trace.disable();
+    api.metrics.disable();
   }
 
   logger(): StructuredLogger {
     return this.root;
   }
+
+  /**
+   * The span + metric surface (spec §Observability). Backed by the OTel
+   * GLOBAL providers that `start()` registered — so these calls are inert
+   * no-ops when the SDK is off (the globals return no-op proxies) and are
+   * auto-instrumented when it is on. Callers (and, transitively, the app)
+   * never import `@opentelemetry/*` themselves.
+   */
+  telemetry(): Telemetry {
+    return new OtelTelemetry();
+  }
+}
+
+// --- spans + metrics (OTel global-provider backed) --------------------------
+
+/**
+ * The port's `Telemetry` implemented against the OTel global API.
+ *
+ * Why the global API (not a provider held here): `start()` registers the SDK's
+ * tracer/meter providers on the global singletons; reading through them keeps
+ * this a thin adapter and, critically, makes the disabled path free — with no
+ * SDK started, `api.trace.getTracer()`/`api.metrics.getMeter()` return no-op
+ * proxies, so every call below is a no-op that never throws.
+ */
+class OtelTelemetry implements Telemetry {
+  private readonly _tracer: TelemetryTracer;
+  private readonly _meter: TelemetryMeter;
+
+  constructor() {
+    this._tracer = new OtelTracer();
+    this._meter = new OtelMeter();
+  }
+
+  get tracer(): TelemetryTracer {
+    return this._tracer;
+  }
+
+  get meter(): TelemetryMeter {
+    return this._meter;
+  }
+}
+
+/**
+ * `runInSpan` via `api.context.with`: the span is active for the whole callback
+ * (sync or async) and is ended exactly once in a `finally`. Verified against
+ * the SDK: `context.with` awaits an async callback and propagates its
+ * rejection, so an async span spans its full awaited duration and a throwing
+ * callback re-throws after the span is ended.
+ */
+class OtelTracer implements TelemetryTracer {
+  runInSpan(
+    name: string,
+    attributes: Record<string, TelemetryAttributeValue>,
+    fn: (span: TelemetrySpan) => unknown
+  ): unknown {
+    const tracer = api.trace.getTracer("cases-control-plane");
+    // A no-op tracer (SDK off) returns a no-op span; setAttribute is safe on it.
+    const span = tracer.startSpan(name);
+    for (const [k, v] of Object.entries(attributes)) {
+      if (v !== undefined) span.setAttribute(k, v);
+    }
+    const portSpan: TelemetrySpan = {
+      setAttribute: (k, v) => {
+        span.setAttribute(k, v);
+      },
+      recordError: (error) => {
+        span.setStatus({
+          code: SpanStatusCode.ERROR,
+          message: error instanceof Error ? error.message : String(error)
+        });
+        span.recordException(toOtelException(error));
+      },
+      end: () => {
+        span.end();
+      }
+    };
+    // context.with awaits `fn` (async or sync) and exits the span context only
+    // after it settles; the `finally` ends the span regardless of outcome.
+    return api.context.with(api.trace.setSpan(api.context.active(), span), async () => {
+      try {
+        return await fn(portSpan);
+      } finally {
+        span.end();
+      }
+    });
+  }
+}
+
+class OtelMeter implements TelemetryMeter {
+  private readonly scope = api.metrics.getMeter("cases-control-plane");
+
+  counter(name: string, opts?: { description?: string; unit?: string }): TelemetryCounter {
+    const c = this.scope.createCounter(name, metricOpts(opts));
+    return { add: (v, attrs) => c.add(v, attrs as SpanAttributes) };
+  }
+
+  histogram(name: string, opts?: { description?: string; unit?: string }): TelemetryHistogram {
+    const h = this.scope.createHistogram(name, metricOpts(opts));
+    return { record: (v, attrs) => h.record(v, attrs as SpanAttributes) };
+  }
+
+  upDownCounter(name: string, opts?: { description?: string; unit?: string }): TelemetryUpDownCounter {
+    const u = this.scope.createUpDownCounter(name, metricOpts(opts));
+    return { add: (v, attrs) => u.add(v, attrs as SpanAttributes) };
+  }
+
+  gauge(name: string, opts?: { description?: string; unit?: string }): TelemetryGauge {
+    const g = this.scope.createGauge(name, metricOpts(opts));
+    return { record: (v, attrs) => g.record(v, attrs as SpanAttributes) };
+  }
+}
+
+/** Forward only the api-MetricOptions fields (description/unit). */
+function metricOpts(opts?: { description?: string; unit?: string }):
+  | { description?: string; unit?: string }
+  | undefined {
+  if (!opts) return undefined;
+  const out: { description?: string; unit?: string } = {};
+  if (opts.description !== undefined) out.description = opts.description;
+  if (opts.unit !== undefined) out.unit = opts.unit;
+  return Object.keys(out).length === 0 ? undefined : out;
+}
+
+/** Map a port attribute record to the api `Attributes` shape. */
+type SpanAttributes = Record<string, string | number | boolean>;
+
+/** api `recordException` takes `string | {code|message|name, stack?}`. */
+function toOtelException(error: unknown): string | { message: string; stack?: string } {
+  if (error instanceof Error) {
+    const out: { message: string; stack?: string } = { message: error.message };
+    if (error.stack !== undefined) out.stack = error.stack;
+    return out;
+  }
+  return String(error);
 }
 
 // --- structured logger -------------------------------------------------------

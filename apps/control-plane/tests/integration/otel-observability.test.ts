@@ -16,7 +16,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect } from "vitest";
 import { OtelObservability } from "../../src/slices/foundation/adapters/otel-observability.js";
 
 type Captured = {
@@ -70,6 +70,37 @@ function options(otelEnabled: boolean, otlpEndpoint: string) {
 }
 
 describe("OtelObservability (real OTLP sink)", () => {
+  /** Find a span by name in a decoded OTLP/JSON trace payload; return it + its attributes. */
+  function findSpan(
+    doc: Record<string, unknown>,
+    name: string
+  ): { traceId: string; spanId: string; parentSpanId: string; attrs: Record<string, unknown> } | null {
+    const resourceSpans = (doc["resourceSpans"] ?? []) as Record<string, unknown>[];
+    for (const rs of resourceSpans) {
+      const scopeSpans = (rs["scopeSpans"] ?? []) as Record<string, unknown>[];
+      for (const ss of scopeSpans) {
+        const spans = (ss["spans"] ?? []) as Record<string, unknown>[];
+        for (const sp of spans) {
+          if (sp["name"] === name) {
+            const attrs: Record<string, unknown> = {};
+            for (const a of (sp["attributes"] ?? []) as { key: string; value: Record<string, unknown> }[]) {
+              const v = a.value;
+              attrs[a.key] =
+                v["stringValue"] ?? v["intValue"] ?? v["boolValue"] ?? v["doubleValue"] ?? null;
+            }
+            return {
+              traceId: String(sp["traceId"]),
+              spanId: String(sp["spanId"]),
+              parentSpanId: String(sp["parentSpanId"] ?? ""),
+              attrs
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   it("exports a real trace span to /v1/traces on shutdown", async () => {
     const { url, stop, seen } = await startCollector();
     const adapter = new OtelObservability({
@@ -175,5 +206,133 @@ describe("OtelObservability (real OTLP sink)", () => {
     const rec3 = JSON.parse(lines[2]!) as Record<string, unknown>;
     expect(rec3["component"]).toBe("run-exec");
     expect(rec3["runId"]).toBe("r-2");
+  });
+
+  it("exports parent + nested spans through the PORT's runInSpan (async)", async () => {
+    const { url, stop, seen } = await startCollector();
+    const adapter = new OtelObservability({
+      options: options(true, url),
+      spanExportDelayMs: 10,
+      metricExportIntervalMs: 20
+    });
+    await adapter.start();
+    const telemetry = adapter.telemetry();
+
+    // A parent span, and inside it an awaited (async) nested span via the
+    // port. The port is the only thing the app sees — no @opentelemetry import.
+    const runId = "g4c1-run";
+    const result = await telemetry.tracer.runInSpan(
+      "cases.run.execute",
+      { "cases.run.id": runId, "cases.model.id": "qwen-test" },
+      async (parent) => {
+        const nested = await telemetry.tracer.runInSpan(
+          "cases.inference.stream",
+          { "cases.model.id": "qwen-test" },
+          async (child) => {
+            child.setAttribute("gen_ai.request.model", "qwen-test");
+            // Let the span span a real (short) awaited duration.
+            await new Promise((r) => setTimeout(r, 30));
+            return "nested-result";
+          }
+        );
+        parent.setAttribute("cases.run.status", "completed");
+        return nested;
+      }
+    );
+    expect(result).toBe("nested-result");
+
+    await new Promise((r) => setTimeout(r, 50));
+    await adapter.shutdown();
+    await stop();
+
+    const traces = seen.filter((s) => s.path === "/v1/traces");
+    expect(traces.length).toBeGreaterThanOrEqual(1);
+    const doc = JSON.parse(traces[0]!.body.toString("utf8")) as Record<string, unknown>;
+
+    const parent = findSpan(doc, "cases.run.execute");
+    expect(parent, "parent span exported").not.toBeNull();
+    expect(parent!.attrs["cases.run.id"]).toBe(runId);
+    expect(parent!.attrs["cases.run.status"]).toBe("completed");
+
+    const child = findSpan(doc, "cases.inference.stream");
+    expect(child, "nested span exported").not.toBeNull();
+    expect(child!.attrs["gen_ai.request.model"]).toBe("qwen-test");
+
+    // Nested: the child's parentSpanId IS the parent's spanId, and both share
+    // one trace — proof runInSpan parents correctly and awaits the async body.
+    expect(child!.parentSpanId).toBe(parent!.spanId);
+    expect(child!.traceId).toBe(parent!.traceId);
+    expect(child!.traceId).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it("exports counter + gauge + histogram through the PORT's meter", async () => {
+    const { url, stop, seen } = await startCollector();
+    const adapter = new OtelObservability({
+      options: options(true, url),
+      spanExportDelayMs: 10,
+      metricExportIntervalMs: 20
+    });
+    await adapter.start();
+    const { meter } = adapter.telemetry();
+
+    meter.counter("cases_runs_requested_total", { description: "runs requested" }).add(2, {
+      "cases.run.status": "completed"
+    });
+    meter.gauge("cases_runs_active").record(1, { "cases.model.id": "qwen-test" });
+    meter.histogram("cases_run_duration_seconds", { unit: "s" }).record(0.5, {
+      "cases.model.id": "qwen-test"
+    });
+
+    await new Promise((r) => setTimeout(r, 50));
+    await adapter.shutdown();
+    await stop();
+
+    const metrics = seen.filter((s) => s.path === "/v1/metrics");
+    expect(metrics.length).toBeGreaterThanOrEqual(1);
+    const doc = JSON.parse(metrics[0]!.body.toString("utf8")) as Record<string, unknown>;
+    const resourceMetrics = (doc["resourceMetrics"] ?? []) as Record<string, unknown>[];
+    const names: string[] = [];
+    for (const rm of resourceMetrics) {
+      const scopeMetrics = (rm["scopeMetrics"] ?? []) as Record<string, unknown>[];
+      for (const sm of scopeMetrics) {
+        for (const m of (sm["metrics"] ?? []) as Record<string, unknown>[]) {
+          names.push(String(m["name"]));
+        }
+      }
+    }
+    expect(names).toContain("cases_runs_requested_total");
+    expect(names).toContain("cases_runs_active");
+    expect(names).toContain("cases_run_duration_seconds");
+    // The attribute key/value made the wire (a real measurement, not an echo).
+    const wire = metrics[0]!.body.toString("utf8");
+    expect(wire).toContain("cases.run.status");
+    expect(wire).toContain("completed");
+    expect(wire).toContain("qwen-test");
+  });
+
+  it("port telemetry is inert (no throw) when the SDK is disabled", async () => {
+    // otelEnabled=false: no SDK started, the global API is a no-op proxy. The
+    // port must still be usable without throwing (disabled-mode contract).
+    const adapter = new OtelObservability({
+      options: options(false, ""),
+      spanExportDelayMs: 5
+    });
+    await adapter.start();
+    const { tracer, meter } = adapter.telemetry();
+    await expect(
+      tracer.runInSpan("cases.run.execute", { "cases.run.id": "r" }, async (s) => {
+        s.setAttribute("cases.run.status", "completed");
+        return "ok";
+      })
+    ).resolves.toBe("ok");
+    meter.counter("cases_runs_requested_total").add(1);
+    meter.gauge("cases_runs_active").record(0);
+    // A throwing body must still propagate (port contract), not be swallowed.
+    await expect(
+      tracer.runInSpan("cases.run.execute", {}, () => {
+        throw new Error("boom");
+      })
+    ).rejects.toThrow("boom");
+    await adapter.shutdown();
   });
 });

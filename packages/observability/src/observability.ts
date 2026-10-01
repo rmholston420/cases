@@ -21,12 +21,29 @@ export interface StructuredLogger {
   child(bindings: Record<string, unknown>): StructuredLogger;
 }
 
+import type {
+  Telemetry,
+  TelemetryCounter,
+  TelemetryGauge,
+  TelemetryHistogram,
+  TelemetryMeter,
+  TelemetrySpan,
+  TelemetryTracer,
+  TelemetryUpDownCounter
+} from "./telemetry.js";
+
 export interface ObservabilityPort {
   /** Start exporters; must resolve before the HTTP listener opens. */
   start(): Promise<void>;
   /** Flush buffers and shut down exporters; must complete on shutdown. */
   shutdown(): Promise<void>;
   logger(): StructuredLogger;
+  /**
+   * The span + metric surface (spec §Observability). Callers use ONLY this —
+   * no `@opentelemetry/*` import. When telemetry is disabled the calls are
+   * inert no-ops (never throw).
+   */
+  telemetry(): Telemetry;
 }
 
 export interface ObservabilityOptions {
@@ -54,7 +71,35 @@ export class NoopObservability implements ObservabilityPort {
   logger(): StructuredLogger {
     return this.root;
   }
+  /** Inert: no-op spans/metrics that never throw (telemetry disabled). */
+  telemetry(): Telemetry {
+    return NOOP_TELEMETRY;
+  }
 }
+
+/** The disabled-mode telemetry: every call is a no-op that never throws. */
+const NOOP_TELEMETRY: Telemetry = (() => {
+  const noopSpan: TelemetrySpan = {
+    setAttribute: () => undefined,
+    recordError: () => undefined,
+    end: () => undefined
+  };
+  const tracer: TelemetryTracer = {
+    // Run the callback with the inert span (sync or async), propagate the
+    // result or rejection — mirrors the adapter's contract exactly.
+    runInSpan(_name, _attributes, fn) {
+      return fn(noopSpan);
+    }
+  };
+  const noopInstrument = { add: () => undefined, record: () => undefined };
+  const meter: TelemetryMeter = {
+    counter: () => noopInstrument as TelemetryCounter,
+    histogram: () => noopInstrument as TelemetryHistogram,
+    upDownCounter: () => noopInstrument as TelemetryUpDownCounter,
+    gauge: () => noopInstrument as TelemetryGauge
+  };
+  return { tracer, meter };
+})();
 
 type Sink = ((level: string, msg: string, fields?: Record<string, unknown>) => void) | undefined;
 

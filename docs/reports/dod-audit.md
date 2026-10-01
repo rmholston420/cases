@@ -116,9 +116,24 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     folded into root `close()`; spec-shaped structured logs through the port
     with active-span traceId/spanId enrichment. Live-proven (real process +
     real OTLP sink decoding the wire span); full gate green.
-  - **G4c OPEN**: instrument the spec's 11 named spans + ~19 `cases_*` metrics
-    across the run lifecycle (the adapter exports no signals until code creates
-    them).
+  - **G4c1 RESOLVED** (`packages/observability/src/telemetry.ts` + adapter
+    `telemetry()` + live wire test): the port's promised span + metric surface,
+    defined OTel-agnostic (`TelemetryTracer.runInSpan` / `TelemetryMeter`).
+    `runInSpan` runs on `api.context.with` + explicit `span.end()` in `finally`
+    (verified: correct async durations, rejection propagates, span ended exactly
+    once). Meter backed by the OTel global meter (counter/histogram/upDownCounter/
+    gauge). Disabled mode is inert no-ops that never throw. `shutdown()` now calls
+    `api.trace.disable()`/`api.metrics.disable()` — `NodeSDK.shutdown()` leaves a
+    disposed global provider that silently drops all later telemetry (probe: 2nd
+    SDK start exported nothing until the global was cleared). Live-proven: parent
+    + nested async spans and counter+gauge+histogram round-trip to a real OTLP
+    sink, decoded (nested `parentSpanId` == parent `spanId`, shared `traceId`).
+    3 integration cases; full gate green. ADR-0019.
+  - **G4c2/G4c3 OPEN**: instrument the spec's 11 named spans + ~19 `cases_*`
+    metrics across the run lifecycle (orchestrator, then inference/journal/HTTP/
+    SSE/audit). The port + adapter exist; the call-sites don't yet create signals.
+    The run slice consumes a slice-local structural port (depcruise
+    `core-no-framework` forbids it importing `@cases/observability` directly).
   - **`/metrics` OPEN**: Prometheus pull endpoint (needs
     `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
     *push* is already wired.
