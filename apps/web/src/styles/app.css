@@ -84,6 +84,24 @@
   background: var(--err);
 }
 
+/* Spec required state "Application booting": pulsing while the first
+   health probe is pending. The global prefers-reduced-motion rule
+   (base.css) still applies. */
+.sysdot--boot {
+  background: var(--info);
+  animation: sysdot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sysdot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .sysstatus {
   font-size: 16px;
   white-space: nowrap;
@@ -91,6 +109,10 @@
 
 .sysstatus--err {
   color: var(--err);
+}
+
+.sysstatus--boot {
+  color: var(--info);
 }
 
 .btn {

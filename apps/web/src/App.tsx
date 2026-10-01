@@ -39,15 +39,22 @@ function Header() {
   }, [theme]);
 
   const planeDown = health.isError || health.data?.status !== "ok";
+  // Spec required state "Application booting": first health probe pending.
+  const booting = health.isPending && !planeDown;
 
   return (
     <header className="app-header">
       <span className="app-wordmark">CASES</span>
       <span className="app-descriptor">Cybernetic Autonomous Software Engineering System</span>
-      <span
-        className={`sysdot ${planeDown ? "sysdot--err" : "sysdot--ok"}`}
-        title={planeDown ? "Control plane unreachable" : "Control plane reachable"}
-      />
+      {booting ? (
+        <span className="sysdot sysdot--boot" title="Contacting control plane…" />
+      ) : (
+        <span
+          className={`sysdot ${planeDown ? "sysdot--err" : "sysdot--ok"}`}
+          title={planeDown ? "Control plane unreachable" : "Control plane reachable"}
+        />
+      )}
+      {booting && <span className="sysstatus sysstatus--boot">Connecting…</span>}
       {planeDown && <span className="sysstatus sysstatus--err">Control plane unreachable</span>}
       <span className="app-spacer" />
       <button

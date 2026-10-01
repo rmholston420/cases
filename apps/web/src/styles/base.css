@@ -17,13 +17,13 @@
   --border-strong: #3a454e;
   --fg: #dde4e8;
   --fg-dim: #9aa7b0;
-  --fg-faint: #6b7882;
+  --fg-faint: #7f8f9e; /* raised to meet WCAG AA (4.5:1) on surface-2 */
   --accent: #2f9e8f; /* restrained teal */
   --accent-fg: #eafffb;
   --accent-dim: #1f4d46;
   --ok: #3fae6a;
   --warn: #d2a24c;
-  --err: #d06a5f;
+  --err: #d46e63;
   --info: #5b9bd5;
   --focus-ring: #4fbfae;
 
@@ -46,7 +46,7 @@
   --border-strong: #b8c2c9;
   --fg: #1c242a;
   --fg-dim: #52616b;
-  --fg-faint: #7d8b95;
+  --fg-faint: #686f72; /* raised to meet WCAG AA (4.5:1) on surface-2 */
   --accent: #1d7d70;
   --accent-fg: #ffffff;
   --accent-dim: #d3ebe7;
