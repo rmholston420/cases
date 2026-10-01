@@ -155,7 +155,6 @@ function fixture(journal: InMemoryJournal): CompletionFixture {
     algedonic: raiser,
     clock: new FixedClock(),
     ids: { newId: () => `audit-${++counter}` },
-    projectionFor: () => PROJECTION,
     policyVersion: () => POLICY
   });
   return { service, journal, registry };
@@ -166,7 +165,7 @@ describe("G1c-3 audit completion", () => {
     const journal = await cleanCompletedRun();
     const { service, registry } = fixture(journal);
     const before = (await journal.read(RUN_ID)).length;
-    const { report, criticalRaised } = await service.auditTerminal(RUN_ID);
+    const { report, criticalRaised } = await service.auditTerminal(RUN_ID, PROJECTION);
     expect(report.outcome).toBe("passed");
     expect(criticalRaised).toBe(false);
     const after = await journal.read(RUN_ID);
@@ -188,7 +187,7 @@ describe("G1c-3 audit completion", () => {
     const journal = await reasoningLeakRun();
     const { service, registry } = fixture(journal);
     const before = (await journal.read(RUN_ID)).length;
-    const { report, criticalRaised } = await service.auditTerminal(RUN_ID);
+    const { report, criticalRaised } = await service.auditTerminal(RUN_ID, PROJECTION);
     expect(report.outcome).toBe("failed");
     expect(criticalRaised).toBe(true);
     expect(report.findings.map((f) => f.code)).toEqual(["reasoning-persisted"]);
@@ -229,7 +228,7 @@ describe("G1c-3 audit completion", () => {
     });
     // now the run has a critical (reasoning) + an error (budget) finding
     const { service } = fixture(journal);
-    await service.auditTerminal(RUN_ID);
+    await service.auditTerminal(RUN_ID, PROJECTION);
     const events = (await journal.read(RUN_ID)).filter(
       (e) => e.type === "cases.audit.finding-raised.v1"
     );
@@ -272,10 +271,9 @@ describe("G1c-3 audit completion", () => {
       algedonic: raiser,
       clock: new FixedClock(),
       ids: { newId: () => `audit-${++counter}` },
-      projectionFor: () => PROJECTION,
-      policyVersion: () => POLICY
+        policyVersion: () => POLICY
     });
-    await expect(service.auditTerminal(RUN_ID)).rejects.toThrow("disk full");
+    await expect(service.auditTerminal(RUN_ID, PROJECTION)).rejects.toThrow("disk full");
     // the fallback signal degraded readiness and was journaled on the run lane
     const events = await journal.read(RUN_ID);
     const fallback = events.find((e) => e.type === "cases.algedonic.signal-raised.v1");
@@ -294,7 +292,7 @@ describe("G1c-3 audit completion", () => {
       usage: { inputTokens: 0, outputTokens: MAX_OUTPUT_TOKENS + 1 }
     });
     const { service, registry } = fixture(journal);
-    const { criticalRaised } = await service.auditTerminal(RUN_ID);
+    const { criticalRaised } = await service.auditTerminal(RUN_ID, PROJECTION);
     expect(criticalRaised).toBe(false);
     const events = await journal.read(RUN_ID);
     expect(events.filter((e) => e.type === "cases.algedonic.signal-raised.v1")).toHaveLength(0);

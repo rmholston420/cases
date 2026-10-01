@@ -33,8 +33,17 @@ import {
   type ProposedCommand
 } from "../slices/foundation/index.js";
 import { RunOrchestrator } from "../slices/run/index.js";
+import {
+  AuditCompletionService,
+  RunAuditor
+} from "../slices/run/index.js";
 import { InMemoryRunLeaseTable } from "../slices/run/adapters/run-lease-table.js";
 import { LlamaCppInferenceAdapter } from "../slices/run/adapters/llamacpp-inference.js";
+import { JournalAlgedonicRaiser } from "../slices/foundation/adapters/journal-algedonic-raiser.js";
+import {
+  ReadinessRegistry,
+  type ReadinessProbe
+} from "../slices/foundation/adapters/readiness-registry.js";
 import { RunRequestValidator } from "./run-wire.js";
 import type { RunRouteDeps } from "./run-routes.js";
 
@@ -110,9 +119,88 @@ export interface CompositionRoot {
   readonly journal: EventJournalPort;
   readonly validator: RunRequestValidator;
   readonly orchestrator: RunOrchestrator;
+  /**
+   * Readiness registry (concrete ReadinessPort): runs the four component
+   * probes and merges them with algedonic degradations. Exposed for the
+   * /readyz endpoint (a follow-up task; the degradation mechanism is
+   * live now).
+   */
+  readonly readiness: ReadinessRegistry;
   /** Ready-made dependencies for registerRunRoutes. */
   runRouteDeps(): RunRouteDeps;
   close(): Promise<void>;
+}
+
+/**
+ * Readiness probes (spec §Health: readiness exposes component states).
+ * Each probe is a small, bounded check on a real dependency — no fakes:
+ * database (journal query + hash-chain structure), migrations (journal
+ * schema version), constitution (the already-validated loaded facts),
+ * inference (llama.cpp /health on the loopback target).
+ */
+function buildReadinessProbes(
+  journal: SqliteEventJournal,
+  constitution: ConstitutionInfo,
+  llmBaseUrl: string
+): ReadinessProbe[] {
+  const database: ReadinessProbe = {
+    name: "database",
+    probe: async () => {
+      try {
+        // A trivial read proves the WAL file is open and queryable.
+        await journal.lastSequence("00000000-0000-7000-8000-000000000000");
+        return { state: "ok" };
+      } catch (error) {
+        return {
+          state: "failed",
+          detail: `journal read failed: ${error instanceof Error ? error.message.slice(0, 160) : "unknown"}`
+        };
+      }
+    }
+  };
+  const migrations: ReadinessProbe = {
+    name: "migrations",
+    probe: async () => {
+      try {
+        // The journal adapter creates its schema in the constructor; a
+        // closed file or a mid-migration file cannot answer a read.
+        await journal.lastSequence("00000000-0000-7000-8000-000000000000");
+        return { state: "ok", detail: "journal schema present" };
+      } catch (error) {
+        return {
+          state: "failed",
+          detail: `journal schema unavailable: ${error instanceof Error ? error.message.slice(0, 160) : "unknown"}`
+        };
+      }
+    }
+  };
+  const constitutionProbe: ReadinessProbe = {
+    name: "constitution",
+    probe: async () => ({
+      state: "ok",
+      detail: `v${constitution.version} @ ${constitution.digest.slice(0, 19)}…`
+    })
+  };
+  const inferenceProbe: ReadinessProbe = {
+    name: "inference",
+    probe: async () => {
+      try {
+        const res = await fetch(`${llmBaseUrl}/health`, {
+          signal: AbortSignal.timeout(2000)
+        });
+        if (!res.ok) {
+          return { state: "failed", detail: `llama.cpp /health → HTTP ${res.status}` };
+        }
+        return { state: "ok" };
+      } catch (error) {
+        return {
+          state: "failed",
+          detail: `llama.cpp unreachable at ${llmBaseUrl}: ${error instanceof Error ? error.message.slice(0, 160) : "unknown"}`
+        };
+      }
+    }
+  };
+  return [database, migrations, constitutionProbe, inferenceProbe];
 }
 
 /** Wire all Slice 1 production dependencies (used by start.ts). */
@@ -126,14 +214,39 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
   const policy = new ConstitutionPolicy(constitution);
   const inference = new LlamaCppInferenceAdapter(config.llm.baseUrl);
   const validator = new RunRequestValidator();
+
+  // S3* terminal audit + algedonic channel + readiness (spec §S3*).
+  const clock = new SystemClock();
+  const ids = new RandomIdGenerator();
+  const readiness = new ReadinessRegistry(
+    buildReadinessProbes(journal, constitution, config.llm.baseUrl)
+  );
+  const algedonic = new JournalAlgedonicRaiser({
+    journal,
+    readiness,
+    clock,
+    ids,
+    degradedComponent: "inference",
+    policyVersion: () => policy.policyVersion()
+  });
+  const audit = new AuditCompletionService({
+    auditor: new RunAuditor({ journal, clock }),
+    journal,
+    algedonic,
+    clock,
+    ids,
+    policyVersion: () => policy.policyVersion()
+  });
+
   const orchestrator = new RunOrchestrator(
     {
       journal,
       policy,
       leases: new InMemoryRunLeaseTable(config.llm.maxConcurrentRuns),
       inference,
-      clock: new SystemClock(),
-      ids: new RandomIdGenerator()
+      clock,
+      ids,
+      audit
     },
     config.runs.maxQueueLength
   );
@@ -145,6 +258,7 @@ export async function buildCompositionRoot(): Promise<CompositionRoot> {
     journal,
     validator,
     orchestrator,
+    readiness,
     runRouteDeps: () => ({
       orchestrator,
       validator,

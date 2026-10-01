@@ -59,6 +59,24 @@ interface RunDependencies {
   readonly inference: InferencePort;
   readonly clock: ClockPort;
   readonly ids: IdGeneratorPort;
+  /**
+   * S3* terminal audit (separate application service — check 14). Wired
+   * by the composition root; omitted in tests that only verify the
+   * operational sequence.
+   */
+  readonly audit?: TerminalAuditPort;
+}
+
+/**
+ * The terminal-audit hook as seen by the orchestrator. Implemented by
+ * AuditCompletionService (same application layer); the structural port
+ * keeps the orchestrator decoupled from its sibling service.
+ */
+export interface TerminalAuditPort {
+  auditTerminal(
+    runId: string,
+    projection: { status: string; terminalReason: string | null }
+  ): Promise<unknown>;
 }
 
 /** Materialize a draft into a journalable envelope (ids/times via ports). */
@@ -240,6 +258,7 @@ export class RunOrchestrator {
 
       const completed = markCompleted(run);
       await this.journalTransition(run, completed.event);
+      await this.auditTerminalRun(run);
       return run.status;
     } catch (error) {
       // A cancellation in flight wins over any adapter error: the run
@@ -247,6 +266,7 @@ export class RunOrchestrator {
       if (run.cancellationRequested) {
         const cancelled = markCancelled(run);
         await this.journalTransition(run, cancelled.event);
+        await this.auditTerminalRun(run);
         return run.status;
       }
       const errorCode = error instanceof RunDomainError ? error.name : "inference-unexpected";
@@ -436,7 +456,37 @@ export class RunOrchestrator {
   private async failRun(run: Run, errorCode: string, summary?: string): Promise<Run["status"]> {
     const failed = markFailed(run, errorCode, summary);
     await this.journalTransition(run, failed.event);
+    await this.auditTerminalRun(run);
     return run.status;
+  }
+
+  /**
+   * S3* terminal audit (spec §S3*): once the terminal event is durable, a
+   * separate application service inspects the run's full event history,
+   * journals the findings + audit-completed marker, and raises algedonic
+   * for critical findings (degrading readiness). The audit itself can
+   * never un-terminate a run: the terminal event is already durable, and
+   * any audit-lane failure is recorded as an algedonic
+   * audit_journal_failure by the service (its own fallback), so the
+   * orchestrator only guards against unexpected hook errors.
+   */
+  private async auditTerminalRun(run: Run): Promise<void> {
+    const audit = this.deps.audit;
+    if (audit === undefined) {
+      return;
+    }
+    try {
+      await audit.auditTerminal(run.id, {
+        status: run.status,
+        terminalReason: run.terminalReason
+      });
+    } catch (error) {
+      // The service already raised audit_journal_failure on known journal
+      // failures and re-threw; this only catches hook-level surprises.
+      // One human-safe diagnostic line (the application layer has no
+      // logger port; the message never carries raw reasoning or stacks).
+      console.error(`[cases] terminal audit hook error for run ${run.id}: ${safeSummary(error) ?? "unknown"}`);
+    }
   }
 }
 

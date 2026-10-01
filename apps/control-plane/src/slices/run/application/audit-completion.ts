@@ -55,14 +55,6 @@ export interface AuditCompletionDeps {
   readonly algedonic: AlgedonicPort;
   readonly clock: Pick<ClockPort, "now">;
   readonly ids: Pick<IdGeneratorPort, "newId">;
-  /**
-   * The terminal projection as known by the executor (check 7 input).
-   * The orchestrator passes the run's status + terminalReason.
-   */
-  readonly projectionFor: (runId: string) => {
-    status: string;
-    terminalReason: string | null;
-  };
   readonly policyVersion: () => string;
 }
 
@@ -79,9 +71,15 @@ export class AuditCompletionService {
    * Run the S3* terminal audit for one finished run: inspect, journal the
    * findings + the completed event, and raise algedonic for criticals.
    * Never mutates operational history (check 15).
+   *
+   * `projection` is the run's terminal status/reason as known by the
+   * executor (check 7 input). It is an explicit argument — not a closure
+   * back into the orchestrator — so the wiring stays acyclic.
    */
-  async auditTerminal(runId: string): Promise<AuditCompletionResult> {
-    const projection = this.deps.projectionFor(runId);
+  async auditTerminal(
+    runId: string,
+    projection: { status: string; terminalReason: string | null }
+  ): Promise<AuditCompletionResult> {
     const report = await this.deps.auditor.inspectRun(runId, projection);
 
     // 1 + 2: journal findings (worst first, stable order) then the completed event.

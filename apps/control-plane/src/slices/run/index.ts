@@ -29,6 +29,7 @@ export type {
   AuditCompletionResult
 } from "./application/audit-completion.js";
 export { AuditCompletionService } from "./application/audit-completion.js";
+export type { TerminalAuditPort } from "./application/run-orchestrator.js";
 export type {
   InferenceErrorCode,
   InferenceFrame,
