@@ -22,6 +22,13 @@ export interface TelemetryValue {
   readonly totalTokens?: number;
 }
 
+/** ADR-0013: per-message result (finish reason + reasoning flag). */
+export interface MessageResultValue {
+  readonly messageId: string;
+  readonly finishReason: string;
+  readonly reasoningActive: boolean;
+}
+
 export type AgUiFrame =
   | {
       readonly kind: "run-started";
@@ -48,6 +55,13 @@ export type AgUiFrame =
       readonly id: number;
       readonly runId: string;
       readonly messageId: string;
+    }
+  | {
+      readonly kind: "message-result";
+      /** ADR-0013: id-less derived frame (never advances replay). */
+      readonly id: number;
+      readonly runId: string;
+      readonly value: MessageResultValue;
     }
   | {
       readonly kind: "telemetry";
@@ -99,7 +113,7 @@ interface CustomData {
   readonly type: string;
   readonly runId: string;
   readonly name: string;
-  readonly value: TelemetryValue;
+  readonly value?: TelemetryValue | MessageResultValue;
 }
 
 interface RunFinishedData {
@@ -121,6 +135,8 @@ export function parseAgUiFrame(
   eventName: string,
   dataLine: string
 ): AgUiFrame | null {
+  // Id-less derived frames (ADR-0013) carry no `id:` line — use -1 as the
+  // "no replay position" marker.
   const id = eventId === null || eventId === "" ? -1 : Number.parseInt(eventId, 10);
   if (!Number.isFinite(id)) return null;
 
@@ -157,8 +173,20 @@ export function parseAgUiFrame(
     }
     case "CUSTOM": {
       const d = raw as CustomData;
+      if (d.name === "cases.message.result") {
+        const v = d.value as MessageResultValue | undefined;
+        if (
+          v === undefined ||
+          typeof v.messageId !== "string" ||
+          typeof v.finishReason !== "string" ||
+          typeof v.reasoningActive !== "boolean"
+        ) {
+          return null;
+        }
+        return { kind: "message-result", id, runId: d.runId, value: v };
+      }
       if (d.name !== "cases.telemetry") return null;
-      return { kind: "telemetry", id, runId: d.runId, value: d.value ?? {} };
+      return { kind: "telemetry", id, runId: d.runId, value: (d.value as TelemetryValue) ?? {} };
     }
     case "RUN_FINISHED": {
       const d = raw as RunFinishedData;

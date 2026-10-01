@@ -1,16 +1,18 @@
 /**
  * Live integration test for the HTTP shell (spec: live tests over mocks).
  *
- * The app listens on the reserved CASES test port (var/config/ports.json:
- * test instance = 8421) and every assertion goes through a real HTTP
- * client (fetch) — no inject, no fetch mocks.
+ * The app listens on the reserved CASES integration-test port
+ * (var/config/ports.json: integrationTest = 8422) and every assertion
+ * goes through a real HTTP client (fetch) — no inject, no fetch mocks.
+ * Files run sequentially (fileParallelism: false), so the port is shared
+ * with run-endpoints.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../../src/bootstrap/app.js";
 
 const TEST_HOST = "127.0.0.1";
-const TEST_PORT = 8421; // var/config/ports.json — test instance
+const TEST_PORT = 8422; // var/config/ports.json — integrationTest
 
 let app: FastifyInstance;
 let base: string;
@@ -26,7 +28,7 @@ afterAll(async () => {
   await app?.close();
 });
 
-describe("control-plane HTTP shell (live, 127.0.0.1:8421)", () => {
+describe("control-plane HTTP shell (live, 127.0.0.1:8422)", () => {
   it("GET /healthz → 200 {status:ok}", async () => {
     const res = await fetch(`${base}/healthz`);
     expect(res.status).toBe(200);

@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./lib/api.js";
-import "./app.css";
+import "./styles/app.css";
 
 const THEME_KEY = "cases.theme";
 

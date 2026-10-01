@@ -208,8 +208,14 @@ export async function registerRunRoutes(
       connection: "keep-alive",
       "x-accel-buffering": "no"
     });
-    const send = (id: number, event: string, data: string): void => {
-      reply.raw.write(`id: ${id}\nevent: ${event}\ndata: ${data}\n\n`);
+    const send = (id: number | null, event: string, data: string): void => {
+      // id-less frames (ADR-0013 derived frames) carry no `id:` line —
+      // the client's Last-Event-ID must not advance past them.
+      reply.raw.write(
+        id !== null
+          ? `id: ${id}\nevent: ${event}\ndata: ${data}\n\n`
+          : `event: ${event}\ndata: ${data}\n\n`
+      );
     };
     const heartbeat = setInterval(() => {
       reply.raw.write(": heartbeat\n\n");
@@ -242,6 +248,11 @@ export async function registerRunRoutes(
     reply.hijack();
 
     let lastSent = afterSequence;
+    // ADR-0013: last reasoning flag observed per assistant message. The
+    // message-completed event carries no flag itself; the route tracks it
+    // from the content-appended events of the same stream (replay-safe:
+    // both content and completion are durable events).
+    const reasoningByMessage = new Map<string, boolean>();
 
     const sendEvent = async (): Promise<boolean> => {
       const events = await deps.journal.read(runId, lastSent);
@@ -249,8 +260,15 @@ export async function registerRunRoutes(
         // Guard against concurrent writers: replay only strictly newer
         // events (never duplicate an event id, spec §Replay).
         if (stored.sequence <= lastSent) continue;
-        const frame = mapToAgUiFrame(stored);
-        if (frame !== null) {
+        if (stored.type === "cases.message.content-appended.v1") {
+          const payload = stored.data as { messageId: string; reasoningActive?: boolean };
+          reasoningByMessage.set(payload.messageId, payload.reasoningActive === true);
+        }
+        const reasoning =
+          stored.type === "cases.message.completed.v1"
+            ? (reasoningByMessage.get((stored.data as { messageId: string }).messageId) ?? false)
+            : false;
+        for (const frame of mapToAgUiFrame(stored, true, reasoning)) {
           send(frame.id, frame.event, frame.data);
         }
         lastSent = stored.sequence;
