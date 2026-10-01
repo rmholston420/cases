@@ -13,7 +13,7 @@
  * domain import, which the architecture rules forbid.
  */
 import type { AlgedonicSignal, AlgedonicSeverity } from "../../../slices/foundation/domain/policy.js";
-import { ALGEDONIC_TRIGGERS_V1 } from "../../../slices/foundation/domain/policy.js";
+import type { ALGEDONIC_TRIGGERS_V1 } from "../../../slices/foundation/domain/policy.js";
 import type { AuditFinding } from "../domain/audit.js";
 
 export type AlgedonicTriggerId = (typeof ALGEDONIC_TRIGGERS_V1)[number];

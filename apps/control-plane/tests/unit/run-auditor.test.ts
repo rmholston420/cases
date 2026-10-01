@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryJournal } from "@cases/event-journal";
 import {
   outcomeFor,
-  RunAuditor,
-  type AuditProjection
+  RunAuditor
 } from "../../src/slices/run/index.js";
 import { FixedClock } from "../../src/slices/foundation/index.js";
 import type { StoredEvent } from "@cases/event-journal";

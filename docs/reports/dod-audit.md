@@ -25,8 +25,8 @@ at the commit just before this file; evidence is file:line or test-name.
 | 1 | Every run records constitution version and digest | PARTIAL | `policyVersion` recorded on every run (run-orchestrator.ts:120/152; run-aggregate "mandate embeds budget and capabilities"). Constitution *digest* is tracked in system status (system.ts:45) but not on the run row itself. |
 | 2 | Every run receives an S3 admission decision | PASS | `PolicyPort.evaluate` at admission; "denies when policy fails and journals run.rejected" (run-orchestrator.test.ts); 403 test (run-endpoints.test.ts). |
 | 3 | Every active run has an S2 lease | PASS | run-lease-table.test.ts (cap 2, idempotent acquire/release); orchestrator holds lease through the run. |
-| 4 | Every terminal run receives an S3* audit | GAP | Event types `cases.audit.completed.v1` / `cases.audit.finding-raised.v1` exist in the contract (packages/contracts/src/index.ts:26-27) but nothing emits them; no audit step in the orchestrator's terminal path. |
-| 5 | Critical audit failure raises an algedonic event | GAP | `AlgedonicPort` defined (governance.ts:17) but no implementation, no wiring in composition or orchestrator. |
+| 4 | Every terminal run receives an S3* audit | PASS | `RunOrchestrator` hooks `auditTerminal` after each terminal transition (completed/cancelled/failed, run-orchestrator.ts: `auditTerminalRun`); `AuditCompletionService` journaled `cases.audit.finding-raised.v1` + `cases.audit.completed.v1` on the run's own lane; 15 checks in `RunAuditor` (audit-service.ts); wired end-to-end in composition.ts. Integration: audit-terminal.test.ts (4 cases) + unit: audit-completion.test.ts (5). |
+| 5 | Critical audit failure raises an algedonic event | PASS | `JournalAlgedonicRaiser` (concrete `AlgedonicPort`) journals `cases.algedonic.signal-raised.v1` and degrades readiness for critical signals; finding→trigger mapping in algedonic-signal.ts (justified in ADR-0014); wired in composition.ts. Proven live: corrupted store → `hash-chain-break` (critical) → `event_sequence_corruption` signal + inference readiness degraded (audit-terminal.test.ts). |
 | 6 | Forbidden capabilities remain unavailable | PASS | Policy evaluates the command against the ports manifest (ADR-0009); no shell/fs capability exists to deny — see Security #7. |
 
 ## Architecture (5)
@@ -93,9 +93,7 @@ at the commit just before this file; evidence is file:line or test-name.
 
 Ordered by DoD exposure (spec-mandated items first, then cheap wins):
 
-- **G1 — S3\* terminal audit + algedonic wiring** (Governance 4, 5). Orchestrator
-  must run an audit step on the terminal path and emit `cases.audit.completed.v1`;
-  a critical finding must raise through `AlgedonicPort` (concrete impl needed).
+- **G1 — S3\* terminal audit + algedonic wiring** (Governance 4, 5). **RESOLVED (2026-10-01).** Orchestrator hooks `auditTerminal` on every terminal path (G1c-4, `801dc27`); `AuditCompletionService` journals findings + `cases.audit.completed.v1` on the run's own lane (G1c-3); `JournalAlgedonicRaiser` raises the algedonic signal + degrades readiness for critical findings (G1c-2); finding→trigger mapping + `RunAuditor` 15 checks (G1c-1/G1b). ADR-0014 justifies the mapping. Evidence: audit-terminal.test.ts (4), audit-completion.test.ts (5), run-auditor.test.ts; integration 38, depcruise 0.
 - **G2 — Orphan-run recovery** (Reliability 6). On journal open, sweep rows
   projected to a non-terminal status and project them to `failed` with a
   `recovered` note (or a documented recovery policy), so no run stays active

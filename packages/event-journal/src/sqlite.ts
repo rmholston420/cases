@@ -316,7 +316,7 @@ export class SqliteEventJournal implements EventJournalPort {
             return row.event_hash;
           })();
 
-    const envelope = this.inputToEnvelope(input, sequence, previousHash);
+    const envelope = this.inputToEnvelope(input, sequence);
     const eventHash = computeEventHash(previousHash, envelope);
     const created = this.now();
 
@@ -419,8 +419,7 @@ export class SqliteEventJournal implements EventJournalPort {
 
   private inputToEnvelope<T>(
     input: DomainEventInput<T>,
-    sequence: number,
-    previousHash: string
+    sequence: number
   ): Record<string, unknown> {
     const envelope: Record<string, unknown> = {
       specversion: "1.0",
@@ -439,7 +438,11 @@ export class SqliteEventJournal implements EventJournalPort {
     };
     if (input.causationId !== undefined) envelope["causationId"] = input.causationId;
     if (input.traceparent !== undefined) envelope["traceparent"] = input.traceparent;
-    envelope["previousHash"] = previousHash;
+    // previousHash is a SIBLING of the hashed envelope, not part of it
+    // (spec: H(previousHash, envelope)). It is stored in its own column and
+    // linked via the previous event's event_hash. Including it here would
+    // make the write's hash differ from the auditor's recomputation (which
+    // strips previousHash) — every run would then audit as hash-chain-break.
     return envelope;
   }
 
@@ -461,7 +464,9 @@ export class SqliteEventJournal implements EventJournalPort {
     };
     if (row.causation_id !== null) envelope["causationId"] = row.causation_id;
     if (row.traceparent !== null) envelope["traceparent"] = row.traceparent;
-    envelope["previousHash"] = row.previous_hash;
+    // previousHash is a SIBLING of the hashed envelope (see inputToEnvelope):
+    // it lives in its own column and is never part of the hash input, so the
+    // recomputation here matches both the write path and the auditor.
     return envelope;
   }
 

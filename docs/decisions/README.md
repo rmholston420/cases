@@ -15,3 +15,5 @@
 | [ADR-0011](./ADR-0011-run-status-minimal-spec-drift.md)            | Run status machine — minimal spec drift    | Accepted |
 | [ADR-0012](./ADR-0012-run-started-carries-user-prompt.md)          | RUN_STARTED frame carries the user prompt  | Accepted |
 | [ADR-0013](./ADR-0013-message-result-custom-frame.md)              | cases.message.result CUSTOM frame          | Accepted |
+| [ADR-0014](./ADR-0014-audit-finding-to-algedonic-trigger-mapping.md) | Audit finding → algedonic trigger mapping | Accepted |
+| [ADR-0015](./ADR-0015-sqlite-event-hash-excludes-previous-hash.md) | SQLite event hash excludes previousHash   | Accepted |
