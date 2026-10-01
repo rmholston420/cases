@@ -85,8 +85,8 @@ at the commit just before this file; evidence is file:line or test-name.
 | 2 | Clean checkout builds reproducibly | PARTIAL | `pnpm build` step exists in `check`; lockfile committed; not yet verified from a clean checkout. |
 | 3 | Lockfile committed | PASS | pnpm-lock.yaml tracked in git. |
 | 4 | OpenAPI validates | PASS | Contract test with `@readme/openapi-parser` (openapi.test.ts, 7 cases). |
-| 5 | Schemas and generated files current | PARTIAL | Six JSON Schemas hand-maintained and validated; `scripts/generate-contracts.ts` referenced by package.json is missing. |
-| 6 | Live model smoke test passes | PARTIAL | Live smokes pass manually (8.5 pong, 8.8 replay+cancel) but `evals/runners/live-smoke.ts` referenced by `pnpm smoke:live` is missing; no report document. |
+| 5 | Schemas and generated files current | PASS | `scripts/generate-contracts.ts` (G5, ADR-0027) writes `packages/contracts/generated/` (openapi.json + six JSON Schemas) with a path-sorted `manifest.json` `{path, sha256}`; `pnpm contracts:generate --check` enforces currency (live: "current (7 files)"). |
+| 6 | Live model smoke test passes | PASS | `evals/runners/live-smoke.ts` (G5, ADR-0027) — `pnpm smoke:live` runs healthz → llm `/models` → live `POST /runs` + SSE → journal replay; records timing, no speed threshold. Live: 5/5 PASS, real "pong" from qwen3.8-27b-code, 7-frame replay; prints the summary report. |
 | 7 | Docs: setup, operation, backup, recovery, troubleshooting | GAP | No ops documentation exists yet. |
 
 ## Gap register (input to task 9.2)
@@ -289,10 +289,26 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     value `1.0` while the OTLP push lane still carries it (both readers live);
     the off path (`buildApp` alone) is present / `200` / empty body. 3 cases;
     full gate green (206 tests / 32 files).
-- **G5 — Missing scripts** (Engineering). `scripts/dev-server.ts`,
-  `scripts/migrate.ts`, `scripts/generate-contracts.ts`,
-  `evals/runners/live-smoke.ts` are referenced by package.json but absent —
-  every one of those npm scripts crashes.
+- **G5 — Missing scripts** (Engineering). **RESOLVED (2026-10-01, ADR-0027).** All
+  four `package.json`-referenced scripts now exist and are live-proven:
+  `scripts/dev-server.ts` (`pnpm dev` — spawns control plane :8420 + Vite :8421,
+  prefixed `[api]`/`[web]` streaming, SIGTERM/SIGKILL teardown, crash propagation;
+  live: spawn→stream→EADDRINUSE crash-detect→clean teardown→exit 1),
+  `scripts/migrate.ts` (`pnpm migrate` — `schema_migrations` bookkeeping table +
+  SHA-256 DDL checksum on top of the journal's idempotent `CORE_SCHEMA`; pure-read
+  `--check` for CI/`/readyz`; hard drift failure; live: apply → idempotent re-check →
+  empty-dir "not migrated"/exit 1/no-create → tampered-checksum "drifted"/exit 1),
+  `scripts/generate-contracts.ts` (`pnpm contracts:generate` — serializes
+  `CASES_OPENAPI` to `generated/openapi.json`, snapshots the six JSON Schemas, writes
+  a path-sorted `manifest.json` of `{path, sha256}`; `--check` enforces "generated
+  files are current"; live: 8 files written, `--check` "current (7 files)"),
+  `evals/runners/live-smoke.ts` (`pnpm smoke:live` — new `evals/` tree; healthz →
+  llm `/models` → live `POST /runs` + SSE to a terminal frame → journal replay;
+  records timing, no speed threshold; live: 5/5 PASS, real "pong" from
+  qwen3.8-27b-code, 7-frame replay). `CORE_SCHEMA` exported from
+  `@cases/event-journal`; `evals/runners` added to `tsconfig.scripts.json` (root
+  typecheck) and the eslint no-console entrypoint block. Gate: 206 tests / 32 files,
+  depcruise 0, eslint 0, tsc clean.
 - **G6 — E2E** (Engineering). `pnpm test:e2e` crashes: Playwright has no config
   and no specs. The live smoke (G5) plus the existing integration suite may
   satisfy the E2E evidence; otherwise a minimal Playwright spec.

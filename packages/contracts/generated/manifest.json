@@ -1,0 +1,34 @@
+{
+  "openapiVersion": "3.1.1",
+  "apiVersion": "0.1.0",
+  "files": [
+    {
+      "path": "openapi.json",
+      "sha256": "d7b9b0b861526a859ff5fa246486f6ec3d802c7aa03270f6d9dca451e0824d0f"
+    },
+    {
+      "path": "schemas/domain-event.schema.json",
+      "sha256": "31768d9c025469ab94f35b9683a7233385d1f52f225af8bf9180c72d092a35c0"
+    },
+    {
+      "path": "schemas/event-payloads.schema.json",
+      "sha256": "db9aeb4b744c364147ff27c169a4f0458b3c72aa56344f6837888fbbbefb1aba"
+    },
+    {
+      "path": "schemas/health.schema.json",
+      "sha256": "780a36a15fdd27764dba42ba12e735cc7b6e35b56cb3a357b673f173226bf868"
+    },
+    {
+      "path": "schemas/problem.schema.json",
+      "sha256": "6fe46fcb43875ecf891eb555a7b5f2c684bfc1cf394e46d7b5b3d7ed105b44a5"
+    },
+    {
+      "path": "schemas/run-request.schema.json",
+      "sha256": "02470f2174f93f2740f7b1ae5dcc7e6902191fae5333117b8e80a561ecc2ff59"
+    },
+    {
+      "path": "schemas/run-response.schema.json",
+      "sha256": "ed4c0e64be0a02675bf06c1e0cd8d59daa0c1b2ea0f11dd053acf9ab84bd14fd"
+    }
+  ]
+}

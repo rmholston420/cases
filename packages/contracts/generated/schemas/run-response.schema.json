@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cases.dev/schemas/run-response.schema.json",
+  "title": "RunResponse",
+  "description": "Run read model returned by POST /api/v1/runs and GET /api/v1/runs/{runId} (ADR-0011: in-memory queue, queuePosition exposed).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "threadId",
+    "status",
+    "model",
+    "policyVersion",
+    "requestedAt",
+    "terminalReason",
+    "queuePosition"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "threadId": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["requested", "admitted", "running", "completed", "cancelled", "failed"]
+    },
+    "model": { "type": "string", "minLength": 1 },
+    "policyVersion": { "type": "string", "minLength": 1 },
+    "requestedAt": { "type": "string", "format": "date-time" },
+    "terminalReason": {
+      "type": ["string", "null"],
+      "enum": ["completed", "cancelled", "failed", null]
+    },
+    "queuePosition": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "1-based position in the admission queue; null when not queued."
+    }
+  }
+}

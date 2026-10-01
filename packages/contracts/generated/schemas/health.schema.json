@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cases.dev/schemas/health.schema.json",
+  "title": "Health",
+  "description": "System health document returned by GET /v1/health.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "version", "uptimeSeconds", "journal", "modelGateway", "timestamp"],
+  "properties": {
+    "status": { "enum": ["ok", "degraded", "down"] },
+    "version": { "type": "string" },
+    "uptimeSeconds": { "type": "number", "minimum": 0 },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "lastSeq"],
+      "properties": {
+        "status": { "enum": ["ok", "degraded", "down"] },
+        "lastSeq": { "type": "integer", "minimum": 0 },
+        "eventCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "modelGateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reachable", "model"],
+      "properties": {
+        "status": { "enum": ["ok", "degraded", "down"] },
+        "reachable": { "type": "boolean" },
+        "model": { "type": "string" },
+        "lastProbeAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "slices": {
+      "type": "object",
+      "description": "Per-slice status keyed by slice name.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": { "enum": ["ok", "degraded", "down"] }
+        }
+      }
+    }
+  }
+}

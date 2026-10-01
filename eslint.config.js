@@ -54,9 +54,14 @@ export default tseslint.config(
     }
   },
   {
-    // Executable entrypoints (bootstrap scripts, server start) legitimately
-    // write to stdout/stderr for operator visibility.
-    files: ["scripts/**/*", "apps/control-plane/src/start.ts", "apps/control-plane/tests/**/*"],
+    // Executable entrypoints (bootstrap scripts, server start, live eval
+    // runners) legitimately write to stdout/stderr for operator visibility.
+    files: [
+      "scripts/**/*",
+      "evals/runners/**/*",
+      "apps/control-plane/src/start.ts",
+      "apps/control-plane/tests/**/*"
+    ],
     rules: {
       "no-console": "off"
     }

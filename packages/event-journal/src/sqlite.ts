@@ -27,7 +27,7 @@ export interface SqliteJournalOptions {
   now?: () => string;
 }
 
-const CORE_SCHEMA = /* sql */ `
+export const CORE_SCHEMA = /* sql */ `
 CREATE TABLE IF NOT EXISTS runs (
     id                  TEXT PRIMARY KEY,
     status              TEXT NOT NULL,
