@@ -265,4 +265,62 @@ describe("LlamaCppInferenceAdapter", () => {
     const result = await adapter.stream(REQUEST, () => {}, new AbortController().signal);
     expect(result.finishReason).toBe("length");
   });
+
+  it("skips malformed (non-JSON) SSE data lines without failing the stream", async () => {
+    // Reliability 5: malformed upstream data must produce a controlled
+    // outcome, not a crash. The parser skips non-JSON data payloads
+    // (llamacpp-inference.ts handleSSEBlock) — garbage interleaved between
+    // valid frames is dropped and the valid content still arrives intact.
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.write(`${sseBlock({ choices: [{ delta: { content: "ok1" } }] })}\n\n`);
+      // Malformed: a data: payload that is not valid JSON.
+      res.write("data: {this is not valid json\n\n");
+      // Malformed: an empty data payload.
+      res.write("data: \n\n");
+      res.write(`${sseBlock({ choices: [{ delta: { content: "ok2" } }] })}\n\n`);
+      res.write(
+        `${sseBlock({
+          choices: [{ delta: {}, finish_reason: "stop" }],
+          usage: { completion_tokens: 4 }
+        })}\n\n`
+      );
+      res.end();
+    });
+    servers.push(server);
+    const base = await listen(server);
+    const adapter = new LlamaCppInferenceAdapter(base);
+
+    const { seen } = frames();
+    const result = await adapter.stream(REQUEST, (f) => seen.push(f), new AbortController().signal);
+
+    expect(result.fullText).toBe("ok1ok2");
+    expect(result.finishReason).toBe("stop");
+    expect(result.tokensUsed).toBe(4);
+    // Only the two valid content frames + the usage frame were emitted.
+    expect(seen.map((f) => (f.kind === "content" ? f.text : null))).toEqual(["ok1", "ok2", null]);
+  });
+
+  it("degrades to an empty result, not an error, when every data line is malformed", async () => {
+    // Reliability 5 (controlled failure): a stream carrying no parseable
+    // frames is not a crash — it resolves with the default finish reason and
+    // empty text (bounded by the idle/overall timers for a live hang).
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.write("data: not-json-at-all\n\n");
+      res.write("::: upstream garbage, not even a data: line\n\n");
+      res.end();
+    });
+    servers.push(server);
+    const base = await listen(server);
+    const adapter = new LlamaCppInferenceAdapter(base);
+
+    const { seen } = frames();
+    const result = await adapter.stream(REQUEST, (f) => seen.push(f), new AbortController().signal);
+
+    expect(result.fullText).toBe("");
+    expect(result.finishReason).toBe("stop");
+    expect(result.tokensUsed).toBe(0);
+    expect(seen).toEqual([]);
+  });
 });
