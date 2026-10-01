@@ -202,6 +202,55 @@ describe("LlamaCppInferenceAdapter", () => {
     expect(error).toBe(marker);
   });
 
+  it("does not apply the connect budget to an established stream (header-scoped timer)", async () => {
+    // Regression: the connect timeout must expire only when response
+    // headers fail to arrive. undici keeps the body tied to the fetch
+    // signal, so an unbounded AbortSignal.timeout would abort a healthy
+    // stream the moment the budget elapses mid-generation.
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.write(`${sseBlock({ choices: [{ delta: { content: "a" } }] })}\n\n`);
+      // 300ms gap — far longer than the 100ms connect budget below.
+      setTimeout(() => {
+        res.write(`${sseBlock({ choices: [{ delta: { content: "b" } }] })}\n\n`);
+        res.write(
+          `${sseBlock({
+            choices: [{ delta: {}, finish_reason: "stop" }],
+            usage: { completion_tokens: 2 }
+          })}\n\n`
+        );
+        res.end();
+      }, 300);
+    });
+    servers.push(server);
+    const base = await listen(server);
+    const adapter = new LlamaCppInferenceAdapter(base);
+
+    const result = await adapter.stream(
+      { ...REQUEST, connectTimeoutMs: 100, streamIdleTimeoutMs: 2000 },
+      () => {},
+      new AbortController().signal
+    );
+
+    expect(result.fullText).toBe("ab");
+    expect(result.finishReason).toBe("stop");
+  });
+
+  it("still enforces the connect budget when headers never arrive", async () => {
+    const server = createServer((_req, _res) => {
+      // Accept the connection but never send a response.
+    });
+    servers.push(server);
+    const base = await listen(server);
+    const adapter = new LlamaCppInferenceAdapter(base);
+
+    const error = await adapter
+      .stream({ ...REQUEST, connectTimeoutMs: 100 }, () => {}, new AbortController().signal)
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(InferenceError);
+    expect((error as InferenceError).code).toBe("connect-timeout");
+  });
+
   it("reports finish_reason length", async () => {
     const server = createServer((_req, res) => {
       void sseStream(res, [

@@ -112,11 +112,36 @@ export class LlamaCppInferenceAdapter implements InferencePort {
       controller.abort();
     }, overallMs);
     try {
-      const connectSignal = AbortSignal.any([
-        controller.signal,
-        AbortSignal.timeout(request.connectTimeoutMs)
-      ]);
-      const res = await this.postChatCompletion(request, connectSignal);
+      // Connect phase ONLY: the connect budget expires when the response
+      // headers arrive. undici keeps the response body tied to the fetch
+      // signal for the entire stream, so an unexpired connect timeout
+      // (the old AbortSignal.timeout) would abort a healthy stream N ms
+      // after the request — any run streaming longer than the budget
+      // failed spuriously with "connect timeout". After the headers, the
+      // idle timer and the overall ceiling own the failure modes.
+      const connectController = new AbortController();
+      const connectTimer = setTimeout(() => connectController.abort(), request.connectTimeoutMs);
+      let res: Response;
+      try {
+        res = await this.postChatCompletion(
+          request,
+          AbortSignal.any([controller.signal, connectController.signal])
+        );
+      } catch (error) {
+        if (error instanceof InferenceError) {
+          throw error; // e.g. model-unavailable (non-2xx)
+        }
+        if (controller.signal.aborted) {
+          // Caller-initiated cancellation during connect.
+          throw signal.reason ?? controller.signal.reason ?? error;
+        }
+        throw new InferenceError(
+          "connect-timeout",
+          `inference connect timeout after ${request.connectTimeoutMs}ms`
+        );
+      } finally {
+        clearTimeout(connectTimer);
+      }
       if (!res.body) {
         throw new InferenceError("stream-error", "inference response has no body");
       }
