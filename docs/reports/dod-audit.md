@@ -87,7 +87,7 @@ at the commit just before this file; evidence is file:line or test-name.
 | 4   | OpenAPI validates                                         | PASS   | Contract test with `@readme/openapi-parser` (openapi.test.ts, 7 cases).                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 5   | Schemas and generated files current                       | PASS   | `scripts/generate-contracts.ts` (G5, ADR-0027) writes `packages/contracts/generated/` (openapi.json + six JSON Schemas) with a path-sorted `manifest.json` `{path, sha256}`; `pnpm contracts:generate --check` enforces currency (live: "current (7 files)").                                                                                                                                                                                                                                                                  |
 | 6   | Live model smoke test passes                              | PASS   | `evals/runners/live-smoke.ts` (G5, ADR-0027) — `pnpm smoke:live` runs healthz → llm `/models` → live `POST /runs` + SSE → journal replay; records timing, no speed threshold. Live: 5/5 PASS, real "pong" from qwen3.8-27b-code, 7-frame replay; prints the summary report.                                                                                                                                                                                                                                                    |
-| 7   | Docs: setup, operation, backup, recovery, troubleshooting | GAP    | No ops documentation exists yet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 7   | Docs: setup, operation, backup, recovery, troubleshooting | PASS   | `docs/ops/operations.md` — **Setup** (install/verify/dev, default ports, ADR-0029 source-run model), **Backup** (`VACUUM INTO`), **Integrity check/recovery** (`db:recover --check`), **Restart + projection rebuild**, quick-reference + troubleshooting tables. Companion: ADR-0017. The 8 G8 deliverable reports are in `docs/reports/` (coverage, architecture-conformance, accessibility, dependency-audit-and-sbom, live-smoke-report, known-limitations, slice-2-recommendations).                                      |     |
 
 ## Gap register (input to task 9.2)
 
@@ -341,10 +341,48 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
   (independent of formatting) — that is G9's clean-checkout build, resolved by
   ADR-0029. After both, `pnpm check` runs **end-to-end, exit 0** (format:check,
   lint, typecheck, 204 tests, depcruise 0, build).
-- **G8 — Reports & docs** (Engineering 6, 7 + deliverables): coverage report,
-  architecture-conformance report, accessibility report, dependency audit +
-  SBOM, live smoke report, ops doc (setup/backup/restore/troubleshooting),
-  known limitations, Slice 2 recommendations.
+- **G8 — Reports & docs** (Engineering 6, 7 + deliverables). **CLOSED
+  (2026-10-01).** All 8 deliverables produced with live evidence (no invented
+  numbers): coverage report, architecture-conformance report, accessibility
+  report, dependency audit + SBOM, live smoke report, ops doc
+  (setup/backup/restore/troubleshooting), known limitations, Slice 2
+  recommendations.
+  - **Coverage report** (`docs/reports/coverage-report.md`): `pnpm coverage` →
+    **74.06% stmts / 64.52% branches / 77.05% funcs / 75.29% lines**; per-area
+    rollup (control-plane 84.2%, event-journal 76.8%, web 38.0%, configuration
+    0%) + weakest-file list + grounded gap explanation. Raw: `coverage/`.
+  - **Architecture conformance** (`docs/reports/architecture-conformance.md`):
+    `depcruise` **0 violations (69 modules, 92 deps)**; `core-no-framework` +
+    layer-direction + slice-isolation rules enforced as a build leg (`pnpm check`).
+  - **Accessibility report** (`docs/reports/accessibility-report.md`): static
+    source audit of the full web surface — verified strengths (`lang`,
+    landmarks, `role="alert"`, `aria-current`, `sr-only` label, text-not-color
+    state) + honest low-severity residuals (no `role="log"` on the stream, no
+    `aria-pressed` on theme toggle, no automated a11y gate).
+  - **Dependency audit + SBOM** (`docs/reports/dependency-audit-and-sbom.md` +
+    `docs/reports/sbom.cyclonedx.json`): `pnpm audit --prod` → **No known
+    vulnerabilities**; committed CycloneDX 1.7 SBOM (405 components,
+    `pkg:npm/cases@0.1.0`) from the committed lockfile via cdxgen.
+  - **Live smoke report** (`docs/reports/live-smoke-report.md`): 5/5 PASS, real
+    "pong" from qwen3.8-27b-code, 7-frame journal replay, digest
+    `sha256:67ec86a9ee7ef705…`.
+  - **Ops doc** (`docs/ops/operations.md`): added the missing **Setup** section
+    (install/verify/dev, default ports, ADR-0029 source-run model) to the
+    existing backup/integrity/recovery/restart + troubleshooting content. DoD
+    Engineering 7 → PASS.
+  - **Known limitations** (`docs/reports/known-limitations.md`): 10-item honest
+    register (threadId not journaled; checksum-pinned `runs` table; rejected
+    runs not projected; per-run S2/S3 not surfaced; no S3* findings on clean
+    runs; coverage gaps; no a11y gate; audit/E2E in `check:all`; live-suite
+    deps; single-writer journal) each with root cause + follow-up.
+  - **Slice 2 recommendations** (`docs/reports/slice-2-recommendations.md`):
+    ROI-ordered tiers (T1: audit+SBOM in gate, a11y gate, coverage floor;
+    T2: durable threadId, per-run S2/S3, hermetic finding-fires test;
+    T3: frontend test project, CI live-smoke/E2E, multi-instance) + explicit
+    non-recommendations (no `runs`-table columns, no esbuild dist, no
+    raising the finding threshold).
+  - **G8 CLOSED (2026-10-01).** All 8 deliverables committed. **Gap register
+    G1–G9 now fully resolved.**
 - **G9 — PARTIALs to firm up** — **CLOSED (2026-10-01).** Three sub-items:
   constitution digest on the run (Governance 1, ADR-0030); malformed-SSE test
   (Reliability 5); clean-checkout build verification (Engineering 2, ADR-0029).

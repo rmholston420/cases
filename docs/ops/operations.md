@@ -8,6 +8,55 @@ Companion decision record: [ADR-0017](../decisions/ADR-0017-journal-backup-recov
 
 ---
 
+## 0. Setup (first run)
+
+Prerequisites (pinned in `package.json` `engines`):
+
+- **Node.js** `>=24.21.0 <25` (the journal uses the `node:sqlite` builtin — no
+  native build step).
+- **pnpm** `>=12.8.1` (the repo pins `packageManager: pnpm@12.8.1`).
+
+```sh
+# 1. Install (resolves the committed lockfile exactly — no drift):
+pnpm install
+
+# 2. Verify the environment (checks Node/pnpm versions + required env):
+pnpm verify:env
+
+# 3. Start the dev server (control plane :8420 + web :8421, both from source):
+pnpm dev
+```
+
+The app is a **source-consumed modular monolith** (ADR-0029): there is no
+`dist/` build step to run first — `pnpm dev` / `pnpm start` run the TypeScript
+directly via `node --import tsx`. The two-app `pnpm build` exists for the gate
+and CI, not for local dev.
+
+### Default ports and endpoints
+
+| What              | Default                         | Override                          |
+| ----------------- | ------------------------------- | --------------------------------- |
+| Control plane API | `http://127.0.0.1:8420`         | `CASES_BASE_URL` (smoke) / config |
+| Web GUI (Vite)    | `http://127.0.0.1:8421`         | config                            |
+| LLM inference     | `http://127.0.0.1:8090`         | config / `CASES_LLM_BASE_URL`     |
+| Journal file      | `var/data/cases-journal.sqlite` | `CASES_DB_PATH`                   |
+
+For the control plane to serve runs, the configured LLM endpoint must be up
+(default `:8090`, a llama.cpp server). Health is polled by the GUI header and by
+`pnpm smoke:live` (`http://127.0.0.1:8420` → `{"status":"ok"}`).
+
+### Verifying a good start
+
+```sh
+curl -s http://127.0.0.1:8420/health      # → {"status":"ok"}
+pnpm smoke:live                            # full vertical-slice live proof (see live-smoke-report.md)
+```
+
+The `start.ts` boot log reports orphan recovery and projection rebuild
+(§3) — on a first run both report zero, which is correct.
+
+---
+
 ## The journal is the system of record
 
 Every run's full event lane — and the audit chain built over it — lives in a
