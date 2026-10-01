@@ -33,6 +33,8 @@ function makeRun(
     temperature: overrides.temperature ?? 0.2,
     maxOutputTokens: overrides.maxOutputTokens ?? 4096,
     policyVersion: "policy-2026-09-30",
+    constitutionVersion: "1.0.0",
+    constitutionDigest: `sha256:${"cd".repeat(32)}`,
     requestedAt: "2026-09-30T12:00:00.000Z"
   });
 }
@@ -218,5 +220,19 @@ describe("run aggregate — event draft invariants", () => {
     ).mandate;
     expect(mandate.budget.maxOutputTokens).toBe(1024);
     expect(mandate.requestedCapabilities).toEqual(["model.chat"]);
+  });
+
+  it("mandate records constitution version and digest (DoD governance)", () => {
+    const run = makeRun();
+    const mandate = (
+      requestedEvent(run).event?.data as {
+        mandate: {
+          constitutionVersion?: string;
+          constitutionDigest?: string;
+        };
+      }
+    ).mandate;
+    expect(mandate.constitutionVersion).toBe("1.0.0");
+    expect(mandate.constitutionDigest).toBe(`sha256:${"cd".repeat(32)}`);
   });
 });

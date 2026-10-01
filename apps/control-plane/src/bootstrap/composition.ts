@@ -93,6 +93,14 @@ export class ConstitutionPolicy implements PolicyPort {
   policyVersion(): string {
     return this.policyVersionString;
   }
+
+  constitutionVersion(): string {
+    return this.constitution.version;
+  }
+
+  constitutionDigest(): `sha256:${string}` {
+    return this.constitution.digest;
+  }
 }
 
 export interface CompositionRoot {

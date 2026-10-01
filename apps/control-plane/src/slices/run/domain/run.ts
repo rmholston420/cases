@@ -69,6 +69,10 @@ export interface Run {
   readonly temperature: number;
   readonly budget: RunBudget;
   readonly policyVersion: string;
+  /** Governing constitution version (DoD: recorded on every run). */
+  readonly constitutionVersion: string;
+  /** SHA-256 digest of the governing constitution bytes. */
+  readonly constitutionDigest: `sha256:${string}`;
   readonly requestedAt: string;
   /** Current status. Terminal statuses are absorbing. */
   status: RunStatus;
@@ -174,6 +178,8 @@ export function createRun(args: {
   temperature: number;
   maxOutputTokens: number;
   policyVersion: string;
+  constitutionVersion: string;
+  constitutionDigest: `sha256:${string}`;
   requestedAt: string;
 }): Run {
   const budget = validateRunRequest(
@@ -190,6 +196,8 @@ export function createRun(args: {
     temperature: args.temperature,
     budget,
     policyVersion: args.policyVersion,
+    constitutionVersion: args.constitutionVersion,
+    constitutionDigest: args.constitutionDigest,
     requestedAt: args.requestedAt,
     status: "requested",
     cancellationRequested: false,
@@ -217,7 +225,10 @@ export function requestedEvent(run: Run): RunTransition {
           budget: run.budget,
           policyVersion: run.policyVersion,
           requestedCapabilities: ["model.chat"],
-          temperature: run.temperature
+          temperature: run.temperature,
+          // DoD: "Every run records constitution version and digest."
+          constitutionVersion: run.constitutionVersion,
+          constitutionDigest: run.constitutionDigest
         }
       }
     }

@@ -12,6 +12,17 @@ export interface PolicyPort {
   evaluate(command: ProposedCommand): Promise<PolicyDecision>;
   /** Constitution policy version string, e.g. "cases.dev/v1@1.0.0". */
   policyVersion(): string;
+  /**
+   * The governing constitution's own version (e.g. "1.0.0"). DoD:
+   * "Every run records constitution version and digest."
+   */
+  constitutionVersion(): string;
+  /**
+   * SHA-256 digest of the governing constitution bytes (DoD: "Every run
+   * records constitution version and digest"). Recorded on the run
+   * mandate so S3* can detect any constitution change applied out-of-band.
+   */
+  constitutionDigest(): `sha256:${string}`;
 }
 
 export interface AlgedonicPort {

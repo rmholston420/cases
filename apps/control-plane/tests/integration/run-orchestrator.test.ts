@@ -46,6 +46,12 @@ class FakePolicy implements PolicyPort {
   policyVersion(): string {
     return "cases.dev/v1@1.0.0";
   }
+  constitutionVersion(): string {
+    return "1.0.0";
+  }
+  constitutionDigest(): `sha256:${string}` {
+    return `sha256:${"ab".repeat(32)}`;
+  }
 }
 
 class FakeLeases implements RunLeasePort {

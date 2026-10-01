@@ -228,7 +228,9 @@ describe("run endpoints (live, 127.0.0.1:8422)", () => {
       inference: new LlamaCppInferenceAdapter(llm.base),
       policy: {
         evaluate: async () => deny("model.chat", "test deny"),
-        policyVersion: () => "cases.dev/v1@1.0.0"
+        policyVersion: () => "cases.dev/v1@1.0.0",
+        constitutionVersion: () => "1.0.0",
+        constitutionDigest: () => `sha256:${"ef".repeat(32)}`
       },
       port: API_PORT + 10
     });

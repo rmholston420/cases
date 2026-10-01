@@ -150,6 +150,8 @@ export class RunOrchestrator {
       temperature: cmd.temperature,
       maxOutputTokens: cmd.maxOutputTokens,
       policyVersion: this.deps.policy.policyVersion(),
+      constitutionVersion: this.deps.policy.constitutionVersion(),
+      constitutionDigest: this.deps.policy.constitutionDigest(),
       requestedAt: this.deps.clock.now()
     });
     this.runs.set(runId, run);
