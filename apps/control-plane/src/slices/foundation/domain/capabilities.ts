@@ -30,7 +30,7 @@ export const ALLOWED_CAPABILITIES_V1: readonly CapabilityId[] = [
   "run.create",
   "run.cancel",
   "run.read",
-  "telemetry.emit",
+  "telemetry.emit"
 ] as const;
 
 export const DENIED_CAPABILITIES_V1: readonly CapabilityId[] = [
@@ -40,7 +40,7 @@ export const DENIED_CAPABILITIES_V1: readonly CapabilityId[] = [
   "network.external",
   "secret.read",
   "repository.modify",
-  "container.create",
+  "container.create"
 ] as const;
 
 /** A capability set as owned by the constitution (S5). */

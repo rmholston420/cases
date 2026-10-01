@@ -9,6 +9,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
+import type { SchemaObject } from "ajv";
 import formatsPlugin from "ajv-formats";
 
 const addFormats = formatsPlugin as unknown as (ajv: Ajv2020) => Ajv2020;
@@ -95,7 +96,7 @@ export class FileConstitutionLoader implements ConstitutionLoader {
       );
     }
 
-    let schema: import("ajv").SchemaObject;
+    let schema: SchemaObject;
     try {
       schema = JSON.parse(readFileSync(this.schemaPath, "utf8"));
     } catch (err) {

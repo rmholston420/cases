@@ -145,17 +145,21 @@ export class LlamaCppInferenceAdapter implements InferencePort {
         while ((sep = buffer.indexOf("\n\n")) !== -1) {
           const rawEvent = buffer.slice(0, sep);
           buffer = buffer.slice(sep + 2);
-          this.handleSSEBlock(rawEvent, (frame) => {
-            resetIdle();
-            if (frame.kind === "content") {
-              chunks.push(frame.text);
-            } else if (frame.kind === "usage") {
-              usageTokens = frame.tokens;
+          this.handleSSEBlock(
+            rawEvent,
+            (frame) => {
+              resetIdle();
+              if (frame.kind === "content") {
+                chunks.push(frame.text);
+              } else if (frame.kind === "usage") {
+                usageTokens = frame.tokens;
+              }
+              onFrame(frame);
+            },
+            (reason) => {
+              finishReason = reason;
             }
-            onFrame(frame);
-          }, (reason) => {
-            finishReason = reason;
-          });
+          );
         }
       }
       if (idleTimer !== null) clearTimeout(idleTimer);
@@ -222,10 +226,7 @@ export class LlamaCppInferenceAdapter implements InferencePort {
           `inference rejected model (HTTP ${res.status}): ${truncate(body)}`
         );
       }
-      throw new InferenceError(
-        "stream-error",
-        `inference HTTP ${res.status}: ${truncate(body)}`
-      );
+      throw new InferenceError("stream-error", `inference HTTP ${res.status}: ${truncate(body)}`);
     }
     return res;
   }
@@ -248,15 +249,15 @@ export class LlamaCppInferenceAdapter implements InferencePort {
         continue; // non-JSON keep-alive noise; the idle timer bounds it
       }
       const obj = json as Record<string, unknown>;
-      const usage = obj["usage"] as
-        | { readonly completion_tokens?: number }
-        | undefined;
+      const usage = obj["usage"] as { readonly completion_tokens?: number } | undefined;
       if (usage !== undefined && typeof usage.completion_tokens === "number") {
         emit({ kind: "usage", tokens: usage.completion_tokens });
       }
-      const choice = (obj["choices"] as
-        | { readonly finish_reason?: string; readonly delta?: Record<string, unknown> }[]
-        | undefined)?.[0];
+      const choice = (
+        obj["choices"] as
+          | { readonly finish_reason?: string; readonly delta?: Record<string, unknown> }[]
+          | undefined
+      )?.[0];
       if (choice === undefined) continue;
       const delta = choice.delta ?? {};
       // Invariant (ADR-0006): reasoning_content is stripped — never

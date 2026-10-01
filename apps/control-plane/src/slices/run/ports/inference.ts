@@ -50,10 +50,7 @@ export interface InferencePort {
  * Problem Details; carried on the domain InferenceError (errors.ts).
  */
 export type InferenceErrorCode =
-  | "connect-timeout"
-  | "stream-idle-timeout"
-  | "stream-error"
-  | "model-unavailable";
+  "connect-timeout" | "stream-idle-timeout" | "stream-error" | "model-unavailable";
 
 /**
  * The run lease port (S2). Admitted runs hold a lease until a terminal

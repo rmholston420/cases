@@ -11,10 +11,7 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { LlamaCppInferenceAdapter } from "../../src/slices/run/adapters/llamacpp-inference.js";
 import { InferenceError } from "../../src/slices/run/domain/errors.js";
-import type {
-  InferenceFrame,
-  InferenceRequest
-} from "../../src/slices/run/ports/inference.js";
+import type { InferenceFrame, InferenceRequest } from "../../src/slices/run/ports/inference.js";
 
 const REQUEST: InferenceRequest = {
   model: "test-model",
@@ -97,25 +94,17 @@ describe("LlamaCppInferenceAdapter", () => {
     expect(result.finishReason).toBe("stop");
     expect(result.tokensUsed).toBe(7);
     expect(seen.map((f) => f.kind)).toEqual(["content", "content", "usage"]);
-    expect(seen.map((f) => (f.kind === "content" ? f.text : null))).toEqual([
-      "Hel",
-      "lo",
-      null
-    ]);
+    expect(seen.map((f) => (f.kind === "content" ? f.text : null))).toEqual(["Hel", "lo", null]);
   });
 
   it("strips reasoning_content from every frame (ADR-0006 invariant)", async () => {
     const server = createServer((_req, res) => {
       void sseStream(res, [
         sseBlock({
-          choices: [
-            { delta: { reasoning_content: "secret chain of thought", content: "A" } }
-          ]
+          choices: [{ delta: { reasoning_content: "secret chain of thought", content: "A" } }]
         }),
         sseBlock({
-          choices: [
-            { delta: { reasoning_content: "more hidden", content: "B" } },
-          ]
+          choices: [{ delta: { reasoning_content: "more hidden", content: "B" } }]
         }),
         sseBlock({ choices: [{ delta: {}, finish_reason: "stop" }] })
       ]);
@@ -135,12 +124,8 @@ describe("LlamaCppInferenceAdapter", () => {
   });
 
   it("rejects non-loopback base URLs at construction (ADR-0006)", () => {
-    expect(() => new LlamaCppInferenceAdapter("http://example.com:8090")).toThrow(
-      /loopback/
-    );
-    expect(() => new LlamaCppInferenceAdapter("http://10.0.0.5:8090")).toThrow(
-      /loopback/
-    );
+    expect(() => new LlamaCppInferenceAdapter("http://example.com:8090")).toThrow(/loopback/);
+    expect(() => new LlamaCppInferenceAdapter("http://10.0.0.5:8090")).toThrow(/loopback/);
     expect(() => new LlamaCppInferenceAdapter("not-a-url")).toThrow(/not a valid URL/);
     // loopback variants are accepted
     expect(() => new LlamaCppInferenceAdapter("http://127.0.0.1:8420")).not.toThrow();
@@ -164,9 +149,7 @@ describe("LlamaCppInferenceAdapter", () => {
     const badBase = await listen(bad);
     expect(await new LlamaCppInferenceAdapter(badBase).ping()).toBe(false);
 
-    expect(
-      await new LlamaCppInferenceAdapter("http://127.0.0.1:1").ping()
-    ).toBe(false);
+    expect(await new LlamaCppInferenceAdapter("http://127.0.0.1:1").ping()).toBe(false);
   });
 
   it("maps HTTP 404 on chat completions to model-unavailable", async () => {
@@ -230,11 +213,7 @@ describe("LlamaCppInferenceAdapter", () => {
     const base = await listen(server);
     const adapter = new LlamaCppInferenceAdapter(base);
 
-    const result = await adapter.stream(
-      REQUEST,
-      () => {},
-      new AbortController().signal
-    );
+    const result = await adapter.stream(REQUEST, () => {}, new AbortController().signal);
     expect(result.finishReason).toBe("length");
   });
 });

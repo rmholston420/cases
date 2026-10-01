@@ -36,7 +36,7 @@ export const READINESS_COMPONENTS = [
   "database",
   "migrations",
   "constitution",
-  "inference",
+  "inference"
 ] as const;
 
 export type ReadinessComponent = (typeof READINESS_COMPONENTS)[number];

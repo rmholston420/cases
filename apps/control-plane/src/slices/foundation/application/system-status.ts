@@ -13,7 +13,7 @@ import type {
   MigrationState,
   SystemCapabilities,
   SystemPorts,
-  SystemStatus,
+  SystemStatus
 } from "../domain/system.js";
 import type {
   ConstitutionPort,
@@ -21,7 +21,7 @@ import type {
   MigrationStatePort,
   PortsPort,
   ReadinessPort,
-  SystemIdentityPort,
+  SystemIdentityPort
 } from "../ports/system.js";
 import type { ClockPort } from "../ports/supporting.js";
 
@@ -40,14 +40,13 @@ export class SystemStatusUseCase {
   constructor(private readonly deps: SystemStatusUseCaseDeps) {}
 
   async status(): Promise<SystemStatus> {
-    const [identity, inference, migrations, constitution, components] =
-      await Promise.all([
-        this.deps.identity.identity(),
-        this.deps.inference.status(),
-        this.deps.migrations.state(),
-        this.deps.constitution.facts(),
-        this.deps.readiness.components()
-      ]);
+    const [identity, inference, migrations, constitution, components] = await Promise.all([
+      this.deps.identity.identity(),
+      this.deps.inference.status(),
+      this.deps.migrations.state(),
+      this.deps.constitution.facts(),
+      this.deps.readiness.components()
+    ]);
     const now = this.deps.clock.now();
     const state = deriveReadinessState(components);
     return {

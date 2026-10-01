@@ -8,11 +8,7 @@
  */
 import type { CapabilitySet } from "../domain/capabilities.js";
 import type { ComponentHealth } from "../domain/health.js";
-import type {
-  InferenceStatus,
-  MigrationState,
-  SystemPorts,
-} from "../domain/system.js";
+import type { InferenceStatus, MigrationState, SystemPorts } from "../domain/system.js";
 
 /** Immutable build/instance metadata of the control plane. */
 export interface SystemIdentityPort {

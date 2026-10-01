@@ -29,7 +29,9 @@ export function deny(capability: CapabilityId, reason: string): PolicyDecision {
   return { status: "deny", capability, reason };
 }
 
-export function isAllowedDecision(d: PolicyDecision): d is Extract<PolicyDecision, { status: "allow" }> {
+export function isAllowedDecision(
+  d: PolicyDecision
+): d is Extract<PolicyDecision, { status: "allow" }> {
   return d.status === "allow";
 }
 
@@ -52,7 +54,7 @@ export const ALGEDONIC_TRIGGERS_V1: readonly AlgedonicTriggerId[] = [
   "cancellation_failure",
   "unexpected_external_network_attempt",
   "verifier_worker_disagreement",
-  "sandbox_integrity_failure",
+  "sandbox_integrity_failure"
 ] as const;
 
 export interface AlgedonicSignal {
