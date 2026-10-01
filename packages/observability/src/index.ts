@@ -1,7 +1,8 @@
 export type {
+  HttpServerResponse,
   ObservabilityOptions,
   ObservabilityPort,
-  StructuredLogger,
+  StructuredLogger
 } from "./observability.js";
 export type {
   Telemetry,
@@ -12,6 +13,6 @@ export type {
   TelemetryMeter,
   TelemetrySpan,
   TelemetryTracer,
-  TelemetryUpDownCounter,
+  TelemetryUpDownCounter
 } from "./telemetry.js";
 export { NoopObservability } from "./observability.js";

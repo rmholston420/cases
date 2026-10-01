@@ -11,7 +11,7 @@
  * `app.inject`; the process entry point (start.ts) owns listen/shutdown.
  */
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
-import type { Telemetry } from "@cases/observability";
+import type { HttpServerResponse, Telemetry } from "@cases/observability";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
@@ -86,6 +86,14 @@ export interface BuildAppOptions {
    * anyway when the SDK is off, but omitting keeps the shell pure).
    */
   telemetry?: Telemetry;
+  /**
+   * The live Prometheus exposition handler for `GET /metrics` (spec §API;
+   * ADR-0026). When provided, the route hijacks the reply and lets the handler
+   * write `text/plain` metrics to the raw response. Omitted (or the adapter
+   * returns `undefined`) when OTel is off → the route answers an empty 200, so
+   * the endpoint is always present (the OpenAPI contract holds) but inert.
+   */
+  metricsHandler?: (request: unknown, response: HttpServerResponse) => void;
 }
 
 export interface BuiltApp {
@@ -212,6 +220,23 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
   // Liveness: no expensive checks (spec §API).
   app.get("/healthz", async (_req, reply) => {
     await reply.send({ status: "ok" });
+  });
+
+  // Prometheus exposition (spec §API; ADR-0026): live metrics when OTel is on,
+  // an empty 200 when off. The handler writes directly to the raw response
+  // (status + content-type + body), so we hijack Fastify — the same pattern as
+  // the SSE /events route — instead of returning a body Fastify would serialize
+  // (which would also set its own content-type). When OTel is off the adapter
+  // returns no handler and the endpoint is present but inert, so the OpenAPI
+  // path set is stable either way.
+  app.get("/metrics", async (request, reply) => {
+    const handler = options.metricsHandler;
+    if (handler === undefined) {
+      await reply.code(200).header("content-type", "text/plain").send("");
+      return;
+    }
+    reply.hijack();
+    handler(request.raw, reply.raw);
   });
 
   // Static OpenAPI document (hand-written in openapi.ts).

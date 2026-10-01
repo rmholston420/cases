@@ -29,12 +29,15 @@
 import { NodeSDK, api, metrics as otelMetrics, tracing, resources } from "@opentelemetry/sdk-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
+import { PrometheusExporter } from "@opentelemetry/exporter-prometheus";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   SEMRESATTRS_SERVICE_NAME,
   SEMRESATTRS_SERVICE_VERSION
 } from "@opentelemetry/semantic-conventions";
 import { SpanStatusCode } from "@opentelemetry/api";
 import type {
+  HttpServerResponse,
   ObservabilityOptions,
   ObservabilityPort,
   StructuredLogger,
@@ -72,6 +75,16 @@ export interface OtelObservabilityDeps {
 
 export class OtelObservability implements ObservabilityPort {
   private sdk: NodeSDK | undefined;
+  /**
+   * The Prometheus exposition reader (ADR-0026). Created alongside the OTLP
+   * metric reader when metrics are enabled, so the SDK's MeterProvider has TWO
+   * readers: the periodic OTLP push (existing behavior) and the on-demand
+   * Prometheus pull served by `GET /metrics`. `preventServerStart: true`
+   * suppresses the exporter's own `:9464` server — we serve it on the
+   * control-plane port instead. `undefined` when the SDK is off or metrics
+   * are disabled → `metricsHandler()` returns `undefined` → empty 200.
+   */
+  private prometheus: PrometheusExporter | undefined;
   private readonly root: StructuredLogger;
 
   constructor(private readonly deps: OtelObservabilityDeps) {
@@ -106,7 +119,11 @@ export class OtelObservability implements ObservabilityPort {
           new otelMetrics.PeriodicExportingMetricReader({
             exporter: new OTLPMetricExporter({ url: `${base}/v1/metrics` }),
             exportIntervalMillis: this.deps.metricExportIntervalMs ?? 15_000
-          })
+          }),
+          // Second reader: on-demand Prometheus exposition for `GET /metrics`
+          // (ADR-0026). `preventServerStart: true` keeps it from opening its
+          // own :9464 listener — we serve it on the control-plane port.
+          (this.prometheus = new PrometheusExporter({ preventServerStart: true }))
         ]
       : undefined;
 
@@ -124,6 +141,7 @@ export class OtelObservability implements ObservabilityPort {
   async shutdown(): Promise<void> {
     const sdk = this.sdk;
     this.sdk = undefined;
+    this.prometheus = undefined;
     if (!sdk) {
       return;
     }
@@ -159,6 +177,27 @@ export class OtelObservability implements ObservabilityPort {
    */
   telemetry(): Telemetry {
     return new OtelTelemetry();
+  }
+
+  /**
+   * The live Prometheus exposition handler (ADR-0026) — or `undefined` when
+   * the SDK / metrics are off, in which case the route answers an empty 200.
+   *
+   * The OTel handler is synchronous and ignores the request (it only reads the
+   * meter provider's current state and writes `200 text/plain` + the body to
+   * the response). We hand the route a node-typed function bound to the
+   * exporter; the node-type cast lives here (the adapter), keeping the port
+   * node-free. A real Fastify `reply.raw` (`ServerResponse`) satisfies the
+   * port's structural `HttpServerResponse`.
+   */
+  metricsHandler(): ((request: unknown, response: HttpServerResponse) => void) | undefined {
+    const exporter = this.prometheus;
+    if (!exporter) {
+      return undefined;
+    }
+    return (request, response) => {
+      exporter.getMetricsRequestHandler(request as IncomingMessage, response as ServerResponse);
+    };
   }
 }
 

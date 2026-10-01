@@ -13,6 +13,12 @@
   },
   "dependencies": {
     "@ag-ui/core": "1.0.1",
+    "@cases/configuration": "workspace:*",
+    "@cases/constitution": "workspace:*",
+    "@cases/contracts": "workspace:*",
+    "@cases/event-journal": "workspace:*",
+    "@cases/observability": "workspace:*",
+    "@cases/testing": "workspace:*",
     "@fastify/helmet": "13.1.1",
     "@fastify/rate-limit": "11.2.0",
     "@fastify/static": "10.1.5",
@@ -20,6 +26,7 @@
     "@fastify/swagger-ui": "6.1.1",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/exporter-metrics-otlp-http": "0.222.0",
+    "@opentelemetry/exporter-prometheus": "0.222.0",
     "@opentelemetry/exporter-trace-otlp-http": "0.222.0",
     "@opentelemetry/resources": "2.11.0",
     "@opentelemetry/sdk-node": "0.222.0",
@@ -31,13 +38,7 @@
     "fastify": "5.12.5",
     "pino": "10.3.1",
     "uuidv7": "1.2.1",
-    "yaml": "2.9.1",
-    "@cases/contracts": "workspace:*",
-    "@cases/event-journal": "workspace:*",
-    "@cases/constitution": "workspace:*",
-    "@cases/configuration": "workspace:*",
-    "@cases/observability": "workspace:*",
-    "@cases/testing": "workspace:*"
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",

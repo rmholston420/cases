@@ -81,6 +81,7 @@ export const CASES_OPENAPI = {
   tags: [
     { name: "health", description: "Liveness and readiness probes." },
     { name: "runs", description: "Coding runs (request, status, events, cancel)." },
+    { name: "metrics", description: "Prometheus exposition (observability)." },
     { name: "meta", description: "API self-description." }
   ],
   paths: {
@@ -101,6 +102,26 @@ export const CASES_OPENAPI = {
                   required: ["status"],
                   properties: { status: { const: "ok" } }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      get: {
+        tags: ["metrics"],
+        operationId: "getMetrics",
+        summary:
+          "Prometheus exposition of live metrics (spec §Observability). Serves real data when OpenTelemetry is enabled; an empty 200 when it is disabled.",
+        security: [],
+        responses: {
+          "200": {
+            description:
+              "Prometheus text exposition. Body is the live metric series when telemetry is enabled, and empty when it is disabled.",
+            content: {
+              "text/plain": {
+                schema: { type: "string" }
               }
             }
           }

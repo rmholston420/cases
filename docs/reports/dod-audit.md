@@ -106,9 +106,11 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
   documented limit) — 11 unit + 2 integration tests (real SQLite
   close→reopen→rebuild). Ops doc: `docs/ops/operations.md`. ADR-0017. DoD
   Reliability 7 → PASS.
-- **G4 — OTel telemetry adapter** (spec mandates OpenTelemetry; deps present,
-  `packages/observability` port present, but the concrete SDK wiring the port's
-  doc comment promises does not exist).
+- **G4 — OTel telemetry adapter: RESOLVED** (spec mandates OpenTelemetry; was:
+  deps present, `packages/observability` port present, but the concrete SDK
+  wiring the port's doc comment promises did not exist). All lanes
+  (G4a+G4b adapter, G4c1 port, G4c2 run, G4c3a inference, G4c3b journal, G4c3c
+  HTTP, G4c3d SSE, G4c3e audit, G4c3f `/metrics`) are live-proven.
   - **G4a+G4b RESOLVED** (`otel-observability.ts` + composition/start wiring,
     ADR-0018): the concrete `NodeSDK` adapter (OTLP-HTTP trace + metric
     exporters, explicit service resource, semconv service.name/version) behind
@@ -262,9 +264,31 @@ Ordered by DoD exposure (spec-mandated items first, then cheap wins):
     `finding_code` + `finding_severity` + run id); exactly one
     `cases.audit.inspect` span per audited run (no leaks). 4 integration cases;
     full gate green (203 tests / 31 files).
-  - **`/metrics` OPEN**: Prometheus pull endpoint (needs
-    `@opentelemetry/exporter-prometheus`, not yet a direct dep); OTLP-HTTP metric
-    *push* is already wired.
+  - **`/metrics` RESOLVED** (Prometheus pull endpoint, ADR-0026, G4c3f): the
+    canonical `@opentelemetry/exporter-prometheus@0.222.0` `PrometheusExporter`
+    is a `MetricReader`, so it is registered as a **second** metric reader
+    (`preventServerStart: true` — no side server, no `:9464` port) alongside the
+    existing OTLP `PeriodicExportingMetricReader`; both readers observe the same
+    instruments from the same meter provider, so pull and push report identical
+    values. A node-free structural `HttpServerResponse` type + `metricsHandler()`
+    seam is added to `ObservabilityPort` (the `node:http` cast stays confined to
+    the adapter, keeping `packages/observability` node-type-free). `start.ts`
+    reads `root.observability.metricsHandler()` and, when present, wires a
+    `GET /metrics` route in `buildApp` that `reply.hijack()`s (ADR-0024 pattern)
+    and hands `request.raw` + `reply.raw` to the handler (which writes `200`
+    `text/plain` + the exposition); when absent it answers a present-but-empty
+    `200` (minimal-change: no `start()` gating change — the spec's default
+    `OTEL_ENABLED=false` yields an empty `/metrics`). The OpenAPI doc gains a
+    `metrics` tag + `/metrics` path; the contract test's exact path set gains
+    `/metrics`. Live-proven: real `OtelObservability` + `NodeSDK` (dual reader) +
+    OTLP collector + `buildApp`, run routes wired EXACTLY as `composition.ts`
+    does (real `RunOrchestrator` + real LLM adapter over the loopback socket) —
+    `GET /metrics` returns `200` `content-type: text/plain`, and after a
+    `POST /runs` the real `cases_runs_requested_total` counter (labelled on
+    `cases.run.status` + `cases.run.result`) appears in the scraped body with
+    value `1.0` while the OTLP push lane still carries it (both readers live);
+    the off path (`buildApp` alone) is present / `200` / empty body. 3 cases;
+    full gate green (206 tests / 32 files).
 - **G5 — Missing scripts** (Engineering). `scripts/dev-server.ts`,
   `scripts/migrate.ts`, `scripts/generate-contracts.ts`,
   `evals/runners/live-smoke.ts` are referenced by package.json but absent —

@@ -30,12 +30,17 @@ async function main(): Promise<void> {
       count: root.restoredRuns
     });
   }
+  // GET /metrics (spec §API; ADR-0026): the live Prometheus exposition handler
+  // when OTel is on. Spread conditionally (exactOptionalPropertyTypes) so the
+  // endpoint is present-but-empty (200, no body) when telemetry is off.
+  const metricsHandler = root.observability.metricsHandler();
   const { app, drainRuns } = await buildApp({
     logger: true,
     runRoutes: root.runRouteDeps(),
     // cases.http.request (spec §Observability): wrap every HTTP request in a
     // span. Reads the OTel global providers (no-op when telemetry is off).
-    telemetry: root.observability.telemetry()
+    telemetry: root.observability.telemetry(),
+    ...(metricsHandler !== undefined ? { metricsHandler } : {})
   });
 
   await app.listen({ host: root.config.host, port: root.config.port });

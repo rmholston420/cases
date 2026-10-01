@@ -65,11 +65,12 @@ describe("CASES OpenAPI document", () => {
       "/api/v1/runs/{runId}/events",
       "/docs",
       "/healthz",
+      "/metrics",
       "/openapi.json"
     ]);
   });
 
-  it("every run/meta operation declares 500; /healthz is 200-only liveness", () => {
+  it("every run/meta operation declares 500; /healthz and /metrics are 200-only", () => {
     const ops: Array<[string, string]> = [
       ["/api/v1/runs", "post"],
       ["/api/v1/runs", "get"],
@@ -84,6 +85,10 @@ describe("CASES OpenAPI document", () => {
     }
     // Liveness: no expensive checks, so no error codes are declared.
     expect(Object.keys(responsesOf("/healthz", "get"))).toEqual(["200"]);
+    // Metrics: a scrape never "fails" from the client's view — 200 with an
+    // empty body when telemetry is off, a text/plain body when it is on.
+    expect(Object.keys(responsesOf("/metrics", "get"))).toEqual(["200"]);
+    expect(responsesOf("/metrics", "get")["200"]?.content?.["text/plain"]).toBeDefined();
   });
 
   it("createRun: 202 success, 403/422/429 problem codes", () => {

@@ -44,6 +44,28 @@ export interface ObservabilityPort {
    * inert no-ops (never throw).
    */
   telemetry(): Telemetry;
+  /**
+   * A handler that serves the live Prometheus exposition (spec §API
+   * `GET /metrics`; ADR-0026) by writing to the raw HTTP response, or
+   * `undefined` when telemetry is disabled (the route then answers an empty
+   * 200). `request` is opaque here (node-free `unknown`) and `response` is a
+   * structural subset of `node:http`'s `ServerResponse` (status code + content
+   * type + body terminator), so this port stays free of any `node:*` import —
+   * the adapter performs the node-type cast at the OTel boundary, and a real
+   * `ServerResponse` satisfies the response shape.
+   */
+  metricsHandler(): ((request: unknown, response: HttpServerResponse) => void) | undefined;
+}
+
+/**
+ * The structural `ServerResponse` surface the Prometheus handler writes to
+ * (status code + content type + body terminator). Declared here, not imported
+ * from `node:http`, to keep the observability port free of Node imports.
+ */
+export interface HttpServerResponse {
+  statusCode: number;
+  setHeader(name: string, value: string | number | readonly string[]): this;
+  end(chunk?: string): void;
 }
 
 export interface ObservabilityOptions {
@@ -74,6 +96,10 @@ export class NoopObservability implements ObservabilityPort {
   /** Inert: no-op spans/metrics that never throw (telemetry disabled). */
   telemetry(): Telemetry {
     return NOOP_TELEMETRY;
+  }
+  /** Inert: no Prometheus reader (telemetry disabled) → the route answers empty. */
+  metricsHandler(): ((request: unknown, response: HttpServerResponse) => void) | undefined {
+    return undefined;
   }
 }
 
